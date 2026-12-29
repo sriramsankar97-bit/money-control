@@ -14,7 +14,7 @@ body {
   background: #e3f2fd;
 }
 
-.balances {
+.balances, .monthBox {
   display: flex;
   justify-content: space-around;
   margin: 10px 0 20px;
@@ -52,6 +52,8 @@ button {
 #saveBtn { background: green; }
 #spendBtn { background: red; }
 
+h3 { margin-top: 25px; }
+
 ul {
   list-style: none;
   padding: 0;
@@ -63,8 +65,9 @@ li {
   justify-content: space-between;
   align-items: center;
   padding: 8px;
-  border-bottom: 1px solid #ddd;
-  font-size: 17px;
+  border-bottom: 1px solid #bbb;
+  font-size: 16px;
+  background: white;
 }
 
 .del {
@@ -86,6 +89,7 @@ li {
   <div class="box">💰 மொத்தம்<b>₹<span id="total">0</span></b></div>
 </div>
 
+<input id="date" type="date">
 <input id="amount" type="number" placeholder="தொகை">
 <input id="detail" type="text" placeholder="விவரம்">
 
@@ -98,10 +102,32 @@ li {
 <button id="saveBtn">Save</button>
 <button id="spendBtn">Spend</button>
 
+<h3>📅 மாதக் கணக்கு</h3>
+<input id="month" type="month">
+
+<div class="monthBox">
+  <div class="box">Save<b style="color:green">₹<span id="monthSave">0</span></b></div>
+  <div class="box">Spend<b style="color:red">₹<span id="monthSpend">0</span></b></div>
+  <div class="box">மீதம்<b>₹<span id="monthLeft">0</span></b></div>
+</div>
+
 <ul id="list"></ul>
 
 <script>
 let entries = JSON.parse(localStorage.getItem("entries")) || [];
+
+function today() {
+  let d = new Date();
+  let m = String(d.getMonth() + 1).padStart(2, "0");
+  let day = String(d.getDate()).padStart(2, "0");
+  return d.getFullYear() + "-" + m + "-" + day;
+}
+
+function showDate(iso) {
+  if (!iso) return "--";
+  let p = iso.split("-");
+  return p[2] + "-" + p[1] + "-" + p[0];
+}
 
 function saveToPhone() {
   localStorage.setItem("entries", JSON.stringify(entries));
@@ -110,8 +136,12 @@ function saveToPhone() {
 function showAll() {
   let cash = 0;
   let bank = 0;
+  let month = document.getElementById("month").value;
+  let mSave = 0;
+  let mSpend = 0;
   let list = document.getElementById("list");
   list.textContent = "";
+  let number = 0;
 
   entries.forEach(function (e, index) {
     let account = e.account || "cash";
@@ -122,11 +152,21 @@ function showAll() {
       cash = cash + change;
     }
 
+    let date = e.date || "";
+    if (date.slice(0, 7) !== month) return;
+
+    if (e.type === "save") {
+      mSave = mSave + e.amount;
+    } else {
+      mSpend = mSpend + e.amount;
+    }
+
+    number = number + 1;
     let item = document.createElement("li");
     let text = document.createElement("span");
     let sign = e.type === "save" ? "+ ₹" : "- ₹";
     let label = account === "bank" ? "🏦" : "💵";
-    text.textContent = sign + e.amount + " " + e.detail + " " + label;
+    text.textContent = number + ". " + showDate(date) + "  " + sign + e.amount + " " + e.detail + " " + label;
     text.style.color = e.type === "save" ? "green" : "red";
 
     let del = document.createElement("button");
@@ -142,20 +182,26 @@ function showAll() {
   document.getElementById("cashTotal").textContent = cash;
   document.getElementById("bankTotal").textContent = bank;
   document.getElementById("total").textContent = cash + bank;
+  document.getElementById("monthSave").textContent = mSave;
+  document.getElementById("monthSpend").textContent = mSpend;
+  document.getElementById("monthLeft").textContent = mSave - mSpend;
 }
 
 function addEntry(type) {
   let amount = Number(document.getElementById("amount").value);
   let detail = document.getElementById("detail").value;
   let account = document.getElementById("account").value;
+  let date = document.getElementById("date").value || today();
 
   if (amount <= 0) {
     alert("தொகையை type செய்யுங்கள்");
     return;
   }
 
-  entries.push({ type: type, amount: amount, detail: detail, account: account });
+  entries.push({ type: type, amount: amount, detail: detail, account: account, date: date });
+  entries.sort(function (a, b) { return (a.date || "").localeCompare(b.date || ""); });
   saveToPhone();
+  document.getElementById("month").value = date.slice(0, 7);
   showAll();
 
   document.getElementById("amount").value = "";
@@ -170,6 +216,12 @@ function deleteEntry(index) {
   }
 }
 
+entries.forEach(function (e) { if (!e.date) e.date = today(); });
+saveToPhone();
+
+document.getElementById("date").value = today();
+document.getElementById("month").value = today().slice(0, 7);
+document.getElementById("month").onchange = showAll;
 document.getElementById("saveBtn").onclick = function () { addEntry("save"); };
 document.getElementById("spendBtn").onclick = function () { addEntry("spend"); };
 
