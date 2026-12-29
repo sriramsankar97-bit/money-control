@@ -11,7 +11,25 @@ body {
   padding: 20px;
 }
 
-input {
+.balances {
+  display: flex;
+  justify-content: space-around;
+  margin: 10px 0 20px;
+}
+
+.box {
+  padding: 10px;
+  border-radius: 8px;
+  background: #f2f2f2;
+  width: 30%;
+}
+
+.box b {
+  display: block;
+  font-size: 20px;
+}
+
+input, select {
   width: 80%;
   padding: 10px;
   margin: 5px;
@@ -30,69 +48,123 @@ button {
 
 #saveBtn { background: green; }
 #spendBtn { background: red; }
+
+ul {
+  list-style: none;
+  padding: 0;
+  text-align: left;
+}
+
+li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px;
+  border-bottom: 1px solid #ddd;
+  font-size: 17px;
+}
+
+.del {
+  width: auto;
+  padding: 4px 10px;
+  margin: 0;
+  font-size: 16px;
+  background: gray;
+}
 </style>
 </head>
 <body>
 
 <h1>Sriram Money Control</h1>
 
-<h2>மொத்த பணம்: ₹<span id="total">0</span></h2>
+<div class="balances">
+  <div class="box">Cash<b>₹<span id="cashTotal">0</span></b></div>
+  <div class="box">Bank<b>₹<span id="bankTotal">0</span></b></div>
+  <div class="box">மொத்தம்<b>₹<span id="total">0</span></b></div>
+</div>
 
 <input id="amount" type="number" placeholder="தொகை">
 <input id="detail" type="text" placeholder="விவரம்">
 
+<select id="account">
+  <option value="cash">Cash</option>
+  <option value="bank">Bank</option>
+</select>
+
+<br>
 <button id="saveBtn">Save</button>
 <button id="spendBtn">Spend</button>
 
 <ul id="list"></ul>
 
 <script>
-let total = Number(localStorage.getItem("total")) || 0;
 let entries = JSON.parse(localStorage.getItem("entries")) || [];
 
 function saveToPhone() {
-  localStorage.setItem("total", total);
   localStorage.setItem("entries", JSON.stringify(entries));
 }
 
 function showAll() {
-  document.getElementById("total").textContent = total;
+  let cash = 0;
+  let bank = 0;
   let list = document.getElementById("list");
   list.textContent = "";
-  entries.forEach(function (e) {
-    let item = document.createElement("li");
-    if (e.type === "save") {
-      item.textContent = "+ ₹" + e.amount + " " + e.detail;
-      item.style.color = "green";
+
+  entries.forEach(function (e, index) {
+    let account = e.account || "cash";
+    let change = e.type === "save" ? e.amount : -e.amount;
+    if (account === "bank") {
+      bank = bank + change;
     } else {
-      item.textContent = "- ₹" + e.amount + " " + e.detail;
-      item.style.color = "red";
+      cash = cash + change;
     }
+
+    let item = document.createElement("li");
+    let text = document.createElement("span");
+    let sign = e.type === "save" ? "+ ₹" : "- ₹";
+    let label = account === "bank" ? "Bank" : "Cash";
+    text.textContent = sign + e.amount + " " + e.detail + " (" + label + ")";
+    text.style.color = e.type === "save" ? "green" : "red";
+
+    let del = document.createElement("button");
+    del.textContent = "✕";
+    del.className = "del";
+    del.onclick = function () { deleteEntry(index); };
+
+    item.appendChild(text);
+    item.appendChild(del);
     list.prepend(item);
   });
+
+  document.getElementById("cashTotal").textContent = cash;
+  document.getElementById("bankTotal").textContent = bank;
+  document.getElementById("total").textContent = cash + bank;
 }
 
 function addEntry(type) {
   let amount = Number(document.getElementById("amount").value);
   let detail = document.getElementById("detail").value;
+  let account = document.getElementById("account").value;
 
   if (amount <= 0) {
     alert("தொகையை type செய்யுங்கள்");
     return;
   }
 
-  if (type === "save") {
-    total = total + amount;
-  } else {
-    total = total - amount;
-  }
-
-  entries.push({ type: type, amount: amount, detail: detail });
+  entries.push({ type: type, amount: amount, detail: detail, account: account });
   saveToPhone();
   showAll();
 
   document.getElementById("amount").value = "";
   document.getElementById("detail").value = "";
+}
+
+function deleteEntry(index) {
+  if (confirm("இந்தப் பதிவை அழிக்கவா?")) {
+    entries.splice(index, 1);
+    saveToPhone();
+    showAll();
+  }
 }
 
 document.getElementById("saveBtn").onclick = function () { addEntry("save"); };
