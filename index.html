@@ -196,6 +196,50 @@ th, td {
 th { background: #f5f9ff; }
 
 td.amt { text-align: right; color: red; white-space: nowrap; }
+
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.tile {
+  border-radius: 14px;
+  padding: 14px 10px;
+  text-align: center;
+  color: white;
+  font-size: 1rem;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+}
+
+.tile b {
+  display: block;
+  font-size: 1.7rem;
+  margin-top: 6px;
+}
+
+.t-cash { background: #2e7d32; }
+.t-bank { background: #1565c0; }
+.t-total { background: #6a1b9a; }
+.t-spend { background: #c62828; }
+
+.fab {
+  left: 16px;
+  right: 16px;
+  bottom: 18px;
+  padding: 12px;
+  font-size: 1.05rem;
+  border-radius: 14px;
+  text-align: center;
+}
+
+body { padding-bottom: 120px; }
+
+.btns button {
+  padding: 9px 8px;
+  font-size: 0.95rem;
+  border-radius: 10px;
+}
 </style>
 </head>
 <body>
@@ -203,12 +247,11 @@ td.amt { text-align: right; color: red; white-space: nowrap; }
 <div class="top">
 <h1>Sriram Money Control</h1>
 
-<div class="card">
-  <div class="balances">
-    <div class="box">💵 Cash<b>₹<span id="cashTotal">0</span></b></div>
-    <div class="box">🏦 Bank<b>₹<span id="bankTotal">0</span></b></div>
-    <div class="box">💰 மொத்தம்<b>₹<span id="total">0</span></b></div>
-  </div>
+<div class="tiles">
+  <div class="tile t-cash">💵 Cash<b>₹<span id="cashTotal">0</span></b></div>
+  <div class="tile t-bank">🏦 Bank<b>₹<span id="bankTotal">0</span></b></div>
+  <div class="tile t-total">💰 மொத்தம்<b>₹<span id="total">0</span></b></div>
+  <div class="tile t-spend">🧾 இந்த மாதச் செலவு<b>₹<span id="spendTop">0</span></b></div>
 </div>
 </div>
 
@@ -333,6 +376,7 @@ function showAll() {
   document.getElementById("total").textContent = cash + bank;
   document.getElementById("monthSave").textContent = mSave;
   document.getElementById("monthSpend").textContent = mSpend;
+  document.getElementById("spendTop").textContent = mSpend;
   document.getElementById("monthLeft").textContent = mSave - mSpend;
   showDayTable(month);
 }
