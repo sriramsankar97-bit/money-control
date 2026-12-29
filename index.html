@@ -9,16 +9,18 @@
 <style>
 * { box-sizing: border-box; }
 
+html { font-size: clamp(13px, 3.9vw, 19px); }
+
 body {
   font-family: sans-serif;
   margin: 0;
   padding: 12px;
   background: #e3f2fd;
-  font-size: 15px;
+  font-size: 1.0rem;
 }
 
 h1 {
-  font-size: 20px;
+  font-size: 1.33rem;
   text-align: center;
   margin: 6px 0 12px;
 }
@@ -32,7 +34,7 @@ h1 {
 }
 
 .card h3 {
-  font-size: 15px;
+  font-size: 1.0rem;
   margin: 0 0 10px;
 }
 
@@ -47,12 +49,12 @@ h1 {
   border-radius: 8px;
   background: #f5f9ff;
   text-align: center;
-  font-size: 13px;
+  font-size: 0.87rem;
 }
 
 .box b {
   display: block;
-  font-size: 17px;
+  font-size: 1.13rem;
   margin-top: 2px;
 }
 
@@ -65,7 +67,7 @@ h1 {
 input, select {
   width: 100%;
   padding: 8px;
-  font-size: 15px;
+  font-size: 1.0rem;
   border: 1px solid #ccc;
   border-radius: 8px;
 }
@@ -78,7 +80,7 @@ input, select {
 button {
   flex: 1;
   padding: 10px;
-  font-size: 15px;
+  font-size: 1.0rem;
   color: white;
   border: none;
   border-radius: 8px;
@@ -99,20 +101,97 @@ li {
   align-items: center;
   padding: 7px 2px;
   border-bottom: 1px solid #eee;
-  font-size: 14px;
+  font-size: 0.93rem;
 }
 
 .del {
   flex: none;
   width: auto;
   padding: 3px 9px;
-  font-size: 13px;
+  font-size: 0.87rem;
   background: #999;
 }
+
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: #e3f2fd;
+  padding-bottom: 4px;
+}
+
+body { padding-bottom: 90px; }
+
+.fab {
+  position: fixed;
+  right: 18px;
+  bottom: 22px;
+  flex: none;
+  width: auto;
+  padding: 14px 20px;
+  border-radius: 30px;
+  background: #1565c0;
+  font-size: 1.07rem;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+  z-index: 6;
+}
+
+.shade {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+  z-index: 7;
+}
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: white;
+  border-radius: 18px 18px 0 0;
+  padding: 10px 14px 20px;
+  transform: translateY(105%);
+  transition: transform 0.3s ease;
+  z-index: 8;
+  box-shadow: 0 -3px 10px rgba(0,0,0,0.2);
+}
+
+.sheet .handle {
+  width: 40px;
+  height: 5px;
+  background: #ccc;
+  border-radius: 3px;
+  margin: 0 auto 10px;
+}
+
+.open .shade { opacity: 1; pointer-events: auto; }
+.open .sheet { transform: translateY(0); }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.87rem;
+}
+
+th, td {
+  border: 1px solid #ddd;
+  padding: 6px 4px;
+  text-align: left;
+  vertical-align: top;
+}
+
+th { background: #f5f9ff; }
+
+td.amt { text-align: right; color: red; white-space: nowrap; }
 </style>
 </head>
 <body>
 
+<div class="top">
 <h1>Sriram Money Control</h1>
 
 <div class="card">
@@ -122,8 +201,37 @@ li {
     <div class="box">💰 மொத்தம்<b>₹<span id="total">0</span></b></div>
   </div>
 </div>
+</div>
+
 
 <div class="card">
+  <h3>📅 மாதக் கணக்கு</h3>
+  <div class="row">
+    <input id="month" type="month">
+  </div>
+  <div class="monthBox">
+    <div class="box">Save<b style="color:green">₹<span id="monthSave">0</span></b></div>
+    <div class="box">Spend<b style="color:red">₹<span id="monthSpend">0</span></b></div>
+    <div class="box">மீதம்<b>₹<span id="monthLeft">0</span></b></div>
+  </div>
+  <ul id="list"></ul>
+</div>
+
+<div class="card">
+  <h3>📊 தினசரி செலவு</h3>
+  <table>
+    <thead>
+      <tr><th>தேதி</th><th>செலவுகள்</th><th>மொத்தம்</th></tr>
+    </thead>
+    <tbody id="dayTable"></tbody>
+  </table>
+</div>
+
+<button class="fab" id="openBtn">➕ புதிய பதிவு</button>
+<div class="shade" id="shade"></div>
+
+<div class="sheet">
+  <div class="handle"></div>
   <h3>➕ புதிய பதிவு</h3>
   <div class="row">
     <input id="date" type="date">
@@ -143,19 +251,6 @@ li {
     <button id="saveBtn">Save</button>
     <button id="spendBtn">Spend</button>
   </div>
-</div>
-
-<div class="card">
-  <h3>📅 மாதக் கணக்கு</h3>
-  <div class="row">
-    <input id="month" type="month">
-  </div>
-  <div class="monthBox">
-    <div class="box">Save<b style="color:green">₹<span id="monthSave">0</span></b></div>
-    <div class="box">Spend<b style="color:red">₹<span id="monthSpend">0</span></b></div>
-    <div class="box">மீதம்<b>₹<span id="monthLeft">0</span></b></div>
-  </div>
-  <ul id="list"></ul>
 </div>
 
 <script>
@@ -230,6 +325,47 @@ function showAll() {
   document.getElementById("monthSave").textContent = mSave;
   document.getElementById("monthSpend").textContent = mSpend;
   document.getElementById("monthLeft").textContent = mSave - mSpend;
+  showDayTable(month);
+}
+
+function showDayTable(month) {
+  let days = {};
+  entries.forEach(function (e) {
+    if (e.type !== "spend") return;
+    if ((e.date || "").slice(0, 7) !== month) return;
+    if (!days[e.date]) days[e.date] = { items: [], total: 0 };
+    days[e.date].items.push(e.detail + " ₹" + e.amount);
+    days[e.date].total = days[e.date].total + e.amount;
+  });
+
+  let body = document.getElementById("dayTable");
+  body.textContent = "";
+  let dates = Object.keys(days).sort().reverse();
+
+  if (dates.length === 0) {
+    let row = document.createElement("tr");
+    let cell = document.createElement("td");
+    cell.colSpan = 3;
+    cell.textContent = "இந்த மாதம் செலவு இல்லை";
+    row.appendChild(cell);
+    body.appendChild(row);
+    return;
+  }
+
+  dates.forEach(function (d) {
+    let row = document.createElement("tr");
+    let c1 = document.createElement("td");
+    let c2 = document.createElement("td");
+    let c3 = document.createElement("td");
+    c1.textContent = showDate(d);
+    c2.textContent = days[d].items.join(", ");
+    c3.textContent = "₹" + days[d].total;
+    c3.className = "amt";
+    row.appendChild(c1);
+    row.appendChild(c2);
+    row.appendChild(c3);
+    body.appendChild(row);
+  });
 }
 
 function addEntry(type) {
@@ -251,6 +387,7 @@ function addEntry(type) {
 
   document.getElementById("amount").value = "";
   document.getElementById("detail").value = "";
+  closeSheet();
 }
 
 function deleteEntry(index) {
@@ -269,6 +406,11 @@ document.getElementById("month").value = today().slice(0, 7);
 document.getElementById("month").onchange = showAll;
 document.getElementById("saveBtn").onclick = function () { addEntry("save"); };
 document.getElementById("spendBtn").onclick = function () { addEntry("spend"); };
+
+function openSheet() { document.body.classList.add("open"); }
+function closeSheet() { document.body.classList.remove("open"); }
+document.getElementById("openBtn").onclick = openSheet;
+document.getElementById("shade").onclick = closeSheet;
 
 showAll();
 </script>
