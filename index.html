@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sriram Money Control</title>
+<style>
+body {
+  font-family: sans-serif;
+  text-align: center;
+  padding: 20px;
+}
+
+input {
+  width: 80%;
+  padding: 10px;
+  margin: 5px;
+  font-size: 18px;
+}
+
+button {
+  width: 40%;
+  padding: 12px;
+  margin: 10px 5px;
+  font-size: 18px;
+  color: white;
+  border: none;
+  border-radius: 8px;
+}
+
+#saveBtn { background: green; }
+#spendBtn { background: red; }
+</style>
+</head>
+<body>
+
+<h1>Sriram Money Control</h1>
+
+<h2>மொத்த பணம்: ₹<span id="total">0</span></h2>
+
+<input id="amount" type="number" placeholder="தொகை">
+<input id="detail" type="text" placeholder="விவரம்">
+
+<button id="saveBtn">Save</button>
+<button id="spendBtn">Spend</button>
+
+<ul id="list"></ul>
+
+<script>
+let total = Number(localStorage.getItem("total")) || 0;
+let entries = JSON.parse(localStorage.getItem("entries")) || [];
+
+function saveToPhone() {
+  localStorage.setItem("total", total);
+  localStorage.setItem("entries", JSON.stringify(entries));
+}
+
+function showAll() {
+  document.getElementById("total").textContent = total;
+  let list = document.getElementById("list");
+  list.textContent = "";
+  entries.forEach(function (e) {
+    let item = document.createElement("li");
+    if (e.type === "save") {
+      item.textContent = "+ ₹" + e.amount + " " + e.detail;
+      item.style.color = "green";
+    } else {
+      item.textContent = "- ₹" + e.amount + " " + e.detail;
+      item.style.color = "red";
+    }
+    list.prepend(item);
+  });
+}
+
+function addEntry(type) {
+  let amount = Number(document.getElementById("amount").value);
+  let detail = document.getElementById("detail").value;
+
+  if (amount <= 0) {
+    alert("தொகையை type செய்யுங்கள்");
+    return;
+  }
+
+  if (type === "save") {
+    total = total + amount;
+  } else {
+    total = total - amount;
+  }
+
+  entries.push({ type: type, amount: amount, detail: detail });
+  saveToPhone();
+  showAll();
+
+  document.getElementById("amount").value = "";
+  document.getElementById("detail").value = "";
+}
+
+document.getElementById("saveBtn").onclick = function () { addEntry("save"); };
+document.getElementById("spendBtn").onclick = function () { addEntry("spend"); };
+
+showAll();
+</script>
+
+</body>
+</html>
