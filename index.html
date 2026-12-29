@@ -236,10 +236,41 @@ td.amt { text-align: right; color: red; white-space: nowrap; }
 body { padding-bottom: 120px; }
 
 .btns button {
-  padding: 9px 8px;
-  font-size: 0.95rem;
-  border-radius: 10px;
+  padding: 16px 10px;
+  font-size: 1.25rem;
+  border-radius: 12px;
 }
+.sheet input, .sheet select {
+  padding: 14px 10px;
+  font-size: 1.15rem;
+}
+
+.top { position: static; }
+body { padding-bottom: 20px; }
+
+.addBtn {
+  display: block;
+  width: 84px;
+  height: 84px;
+  margin: 0 auto;
+  padding: 0;
+  font-size: 2.2rem;
+  border-radius: 50%;
+  background: #1565c0;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+
+.tiles.three { grid-template-columns: 1fr 1fr 1fr; margin-top: 10px; }
+.tiles.three .tile b { font-size: 1.35rem; }
+
+.card h3 { font-size: 1.25rem; margin-bottom: 12px; }
+
+table { font-size: 1.05rem; }
+th, td { padding: 10px 6px; }
+li { font-size: 1.05rem; padding: 10px 2px; }
+
+.addWrap { text-align: center; margin: 12px 0 4px; }
+.addCap { font-size: 1.15rem; margin-top: 4px; color: #1565c0; font-weight: bold; }
 </style>
 </head>
 <body>
@@ -253,6 +284,7 @@ body { padding-bottom: 120px; }
   <div class="tile t-total">💰 மொத்தம்<b>₹<span id="total">0</span></b></div>
   <div class="tile t-spend">🧾 இந்த மாதச் செலவு<b>₹<span id="spendTop">0</span></b></div>
 </div>
+<div class="addWrap"><button class="addBtn" id="openBtn">➕</button><div class="addCap">புதிய பதிவு</div></div>
 </div>
 
 
@@ -261,10 +293,10 @@ body { padding-bottom: 120px; }
   <div class="row">
     <input id="month" type="month">
   </div>
-  <div class="monthBox">
-    <div class="box">Save<b style="color:green">₹<span id="monthSave">0</span></b></div>
-    <div class="box">Spend<b style="color:red">₹<span id="monthSpend">0</span></b></div>
-    <div class="box">மீதம்<b>₹<span id="monthLeft">0</span></b></div>
+  <div class="tiles three">
+    <div class="tile t-cash">Save<b>₹<span id="monthSave">0</span></b></div>
+    <div class="tile t-spend">Spend<b>₹<span id="monthSpend">0</span></b></div>
+    <div class="tile t-total">மீதம்<b>₹<span id="monthLeft">0</span></b></div>
   </div>
   <ul id="list"></ul>
 </div>
@@ -279,7 +311,6 @@ body { padding-bottom: 120px; }
   </table>
 </div>
 
-<button class="fab" id="openBtn">➕ புதிய பதிவு</button>
 <div class="shade" id="shade"></div>
 
 <div class="sheet">
