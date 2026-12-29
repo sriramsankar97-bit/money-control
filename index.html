@@ -7,43 +7,78 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#008000">
 <style>
+* { box-sizing: border-box; }
+
 body {
   font-family: sans-serif;
-  text-align: center;
-  padding: 20px;
+  margin: 0;
+  padding: 12px;
   background: #e3f2fd;
+  font-size: 15px;
+}
+
+h1 {
+  font-size: 20px;
+  text-align: center;
+  margin: 6px 0 12px;
+}
+
+.card {
+  background: white;
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+}
+
+.card h3 {
+  font-size: 15px;
+  margin: 0 0 10px;
 }
 
 .balances, .monthBox {
   display: flex;
-  justify-content: space-around;
-  margin: 10px 0 20px;
+  gap: 8px;
 }
 
 .box {
-  padding: 10px;
+  flex: 1;
+  padding: 8px 4px;
   border-radius: 8px;
-  background: white;
-  width: 30%;
+  background: #f5f9ff;
+  text-align: center;
+  font-size: 13px;
 }
 
 .box b {
   display: block;
-  font-size: 20px;
+  font-size: 17px;
+  margin-top: 2px;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
 }
 
 input, select {
-  width: 80%;
-  padding: 10px;
-  margin: 5px;
-  font-size: 18px;
+  width: 100%;
+  padding: 8px;
+  font-size: 15px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+
+.btns {
+  display: flex;
+  gap: 8px;
 }
 
 button {
-  width: 40%;
-  padding: 12px;
-  margin: 10px 5px;
-  font-size: 18px;
+  flex: 1;
+  padding: 10px;
+  font-size: 15px;
   color: white;
   border: none;
   border-radius: 8px;
@@ -52,30 +87,27 @@ button {
 #saveBtn { background: green; }
 #spendBtn { background: red; }
 
-h3 { margin-top: 25px; }
-
 ul {
   list-style: none;
   padding: 0;
-  text-align: left;
+  margin: 10px 0 0;
 }
 
 li {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8px;
-  border-bottom: 1px solid #bbb;
-  font-size: 16px;
-  background: white;
+  padding: 7px 2px;
+  border-bottom: 1px solid #eee;
+  font-size: 14px;
 }
 
 .del {
+  flex: none;
   width: auto;
-  padding: 4px 10px;
-  margin: 0;
-  font-size: 16px;
-  background: gray;
+  padding: 3px 9px;
+  font-size: 13px;
+  background: #999;
 }
 </style>
 </head>
@@ -83,35 +115,48 @@ li {
 
 <h1>Sriram Money Control</h1>
 
-<div class="balances">
-  <div class="box">💵 Cash<b>₹<span id="cashTotal">0</span></b></div>
-  <div class="box">🏦 Bank<b>₹<span id="bankTotal">0</span></b></div>
-  <div class="box">💰 மொத்தம்<b>₹<span id="total">0</span></b></div>
+<div class="card">
+  <div class="balances">
+    <div class="box">💵 Cash<b>₹<span id="cashTotal">0</span></b></div>
+    <div class="box">🏦 Bank<b>₹<span id="bankTotal">0</span></b></div>
+    <div class="box">💰 மொத்தம்<b>₹<span id="total">0</span></b></div>
+  </div>
 </div>
 
-<input id="date" type="date">
-<input id="amount" type="number" placeholder="தொகை">
-<input id="detail" type="text" placeholder="விவரம்">
-
-<select id="account">
-  <option value="cash">💵 Cash</option>
-  <option value="bank">🏦 Bank</option>
-</select>
-
-<br>
-<button id="saveBtn">Save</button>
-<button id="spendBtn">Spend</button>
-
-<h3>📅 மாதக் கணக்கு</h3>
-<input id="month" type="month">
-
-<div class="monthBox">
-  <div class="box">Save<b style="color:green">₹<span id="monthSave">0</span></b></div>
-  <div class="box">Spend<b style="color:red">₹<span id="monthSpend">0</span></b></div>
-  <div class="box">மீதம்<b>₹<span id="monthLeft">0</span></b></div>
+<div class="card">
+  <h3>➕ புதிய பதிவு</h3>
+  <div class="row">
+    <input id="date" type="date">
+    <select id="account">
+      <option value="cash">💵 Cash</option>
+      <option value="bank">🏦 Bank</option>
+      <option value="upi">📱 UPI</option>
+    </select>
+  </div>
+  <div class="row">
+    <input id="amount" type="number" placeholder="தொகை">
+  </div>
+  <div class="row">
+    <input id="detail" type="text" placeholder="விவரம்">
+  </div>
+  <div class="btns">
+    <button id="saveBtn">Save</button>
+    <button id="spendBtn">Spend</button>
+  </div>
 </div>
 
-<ul id="list"></ul>
+<div class="card">
+  <h3>📅 மாதக் கணக்கு</h3>
+  <div class="row">
+    <input id="month" type="month">
+  </div>
+  <div class="monthBox">
+    <div class="box">Save<b style="color:green">₹<span id="monthSave">0</span></b></div>
+    <div class="box">Spend<b style="color:red">₹<span id="monthSpend">0</span></b></div>
+    <div class="box">மீதம்<b>₹<span id="monthLeft">0</span></b></div>
+  </div>
+  <ul id="list"></ul>
+</div>
 
 <script>
 let entries = JSON.parse(localStorage.getItem("entries")) || [];
@@ -146,7 +191,7 @@ function showAll() {
   entries.forEach(function (e, index) {
     let account = e.account || "cash";
     let change = e.type === "save" ? e.amount : -e.amount;
-    if (account === "bank") {
+    if (account === "bank" || account === "upi") {
       bank = bank + change;
     } else {
       cash = cash + change;
@@ -165,7 +210,7 @@ function showAll() {
     let item = document.createElement("li");
     let text = document.createElement("span");
     let sign = e.type === "save" ? "+ ₹" : "- ₹";
-    let label = account === "bank" ? "🏦" : "💵";
+    let label = account === "upi" ? "📱" : (account === "bank" ? "🏦" : "💵");
     text.textContent = number + ". " + showDate(date) + "  " + sign + e.amount + " " + e.detail + " " + label;
     text.style.color = e.type === "save" ? "green" : "red";
 
