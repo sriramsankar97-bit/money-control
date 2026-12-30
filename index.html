@@ -271,6 +271,92 @@ li { font-size: 1.05rem; padding: 10px 2px; }
 
 .addWrap { text-align: center; margin: 12px 0 4px; }
 .addCap { font-size: 1.15rem; margin-top: 4px; color: #1565c0; font-weight: bold; }
+.bk button { padding: 14px 10px; font-size: 1.1rem; border-radius: 12px; }
+#backupBtn { background: #00897b; }
+#restoreBtn { background: #ef6c00; }
+.bkNote { font-size: 0.9rem; color: #555; margin-top: 8px; }
+.sheet {
+  top: 6vh;
+  padding: 0;
+  border-radius: 22px 22px 0 0;
+  overflow-y: auto;
+  background: #f5f9ff;
+}
+.sheetHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #1565c0;
+  color: white;
+  font-size: 1.5rem;
+  font-weight: bold;
+  padding: 18px 18px;
+  border-radius: 22px 22px 0 0;
+  position: sticky;
+  top: 0;
+}
+.closeX {
+  flex: none;
+  width: 2.6rem;
+  height: 2.6rem;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.25);
+  font-size: 1.4rem;
+}
+.sheetBody { padding: 16px 18px 28px; }
+.sheetBody label {
+  display: block;
+  font-size: 1.15rem;
+  font-weight: bold;
+  margin: 14px 0 6px;
+  color: #333;
+}
+.sheet input, .sheet select {
+  padding: 16px 12px;
+  font-size: 1.3rem;
+  border-radius: 12px;
+  background: white;
+}
+.sheetBody .btns { margin-top: 24px; }
+.sheetBody .btns button {
+  padding: 20px 8px;
+  font-size: 1.25rem;
+  border-radius: 14px;
+}
+.floatAdd {
+  position: fixed;
+  right: 16px;
+  bottom: 20px;
+  flex: none;
+  width: auto;
+  padding: 16px 22px;
+  font-size: 1.2rem;
+  font-weight: bold;
+  border-radius: 40px;
+  background: #1565c0;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+  z-index: 6;
+}
+body { padding-bottom: 110px; }
+.sheetBody .btns {
+  justify-content: center;
+  gap: 18px;
+  margin-top: 26px;
+}
+.sheetBody .btns button {
+  flex: none;
+  width: auto;
+  min-width: 7.5rem;
+  padding: 12px 22px;
+  font-size: 1.1rem;
+  font-weight: bold;
+  border-radius: 30px;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.25);
+}
+.sheetBody #saveBtn { background: linear-gradient(135deg, #43a047, #1b5e20); }
+.sheetBody #spendBtn { background: linear-gradient(135deg, #e53935, #8e0000); }
+.sheetBody .btns button:active { transform: scale(0.95); }
 </style>
 </head>
 <body>
@@ -284,7 +370,6 @@ li { font-size: 1.05rem; padding: 10px 2px; }
   <div class="tile t-total">💰 மொத்தம்<b>₹<span id="total">0</span></b></div>
   <div class="tile t-spend">🧾 இந்த மாதச் செலவு<b>₹<span id="spendTop">0</span></b></div>
 </div>
-<div class="addWrap"><button class="addBtn" id="openBtn">➕</button><div class="addCap">புதிய பதிவு</div></div>
 </div>
 
 
@@ -311,28 +396,42 @@ li { font-size: 1.05rem; padding: 10px 2px; }
   </table>
 </div>
 
+<div class="card">
+  <h3>💾 Backup</h3>
+  <div class="btns bk">
+    <button id="backupBtn">⬇️ Backup எடு</button>
+    <button id="restoreBtn">⬆️ திரும்பக் கொண்டுவா</button>
+  </div>
+  <input id="restoreFile" type="file" accept=".json,application/json" style="display:none">
+  <div class="bkNote">Backup எடு: எல்லா கணக்கும் ஒரு file-ஆக Downloads-ல் சேமிக்கும்.<br>திரும்பக் கொண்டுவா: அந்த file-ஐத் தேர்ந்தெடுத்தால் கணக்குகள் திரும்ப வரும்.</div>
+</div>
+
+<button class="floatAdd" id="openBtn">➕ புதிய பதிவு</button>
+
 <div class="shade" id="shade"></div>
 
 <div class="sheet">
-  <div class="handle"></div>
-  <h3>➕ புதிய பதிவு</h3>
-  <div class="row">
+  <div class="sheetHead">
+    <span>➕ புதிய பதிவு</span>
+    <button class="closeX" id="closeBtn">✕</button>
+  </div>
+  <div class="sheetBody">
+    <label>📅 தேதி</label>
     <input id="date" type="date">
+    <label>💳 எந்தக் கணக்கு</label>
     <select id="account">
       <option value="cash">💵 Cash</option>
       <option value="bank">🏦 Bank</option>
       <option value="upi">📱 UPI</option>
     </select>
-  </div>
-  <div class="row">
-    <input id="amount" type="number" placeholder="தொகை">
-  </div>
-  <div class="row">
-    <input id="detail" type="text" placeholder="விவரம்">
-  </div>
-  <div class="btns">
-    <button id="saveBtn">Save</button>
-    <button id="spendBtn">Spend</button>
+    <label>₹ தொகை</label>
+    <input id="amount" type="number" inputmode="numeric" placeholder="தொகை">
+    <label>📝 விவரம்</label>
+    <input id="detail" type="text" placeholder="எதற்கு? (எ.கா. காய்கறி)">
+    <div class="btns">
+      <button id="saveBtn">✅ Save</button>
+      <button id="spendBtn">💸 Spend</button>
+    </div>
   </div>
 </div>
 
@@ -491,10 +590,49 @@ document.getElementById("month").onchange = showAll;
 document.getElementById("saveBtn").onclick = function () { addEntry("save"); };
 document.getElementById("spendBtn").onclick = function () { addEntry("spend"); };
 
-function openSheet() { document.body.classList.add("open"); }
+function openSheet() { document.body.classList.add("open"); setTimeout(function(){ document.getElementById("amount").focus(); }, 300); }
 function closeSheet() { document.body.classList.remove("open"); }
 document.getElementById("openBtn").onclick = openSheet;
 document.getElementById("shade").onclick = closeSheet;
+document.getElementById("closeBtn").onclick = closeSheet;
+
+function makeBackup() {
+  let data = JSON.stringify({ app: "sriram-money", saved: new Date().toISOString(), entries: entries }, null, 1);
+  let blob = new Blob([data], { type: "application/json" });
+  let link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "money-backup-" + today() + ".json";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  alert("Backup சேமிக்கப்பட்டது: " + entries.length + " பதிவுகள். Downloads folder-ல் பாருங்கள்.");
+}
+
+function restoreBackup(file) {
+  let reader = new FileReader();
+  reader.onload = function () {
+    try {
+      let data = JSON.parse(reader.result);
+      let list = Array.isArray(data) ? data : data.entries;
+      if (!Array.isArray(list)) throw new Error("bad");
+      if (!confirm(list.length + " பதிவுகள் கிடைத்தன. இப்போது உள்ள கணக்கை இதனால் மாற்றவா?")) return;
+      entries = list;
+      saveToPhone();
+      showAll();
+      alert("கணக்குகள் திரும்ப வந்துவிட்டன ✅");
+    } catch (err) {
+      alert("இது சரியான backup file இல்லை");
+    }
+  };
+  reader.readAsText(file);
+}
+
+document.getElementById("backupBtn").onclick = makeBackup;
+document.getElementById("restoreBtn").onclick = function () { document.getElementById("restoreFile").click(); };
+document.getElementById("restoreFile").onchange = function () {
+  if (this.files[0]) restoreBackup(this.files[0]);
+  this.value = "";
+};
 
 showAll();
 </script>
