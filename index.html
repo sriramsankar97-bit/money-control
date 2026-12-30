@@ -357,6 +357,14 @@ body { padding-bottom: 110px; }
 .sheetBody #saveBtn { background: linear-gradient(135deg, #43a047, #1b5e20); }
 .sheetBody #spendBtn { background: linear-gradient(135deg, #e53935, #8e0000); }
 .sheetBody .btns button:active { transform: scale(0.95); }
+.edit { background: #e3f2fd; color: #1565c0; border-color: #90caf9; }
+#search { margin-bottom: 4px; }
+.bar { height: 18px; background: #eee; border-radius: 10px; overflow: hidden; margin-top: 6px; }
+#barFill { height: 100%; width: 0; background: #2e7d32; transition: width 0.4s; }
+.chartWrap { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.pie { width: 140px; height: 140px; border-radius: 50%; background: #eee; flex: none; }
+.legend { flex: 1; font-size: 1rem; line-height: 1.8; min-width: 150px; }
+.dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
 </style>
 </head>
 <body>
@@ -389,7 +397,17 @@ body { padding-bottom: 110px; }
 </div>
 
 <div class="card">
+  <h3>🎯 Monthly Budget</h3>
+  <div class="row">
+    <input id="budget" type="number" inputmode="numeric" placeholder="Set budget (e.g. 10000)">
+  </div>
+  <div class="bar"><div id="barFill"></div></div>
+  <div id="budgetText" class="bkNote"></div>
+</div>
+
+<div class="card">
   <h3>📋 Entries</h3>
+  <input id="search" type="search" placeholder="🔍 Search entries (all months)">
   <ul id="list"></ul>
 </div>
 
@@ -401,6 +419,14 @@ body { padding-bottom: 110px; }
     </thead>
     <tbody id="dayTable"></tbody>
   </table>
+</div>
+
+<div class="card">
+  <h3>🥧 Spend by Category</h3>
+  <div class="chartWrap">
+    <div id="pie" class="pie"></div>
+    <div id="legend" class="legend"></div>
+  </div>
 </div>
 
 <div class="card">
@@ -426,7 +452,7 @@ body { padding-bottom: 110px; }
 
 <div class="sheet">
   <div class="sheetHead">
-    <span>➕ New Entry</span>
+    <span id="sheetTitle">➕ New Entry</span>
     <button class="closeX" id="closeBtn">✕</button>
   </div>
   <div class="sheetBody">
@@ -440,6 +466,20 @@ body { padding-bottom: 110px; }
     </select>
     <label>₹ Amount</label>
     <input id="amount" type="number" inputmode="numeric" placeholder="Amount">
+    <label>🏷️ Category</label>
+    <select id="cat">
+      <option>Vegetables</option>
+      <option>Milk</option>
+      <option>Groceries</option>
+      <option>Petrol</option>
+      <option>House</option>
+      <option>Bills</option>
+      <option>Medical</option>
+      <option>Travel</option>
+      <option>Shopping</option>
+      <option>Salary / Income</option>
+      <option>Other</option>
+    </select>
     <label>📝 Details</label>
     <input id="detail" type="text" placeholder="What for? (e.g. Vegetables)">
     <div class="btns">
@@ -478,6 +518,7 @@ function showAll() {
   let list = document.getElementById("list");
   list.textContent = "";
   let number = 0;
+  let q = document.getElementById("search").value.trim().toLowerCase();
 
   entries.forEach(function (e, index) {
     let account = e.account || "cash";
@@ -489,12 +530,20 @@ function showAll() {
     }
 
     let date = e.date || "";
-    if (date.slice(0, 7) !== month) return;
+    let inMonth = date.slice(0, 7) === month;
+    if (inMonth) {
+      if (e.type === "save") {
+        mSave = mSave + e.amount;
+      } else {
+        mSpend = mSpend + e.amount;
+      }
+    }
 
-    if (e.type === "save") {
-      mSave = mSave + e.amount;
-    } else {
-      mSpend = mSpend + e.amount;
+    if (q) {
+      let hay = ((e.detail || "") + " " + (e.cat || "") + " " + e.amount + " " + showDate(date)).toLowerCase();
+      if (hay.indexOf(q) === -1) return;
+    } else if (!inMonth) {
+      return;
     }
 
     number = number + 1;
@@ -502,7 +551,7 @@ function showAll() {
     let text = document.createElement("span");
     let sign = e.type === "save" ? "+ ₹" : "- ₹";
     let label = account === "upi" ? "📱" : (account === "bank" ? "🏦" : "💵");
-    text.textContent = number + ". " + showDate(date) + "  " + sign + e.amount + " " + e.detail + " " + label;
+    text.textContent = number + ". " + showDate(date) + "  " + sign + e.amount + " " + (e.cat ? "[" + e.cat + "] " : "") + (e.detail || "") + " " + label;
     text.style.color = e.type === "save" ? "green" : "red";
 
     let del = document.createElement("button");
@@ -510,7 +559,13 @@ function showAll() {
     del.className = "del";
     del.onclick = function () { deleteEntry(index); };
 
+    let ed = document.createElement("button");
+    ed.textContent = "✏️";
+    ed.className = "del edit";
+    ed.onclick = function () { editEntry(index); };
+
     item.appendChild(text);
+    item.appendChild(ed);
     item.appendChild(del);
     list.prepend(item);
   });
@@ -523,6 +578,8 @@ function showAll() {
   document.getElementById("spendTop").textContent = mSpend;
   document.getElementById("monthLeft").textContent = mSave - mSpend;
   showDayTable(month);
+  showBudget(mSpend);
+  showChart(month);
 }
 
 function showDayTable(month) {
@@ -569,6 +626,7 @@ function addEntry(type) {
   let amount = Number(document.getElementById("amount").value);
   let detail = document.getElementById("detail").value;
   let account = document.getElementById("account").value;
+  let cat = document.getElementById("cat").value;
   let date = document.getElementById("date").value || today();
 
   if (amount <= 0) {
@@ -576,7 +634,12 @@ function addEntry(type) {
     return;
   }
 
-  entries.push({ type: type, amount: amount, detail: detail, account: account, date: date });
+  let item = { type: type, amount: amount, detail: detail, account: account, cat: cat, date: date };
+  if (editIndex >= 0) {
+    entries[editIndex] = item;
+  } else {
+    entries.push(item);
+  }
   entries.sort(function (a, b) { return (a.date || "").localeCompare(b.date || ""); });
   saveToPhone();
   document.getElementById("month").value = date.slice(0, 7);
@@ -604,52 +667,98 @@ document.getElementById("month").onchange = showAll;
 document.getElementById("saveBtn").onclick = function () { addEntry("save"); };
 document.getElementById("spendBtn").onclick = function () { addEntry("spend"); };
 
+let editIndex = -1;
+
 function openSheet() { document.body.classList.add("open"); setTimeout(function(){ document.getElementById("amount").focus(); }, 300); }
-function closeSheet() { document.body.classList.remove("open"); }
-document.getElementById("openBtn").onclick = openSheet;
+function closeSheet() {
+  document.body.classList.remove("open");
+  editIndex = -1;
+  document.getElementById("sheetTitle").textContent = "➕ New Entry";
+  document.getElementById("amount").value = "";
+  document.getElementById("detail").value = "";
+  document.getElementById("date").value = today();
+}
+function newEntry() { closeSheet(); openSheet(); }
+function editEntry(index) {
+  let e = entries[index];
+  editIndex = index;
+  document.getElementById("sheetTitle").textContent = "✏️ Edit Entry";
+  document.getElementById("date").value = e.date || today();
+  document.getElementById("account").value = e.account || "cash";
+  document.getElementById("cat").value = e.cat || "Other";
+  document.getElementById("amount").value = e.amount;
+  document.getElementById("detail").value = e.detail || "";
+  openSheet();
+}
+
+function showBudget(spend) {
+  let b = Number(localStorage.getItem("budget")) || 0;
+  let fill = document.getElementById("barFill");
+  let text = document.getElementById("budgetText");
+  if (!b) {
+    fill.style.width = "0";
+    text.textContent = "Type your monthly budget above.";
+    text.style.color = "#555";
+    return;
+  }
+  let pct = Math.round(spend * 100 / b);
+  fill.style.width = Math.min(pct, 100) + "%";
+  fill.style.background = pct >= 100 ? "#c62828" : (pct >= 80 ? "#ef6c00" : "#2e7d32");
+  if (spend > b) {
+    text.textContent = "⚠️ Over budget by ₹" + (spend - b) + " (spent ₹" + spend + " of ₹" + b + ")";
+    text.style.color = "#c62828";
+  } else {
+    text.textContent = "Spent ₹" + spend + " of ₹" + b + " (" + pct + "%). ₹" + (b - spend) + " left.";
+    text.style.color = pct >= 80 ? "#ef6c00" : "#2e7d32";
+  }
+}
+
+const COLORS = ["#e53935","#1e88e5","#43a047","#fb8c00","#8e24aa","#00acc1","#fdd835","#6d4c41","#d81b60","#546e7a","#7cb342"];
+function showChart(month) {
+  let sums = {};
+  let total = 0;
+  entries.forEach(function (e) {
+    if (e.type !== "spend" || (e.date || "").slice(0, 7) !== month) return;
+    let c = e.cat || "Other";
+    sums[c] = (sums[c] || 0) + e.amount;
+    total = total + e.amount;
+  });
+  let pie = document.getElementById("pie");
+  let legend = document.getElementById("legend");
+  legend.textContent = "";
+  let cats = Object.keys(sums).sort(function (a, b) { return sums[b] - sums[a]; });
+  if (!total) {
+    pie.style.background = "#eee";
+    legend.textContent = "No spending this month";
+    return;
+  }
+  let start = 0;
+  let parts = [];
+  cats.forEach(function (c, i) {
+    let color = COLORS[i % COLORS.length];
+    let end = start + sums[c] * 100 / total;
+    parts.push(color + " " + start + "% " + end + "%");
+    start = end;
+    let row = document.createElement("div");
+    let dot = document.createElement("span");
+    dot.className = "dot";
+    dot.style.background = color;
+    row.appendChild(dot);
+    row.appendChild(document.createTextNode(c + ": ₹" + sums[c] + " (" + Math.round(sums[c] * 100 / total) + "%)"));
+    legend.appendChild(row);
+  });
+  pie.style.background = "conic-gradient(" + parts.join(", ") + ")";
+}
+
+document.getElementById("budget").value = localStorage.getItem("budget") || "";
+document.getElementById("budget").oninput = function () {
+  localStorage.setItem("budget", this.value);
+  showAll();
+};
+document.getElementById("search").oninput = showAll;
+document.getElementById("openBtn").onclick = newEntry;
 document.getElementById("shade").onclick = closeSheet;
 document.getElementById("closeBtn").onclick = closeSheet;
 
 function makeBackup() {
-  let data = JSON.stringify({ app: "sriram-money", saved: new Date().toISOString(), entries: entries }, null, 1);
-  let blob = new Blob([data], { type: "application/json" });
-  let link = document.createElement("a");
-  link.href = URL.createObjectURL(blob);
-  link.download = "money-backup-" + today() + ".json";
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  alert("Backup saved: " + entries.length + " entries. Check your Downloads folder.");
-}
-
-function restoreBackup(file) {
-  let reader = new FileReader();
-  reader.onload = function () {
-    try {
-      let data = JSON.parse(reader.result);
-      let list = Array.isArray(data) ? data : data.entries;
-      if (!Array.isArray(list)) throw new Error("bad");
-      if (!confirm(list.length + " entries found. Replace your current entries with these?")) return;
-      entries = list;
-      saveToPhone();
-      showAll();
-      alert("Entries restored ✅");
-    } catch (err) {
-      alert("This is not a valid backup file");
-    }
-  };
-  reader.readAsText(file);
-}
-
-document.getElementById("backupBtn").onclick = makeBackup;
-document.getElementById("restoreBtn").onclick = function () { document.getElementById("restoreFile").click(); };
-document.getElementById("restoreFile").onchange = function () {
-  if (this.files[0]) restoreBackup(this.files[0]);
-  this.value = "";
-};
-
-showAll();
-</script>
-
-</body>
-</html>
+  let data = JSON.stringify({ app: "sriram-money", saved: new Date().toISOString(), entries: entries, budget: localStorage.getItem("budget") || "" }, null,
