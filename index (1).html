@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sriram Money Control</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#008000">
+<style>
+* { box-sizing: border-box; }
+
+html { font-size: clamp(16px, 4.8vw, 24px); }
+
+body {
+  font-family: sans-serif;
+  margin: 0;
+  padding: 10px 8px;
+  min-height: 100vh;
+  background: #e3f2fd;
+  font-size: 1.0rem;
+}
+
+h1 {
+  font-size: 1.33rem;
+  text-align: center;
+  margin: 6px 0 12px;
+}
+
+.card {
+  background: white;
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+}
+
+.card h3 {
+  font-size: 1.0rem;
+  margin: 0 0 10px;
+}
+
+.balances, .monthBox {
+  display: flex;
+  gap: 8px;
+}
+
+.box {
+  flex: 1;
+  padding: 8px 4px;
+  border-radius: 8px;
+  background: #f5f9ff;
+  text-align: center;
+  font-size: 0.87rem;
+}
+
+.box b {
+  display: block;
+  font-size: 1.13rem;
+  margin-top: 2px;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+input, select {
+  width: 100%;
+  padding: 8px;
+  font-size: 1.0rem;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+
+.btns {
+  display: flex;
+  gap: 8px;
+}
+
+button {
+  flex: 1;
+  padding: 10px;
+  font-size: 1.0rem;
+  color: white;
+  border: none;
+  border-radius: 8px;
+}
+
+#saveBtn { background: green; }
+#spendBtn { background: red; }
+
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0;
+}
+
+li {
+  gap: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 2px;
+  border-bottom: 1px solid #eee;
+  font-size: 0.93rem;
+}
+
+.del {
+  flex: none;
+  width: 2.2rem;
+  height: 2.2rem;
+  padding: 0;
+  margin-left: 8px;
+  border-radius: 50%;
+  background: #ffebee;
+  color: #c62828;
+  font-size: 1.1rem;
+  line-height: 2.2rem;
+  text-align: center;
+  border: 1px solid #ef9a9a;
+}
+
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: #e3f2fd;
+  padding-bottom: 4px;
+}
+
+body { padding-bottom: 90px; }
+
+.fab {
+  position: fixed;
+  right: 18px;
+  bottom: 22px;
+  flex: none;
+  width: auto;
+  padding: 14px 20px;
+  border-radius: 30px;
+  background: #1565c0;
+  font-size: 1.07rem;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+  z-index: 6;
+}
+
+.shade {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+  z-index: 7;
+}
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: white;
+  border-radius: 18px 18px 0 0;
+  padding: 10px 14px 20px;
+  transform: translateY(105%);
+  transition: transform 0.3s ease;
+  z-index: 8;
+  box-shadow: 0 -3px 10px rgba(0,0,0,0.2);
+}
+
+.sheet .handle {
+  width: 40px;
+  height: 5px;
+  background: #ccc;
+  border-radius: 3px;
+  margin: 0 auto 10px;
+}
+
+.open .shade { opacity: 1; pointer-events: auto; }
+.open .sheet { transform: translateY(0); }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.87rem;
+}
+
+th, td {
+  border: 1px solid #ddd;
+  padding: 6px 4px;
+  text-align: left;
+  vertical-align: top;
+}
+
+th { background: #f5f9ff; }
+
+td.amt { text-align: right; color: red; white-space: nowrap; }
+
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.tile {
+  border-radius: 14px;
+  padding: 14px 10px;
+  text-align: center;
+  color: white;
+  font-size: 1rem;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+}
+
+.tile b {
+  display: block;
+  font-size: 1.7rem;
+  margin-top: 6px;
+}
+
+.t-cash { background: #2e7d32; }
+.t-bank { background: #1565c0; }
+.t-total { background: #6a1b9a; }
+.t-spend { background: #c62828; }
+
+.fab {
+  left: 16px;
+  right: 16px;
+  bottom: 18px;
+  padding: 12px;
+  font-size: 1.05rem;
+  border-radius: 14px;
+  text-align: center;
+}
+
+body { padding-bottom: 120px; }
+
+.btns button {
+  padding: 16px 10px;
+  font-size: 1.25rem;
+  border-radius: 12px;
+}
+.sheet input, .sheet select {
+  padding: 14px 10px;
+  font-size: 1.15rem;
+}
+
+.top { position: static; }
+body { padding-bottom: 20px; }
+
+.addBtn {
+  display: block;
+  width: 84px;
+  height: 84px;
+  margin: 0 auto;
+  padding: 0;
+  font-size: 2.2rem;
+  border-radius: 50%;
+  background: #1565c0;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+
+.tiles.three { grid-template-columns: 1fr 1fr 1fr; margin-top: 10px; }
+.tiles.three .tile b { font-size: 1.35rem; }
+
+.card h3 { font-size: 1.25rem; margin-bottom: 12px; }
+
+table { font-size: 1.05rem; }
+th, td { padding: 10px 6px; }
+li { font-size: 1.05rem; padding: 10px 2px; }
+
+.addWrap { text-align: center; margin: 12px 0 4px; }
+.addCap { font-size: 1.15rem; margin-top: 4px; color: #1565c0; font-weight: bold; }
+.bk button { flex: 1; padding: 14px 10px; font-size: 1.1rem; border-radius: 12px; }
+#backupBtn { background: #00897b; }
+#restoreBtn { background: #ef6c00; }
+.bkNote { font-size: 0.9rem; color: #555; margin-top: 8px; }
+.sheet {
+  top: 6vh;
+  padding: 0;
+  border-radius: 22px 22px 0 0;
+  overflow-y: auto;
+  background: #f5f9ff;
+}
+.sheetHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #1565c0;
+  color: white;
+  font-size: 1.5rem;
+  font-weight: bold;
+  padding: 18px 18px;
+  border-radius: 22px 22px 0 0;
+  position: sticky;
+  top: 0;
+}
+.closeX {
+  flex: none;
+  width: 2.6rem;
+  height: 2.6rem;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.25);
+  font-size: 1.4rem;
+}
+.sheetBody { padding: 16px 18px 28px; }
+.sheetBody label {
+  display: block;
+  font-size: 1.15rem;
+  font-weight: bold;
+  margin: 14px 0 6px;
+  color: #333;
+}
+.sheet input, .sheet select {
+  padding: 16px 12px;
+  font-size: 1.3rem;
+  border-radius: 12px;
+  background: white;
+}
+.sheetBody .btns { margin-top: 24px; }
+.sheetBody .btns button {
+  padding: 20px 8px;
+  font-size: 1.25rem;
+  border-radius: 14px;
+}
+.floatAdd {
+  position: fixed;
+  right: 16px;
+  bottom: 20px;
+  flex: none;
+  width: auto;
+  padding: 16px 22px;
+  font-size: 1.2rem;
+  font-weight: bold;
+  border-radius: 40px;
+  background: #1565c0;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+  z-index: 6;
+}
+body { padding-bottom: 110px; }
+.sheetBody .btns {
+  justify-content: center;
+  gap: 18px;
+  margin-top: 26px;
+}
+.sheetBody .btns button {
+  flex: none;
+  width: auto;
+  min-width: 7.5rem;
+  padding: 12px 22px;
+  font-size: 1.1rem;
+  font-weight: bold;
+  border-radius: 30px;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.25);
+}
+.sheetBody #saveBtn { background: linear-gradient(135deg, #43a047, #1b5e20); }
+.sheetBody #spendBtn { background: linear-gradient(135deg, #e53935, #8e0000); }
+.sheetBody .btns button:active { transform: scale(0.95); }
+.edit { background: #e3f2fd; color: #1565c0; border-color: #90caf9; }
+#search { margin-bottom: 4px; }
+.bar { height: 18px; background: #eee; border-radius: 10px; overflow: hidden; margin-top: 6px; }
+#barFill { height: 100%; width: 0; background: #2e7d32; transition: width 0.4s; }
+.chartWrap { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.pie { width: 140px; height: 140px; border-radius: 50%; background: #eee; flex: none; }
+.legend { flex: 1; font-size: 1rem; line-height: 1.8; min-width: 150px; }
+.dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+.setBtn { flex: none; width: auto; padding: 8px 18px; background: #2e7d32; border-radius: 8px; font-weight: bold; }
+.bkRow { display: flex; gap: 10px; }
+.bkBox { flex: 1; text-align: center; padding: 10px; }
+.bkBox h3 { font-size: 1.05rem; margin-bottom: 8px; }
+.bkBtn { width: 100%; padding: 10px 6px; font-size: 0.9rem; border-radius: 10px; }
+.b1 { background: #00897b; }
+.b2 { background: #ef6c00; }
+.catCard { background: linear-gradient(135deg, #4a148c, #1565c0); color: white; }
+.catCard h3 { color: white; }
+.chartWrap { flex-direction: column; align-items: stretch; }
+.donutBox { position: relative; width: 170px; height: 170px; margin: 0 auto 14px; }
+.donutBox .pie { width: 170px; height: 170px; box-shadow: 0 4px 12px rgba(0,0,0,0.35); }
+.hole { position: absolute; inset: 32px; border-radius: 50%; background: #2a2f7a; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.hole small { font-size: 0.8rem; opacity: 0.8; }
+.hole b { font-size: 1.2rem; }
+.legend { color: white; }
+.catRow { background: rgba(255,255,255,0.12); border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
+.catTop { display: flex; align-items: center; gap: 6px; font-size: 1rem; }
+.catTop b { margin-left: auto; }
+.catBar { height: 8px; background: rgba(255,255,255,0.2); border-radius: 5px; margin-top: 6px; overflow: hidden; }
+.catBar div { height: 100%; border-radius: 5px; }
+
+/* ---- v19 new features ---- */
+.note { font-size: 0.9rem; color: #555; margin: 4px 0 10px; }
+.addRowBtn { width: 100%; padding: 12px; font-size: 1.05rem; font-weight: bold; border-radius: 12px; background: linear-gradient(135deg, #1e88e5, #0d47a1); margin-top: 4px; }
+.cancelBtn { width: 100%; padding: 10px; font-size: 1rem; border-radius: 12px; background: #9e9e9e; margin-top: 8px; display: none; }
+.shareRow { display: flex; gap: 10px; margin-top: 12px; }
+.shareRow button { padding: 12px 8px; font-size: 1rem; font-weight: bold; border-radius: 12px; }
+.waBtn { background: linear-gradient(135deg, #25d366, #128c7e); }
+.shBtn { background: linear-gradient(135deg, #5c6bc0, #283593); }
+.monCard { background: linear-gradient(135deg, #00695c, #1565c0); color: white; }
+.monCard h3 { color: white; }
+.mChart { display: flex; align-items: flex-end; gap: 8px; height: 190px; }
+.mCol { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; }
+.mVal { font-size: 0.68rem; margin-bottom: 4px; white-space: nowrap; }
+.mBar { width: 100%; border-radius: 8px 8px 3px 3px; background: rgba(255,255,255,0.55); min-height: 3px; transition: height 0.4s; }
+.mBar.hi { background: #ffca28; }
+.mLab { font-size: 0.78rem; margin-top: 6px; }
+.mLab.cur { font-weight: bold; text-decoration: underline; }
+.mNote { font-size: 0.95rem; margin-top: 12px; line-height: 1.5; }
+.t-get { background: #2e7d32; }
+.t-owe { background: #c62828; }
+.pay { background: #e8f5e9; color: #2e7d32; border-color: #a5d6a7; }
+.ok { background: #fff8e1; color: #ef6c00; border-color: #ffcc80; }
+.itemText { flex: 1; min-width: 0; }
+.itemText small { display: block; color: #666; font-size: 0.85rem; margin-top: 2px; }
+details { margin-top: 10px; font-size: 1rem; }
+details summary { color: #1565c0; font-weight: bold; padding: 6px 0; }
+.done { opacity: 0.6; text-decoration: line-through; }
+.goalCard { background: linear-gradient(135deg, #ef6c00, #ad1457); color: white; }
+.goalCard h3 { color: white; }
+.goalCard .note { color: rgba(255,255,255,0.9); }
+.goalCard input { border: none; }
+.goalRow { background: rgba(255,255,255,0.15); border-radius: 12px; padding: 10px; margin-bottom: 10px; }
+.goalTop { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 1.1rem; font-weight: bold; }
+.goalBar { height: 16px; background: rgba(255,255,255,0.3); border-radius: 10px; overflow: hidden; margin: 8px 0 6px; }
+.goalBar div { height: 100%; background: #ffeb3b; border-radius: 10px; transition: width 0.4s; }
+.goalBtns { display: flex; gap: 8px; margin-top: 8px; }
+.goalBtns button { padding: 8px 6px; font-size: 0.95rem; border-radius: 10px; background: rgba(255,255,255,0.25); font-weight: bold; }
+.pinState { font-size: 1rem; font-weight: bold; margin-bottom: 10px; }
+.pinBtns { display: flex; gap: 8px; margin-top: 8px; }
+.pinBtns button { padding: 10px 6px; font-size: 0.95rem; border-radius: 10px; font-weight: bold; }
+.p1 { background: #1565c0; }
+.p2 { background: #6a1b9a; }
+.p3 { background: #c62828; }
+#lock { display: none; position: fixed; inset: 0; z-index: 50; background: linear-gradient(160deg, #1565c0, #4a148c); color: white; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+html.locked #lock { display: flex; }
+html.locked body > *:not(#lock) { display: none !important; }
+.lockIcon { font-size: 3rem; }
+.lockTitle { font-size: 1.4rem; font-weight: bold; margin: 8px 0 16px; }
+.pinDots { display: flex; gap: 16px; margin-bottom: 10px; }
+.pinDots span { width: 18px; height: 18px; border-radius: 50%; border: 2px solid white; }
+.pinDots span.on { background: white; }
+#pinMsg { min-height: 1.4rem; color: #ffcdd2; font-weight: bold; margin-bottom: 8px; }
+.keypad { display: grid; grid-template-columns: repeat(3, 4.2rem); gap: 14px; }
+.keypad button { flex: none; width: 4.2rem; height: 4.2rem; padding: 0; border-radius: 50%; font-size: 1.6rem; background: rgba(255,255,255,0.18); }
+.keypad button:active { background: rgba(255,255,255,0.4); }
+.keypad .blank { visibility: hidden; }
+.linkBtn { flex: none; background: none; color: white; text-decoration: underline; font-size: 1rem; margin-top: 18px; width: auto; }
+.shake { animation: shake 0.35s; }
+@keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+#toast { position: fixed; left: 16px; right: 16px; bottom: 90px; background: #263238; color: white; padding: 12px 14px; border-radius: 12px; font-size: 1rem; text-align: center; opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 20; }
+#toast.show { opacity: 1; }
+</style>
+<script>
+if (localStorage.getItem("pin")) document.documentElement.classList.add("locked");
+</script>
+</head>
+<body>
+
+<div id="lock">
+  <div class="lockIcon">🔒</div>
+  <div class="lockTitle">Enter PIN</div>
+  <div class="pinDots" id="pinDots"><span></span><span></span><span></span><span></span></div>
+  <div id="pinMsg"></div>
+  <div class="keypad" id="keypad"></div>
+  <button id="forgotPin" class="linkBtn">Forgot PIN?</button>
+</div>
+
+<div class="top">
+<h1>Sriram Money Control</h1>
+
+<div class="card">
+  <h3>💼 My Money</h3>
+  <div class="tiles">
+  <div class="tile t-cash">💵 Cash<b>₹<span id="cashTotal">0</span></b></div>
+  <div class="tile t-bank">🏦 Bank<b>₹<span id="bankTotal">0</span></b></div>
+  <div class="tile t-total">💰 Total<b>₹<span id="total">0</span></b></div>
+  <div class="tile t-spend">🧾 This Month Spend<b>₹<span id="spendTop">0</span></b></div>
+  </div>
+</div>
+</div>
+
+
+<div class="card">
+  <h3>📅 Month Account</h3>
+  <div class="row">
+    <input id="month" type="month">
+  </div>
+  <div class="tiles three">
+    <div class="tile t-cash">Save<b>₹<span id="monthSave">0</span></b></div>
+    <div class="tile t-spend">Spend<b>₹<span id="monthSpend">0</span></b></div>
+    <div class="tile t-total">Balance<b>₹<span id="monthLeft">0</span></b></div>
+  </div>
+  <div class="shareRow">
+    <button id="waBtn" class="waBtn">💬 Send on WhatsApp</button>
+    <button id="shareBtn" class="shBtn">📤 Share Report</button>
+  </div>
+</div>
+
+<div class="card">
+  <h3>🎯 Monthly Budget</h3>
+  <div class="row">
+    <input id="budget" type="number" inputmode="numeric" placeholder="Budget (e.g. 10000)">
+    <button id="setBudget" class="setBtn">✔ Set</button>
+  </div>
+  <div class="bar"><div id="barFill"></div></div>
+  <div id="budgetText" class="bkNote"></div>
+</div>
+
+<div class="card goalCard">
+  <h3>🏆 Savings Goal</h3>
+  <div id="goalList"></div>
+  <div class="note">Add a new goal:</div>
+  <div class="row">
+    <input id="gName" type="text" placeholder="Goal name (e.g. Gold, Bike)">
+  </div>
+  <div class="row">
+    <input id="gTarget" type="number" inputmode="numeric" placeholder="Target amount (e.g. 50000)">
+  </div>
+  <button id="gAdd" class="addRowBtn">➕ Add Goal</button>
+</div>
+
+<div class="card">
+  <h3>📋 Entries</h3>
+  <input id="search" type="search" placeholder="🔍 Search entries (all months)">
+  <ul id="list"></ul>
+</div>
+
+<div class="card">
+  <h3>📊 Daily Spend</h3>
+  <table>
+    <thead>
+      <tr><th>Date</th><th>Expenses</th><th>Total</th></tr>
+    </thead>
+    <tbody id="dayTable"></tbody>
+  </table>
+</div>
+
+<div class="card catCard">
+  <h3>🥧 Spend by Category</h3>
+  <div class="chartWrap">
+    <div class="donutBox"><div id="pie" class="pie"></div><div class="hole"><small>Spent</small><b id="pieTotal">₹0</b></div></div>
+    <div id="legend" class="legend"></div>
+  </div>
+</div>
+
+<div class="card monCard">
+  <h3>📈 Last 6 Months Spend</h3>
+  <div class="mChart" id="mChart"></div>
+  <div class="mNote" id="mNote"></div>
+</div>
+
+<div class="card">
+  <h3>🤝 Loans (Given / Taken)</h3>
+  <div class="tiles">
+    <div class="tile t-get">To get back<b>₹<span id="loanGet">0</span></b></div>
+    <div class="tile t-owe">To repay<b>₹<span id="loanOwe">0</span></b></div>
+  </div>
+  <ul id="loanList"></ul>
+  <details id="loanDoneBox"><summary id="loanDoneTitle">✔ Settled</summary><ul id="loanDone"></ul></details>
+  <div class="note" style="margin-top:14px">Add a loan (only a record, your Cash/Bank do not change):</div>
+  <div class="row">
+    <select id="lnType">
+      <option value="lent">⬆️ I gave money (they owe me)</option>
+      <option value="borrowed">⬇️ I took money (I owe them)</option>
+    </select>
+  </div>
+  <div class="row">
+    <input id="lnPerson" type="text" placeholder="Person name">
+  </div>
+  <div class="row">
+    <input id="lnAmount" type="number" inputmode="numeric" placeholder="Amount">
+    <input id="lnDate" type="date">
+  </div>
+  <button id="lnAdd" class="addRowBtn">➕ Add Loan</button>
+</div>
+
+<div class="card">
+  <h3>🔁 Fixed Monthly Costs</h3>
+  <div class="note">Added automatically to Entries every month on the day you choose.</div>
+  <ul id="fixedList"></ul>
+  <div class="note" id="fxFormTitle" style="margin-top:14px">Add a fixed cost:</div>
+  <div class="row">
+    <input id="fxName" type="text" placeholder="Name (e.g. Rent, Current bill)">
+  </div>
+  <div class="row">
+    <input id="fxAmount" type="number" inputmode="numeric" placeholder="Amount">
+    <input id="fxDay" type="number" inputmode="numeric" min="1" max="31" placeholder="Day (1-31)">
+  </div>
+  <div class="row">
+    <select id="fxAccount">
+      <option value="cash">💵 Cash</option>
+      <option value="bank">🏦 Bank</option>
+      <option value="upi">📱 UPI</option>
+    </select>
+    <select id="fxCat"></select>
+  </div>
+  <button id="fxAdd" class="addRowBtn">➕ Add Fixed Cost</button>
+  <button id="fxCancel" class="cancelBtn">Cancel edit</button>
+</div>
+
+<div class="card">
+  <h3>🔒 PIN Lock</h3>
+  <div id="pinState" class="pinState"></div>
+  <div class="row">
+    <input id="pinNew" type="password" inputmode="numeric" maxlength="4" placeholder="New 4-digit PIN">
+    <button id="pinSet" class="setBtn">✔ Set</button>
+  </div>
+  <div class="pinBtns" id="pinBtns">
+    <button id="pinLockNow" class="p2">🔒 Lock now</button>
+    <button id="pinRemove" class="p3">Remove PIN</button>
+  </div>
+</div>
+
+<div class="bkRow">
+  <div class="card bkBox">
+    <h3>💾 Backup</h3>
+    <button id="backupBtn" class="bkBtn b1">⬇️ Take Backup</button>
+  </div>
+  <div class="card bkBox">
+    <h3>♻️ Restore</h3>
+    <button id="restoreBtn" class="bkBtn b2">⬆️ Restore from Backup</button>
+    <input id="restoreFile" type="file" accept=".json,application/json" style="display:none">
+  </div>
+</div>
+
+<button class="floatAdd" id="openBtn">➕ New Entry</button>
+<div id="toast"></div>
+
+<div class="shade" id="shade"></div>
+
+<div class="sheet">
+  <div class="sheetHead">
+    <span id="sheetTitle">➕ New Entry</span>
+    <button class="closeX" id="closeBtn">✕</button>
+  </div>
+  <div class="sheetBody">
+    <label>📅 Date</label>
+    <input id="date" type="date">
+    <label>💳 Account</label>
+    <select id="account">
+      <option value="cash">💵 Cash</option>
+      <option value="bank">🏦 Bank</option>
+      <option value="upi">📱 UPI</option>
+    </select>
+    <label>₹ Amount</label>
+    <input id="amount" type="number" inputmode="numeric" placeholder="Amount">
+    <label>🏷️ Category</label>
+    <select id="cat">
+      <option>Vegetables</option>
+      <option>Milk</option>
+      <option>Groceries</option>
+      <option>Petrol</option>
+      <option>House</option>
+      <option>Rent</option>
+      <option>Bills</option>
+      <option>Medical</option>
+      <option>Travel</option>
+      <option>Shopping</option>
+      <option>Salary / Income</option>
+      <option>Other</option>
+    </select>
+    <label>📝 Details</label>
+    <input id="detail" type="text" placeholder="What for? (e.g. Vegetables)">
+    <div class="btns">
+      <button id="saveBtn">✅ Save</button>
+      <button id="spendBtn">💸 Spend</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let entries = JSON.parse(localStorage.getItem("entries")) || [];
+
+function today() {
+  let d = new Date();
+  let m = String(d.getMonth() + 1).padStart(2, "0");
+  let day = String(d.getDate()).padStart(2, "0");
+  return d.getFullYear() + "-" + m + "-" + day;
+}
+
+function showDate(iso) {
+  if (!iso) return "--";
+  let p = iso.split("-");
+  return p[2] + "-" + p[1] + "-" + p[0];
+}
+
+function saveToPhone() {
+  localStorage.setItem("entries", JSON.stringify(entries));
+}
+
+function showAll() {
+  let cash = 0;
+  let bank = 0;
+  let month = document.getElementById("month").value;
+  let mSave = 0;
+  let mSpend = 0;
+  let list = document.getElementById("list");
+  list.textContent = "";
+  let number = 0;
+  let q = document.getElementById("search").value.trim().toLowerCase();
+
+  entries.forEach(function (e, index) {
+    let account = e.account || "cash";
+    let change = e.type === "save" ? e.amount : -e.amount;
+    if (account === "bank" || account === "upi") {
+      bank = bank + change;
+    } else {
+      cash = cash + change;
+    }
+
+    let date = e.date || "";
+    let inMonth = date.slice(0, 7) === month;
+    if (inMonth) {
+      if (e.type === "save") {
+        mSave = mSave + e.amount;
+      } else {
+        mSpend = mSpend + e.amount;
+      }
+    }
+
+    if (q) {
+      let hay = ((e.detail || "") + " " + (e.cat || "") + " " + e.amount + " " + showDate(date)).toLowerCase();
+      if (hay.indexOf(q) === -1) return;
+    } else if (!inMonth) {
+      return;
+    }
+
+    number = number + 1;
+    let item = document.createElement("li");
+    let text = document.createElement("span");
+    let sign = e.type === "save" ? "+ ₹" : "- ₹";
+    let label = account === "upi" ? "📱" : (account === "bank" ? "🏦" : "💵");
+    text.textContent = number + ". " + showDate(date) + "  " + sign + e.amount + " " + (e.cat ? "[" + e.cat + "] " : "") + (e.detail || "") + " " + label;
+    text.style.color = e.type === "save" ? "green" : "red";
+
+    let del = document.createElement("button");
+    del.textContent = "🗑️";
+    del.className = "del";
+    del.onclick = function () { deleteEntry(index); };
+
+    let ed = document.createElement("button");
+    ed.textContent = "✏️";
+    ed.className = "del edit";
+    ed.onclick = function () { editEntry(index); };
+
+    item.appendChild(text);
+    item.appendChild(ed);
+    item.appendChild(del);
+    list.prepend(item);
+  });
+
+  document.getElementById("cashTotal").textContent = cash;
+  document.getElementById("bankTotal").textContent = bank;
+  document.getElementById("total").textContent = cash + bank;
+  document.getElementById("monthSave").textContent = mSave;
+  document.getElementById("monthSpend").textContent = mSpend;
+  document.getElementById("spendTop").textContent = mSpend;
+  document.getElementById("monthLeft").textContent = mSave - mSpend;
+  showDayTable(month);
+  showBudget(mSpend);
+  showChart(month);
+  showMonths(month);
+}
+
+function showDayTable(month) {
+  let days = {};
+  entries.forEach(function (e) {
+    if (e.type !== "spend") return;
+    if ((e.date || "").slice(0, 7) !== month) return;
+    if (!days[e.date]) days[e.date] = { items: [], total: 0 };
+    days[e.date].items.push(e.detail + " ₹" + e.amount);
+    days[e.date].total = days[e.date].total + e.amount;
+  });
+
+  let body = document.getElementById("dayTable");
+  body.textContent = "";
+  let dates = Object.keys(days).sort().reverse();
+
+  if (dates.length === 0) {
+    let row = document.createElement("tr");
+    let cell = document.createElement("td");
+    cell.colSpan = 3;
+    cell.textContent = "No spending this month";
+    row.appendChild(cell);
+    body.appendChild(row);
+    return;
+  }
+
+  dates.forEach(function (d) {
+    let row = document.createElement("tr");
+    let c1 = document.createElement("td");
+    let c2 = document.createElement("td");
+    let c3 = document.createElement("td");
+    c1.textContent = showDate(d);
+    c2.textContent = days[d].items.join(", ");
+    c3.textContent = "₹" + days[d].total;
+    c3.className = "amt";
+    row.appendChild(c1);
+    row.appendChild(c2);
+    row.appendChild(c3);
+    body.appendChild(row);
+  });
+}
+
+function addEntry(type) {
+  let amount = Number(document.getElementById("amount").value);
+  let detail = document.getElementById("detail").value;
+  let account = document.getElementById("account").value;
+  let cat = document.getElementById("cat").value;
+  let date = document.getElementById("date").value || today();
+
+  if (amount <= 0) {
+    alert("Please enter the amount");
+    return;
+  }
+
+  let item = { type: type, amount: amount, detail: detail, account: account, cat: cat, date: date };
+  if (editIndex >= 0) {
+    if (entries[editIndex] && entries[editIndex].fixed) item.fixed = entries[editIndex].fixed;
+    entries[editIndex] = item;
+  } else {
+    entries.push(item);
+  }
+  entries.sort(function (a, b) { return (a.date || "").localeCompare(b.date || ""); });
+  saveToPhone();
+  document.getElementById("month").value = date.slice(0, 7);
+  showAll();
+
+  document.getElementById("amount").value = "";
+  document.getElementById("detail").value = "";
+  closeSheet();
+}
+
+function deleteEntry(index) {
+  if (confirm("Delete this entry?")) {
+    entries.splice(index, 1);
+    saveToPhone();
+    showAll();
+  }
+}
+
+entries.forEach(function (e) { if (!e.date) e.date = today(); });
+saveToPhone();
+
+document.getElementById("date").value = today();
+document.getElementById("month").value = today().slice(0, 7);
+document.getElementById("month").onchange = showAll;
+document.getElementById("saveBtn").onclick = function () { addEntry("save"); };
+document.getElementById("spendBtn").onclick = function () { addEntry("spend"); };
+
+let editIndex = -1;
+
+function openSheet() { document.body.classList.add("open"); setTimeout(function(){ document.getElementById("amount").focus(); }, 300); }
+function closeSheet() {
+  document.body.classList.remove("open");
+  editIndex = -1;
+  document.getElementById("sheetTitle").textContent = "➕ New Entry";
+  document.getElementById("amount").value = "";
+  document.getElementById("detail").value = "";
+  document.getElementById("date").value = today();
+}
+function newEntry() { closeSheet(); openSheet(); }
+function editEntry(index) {
+  let e = entries[index];
+  editIndex = index;
+  document.getElementById("sheetTitle").textContent = "✏️ Edit Entry";
+  document.getElementById("date").value = e.date || today();
+  document.getElementById("account").value = e.account || "cash";
+  document.getElementById("cat").value = e.cat || "Other";
+  document.getElementById("amount").value = e.amount;
+  document.getElementById("detail").value = e.detail || "";
+  openSheet();
+}
+
+function showBudget(spend) {
+  let b = Number(localStorage.getItem("budget")) || 0;
+  let fill = document.getElementById("barFill");
+  let text = document.getElementById("budgetText");
+  if (!b) {
+    fill.style.width = "0";
+    text.textContent = "Type your monthly budget above.";
+    text.style.color = "#555";
+    return;
+  }
+  let pct = Math.round(spend * 100 / b);
+  fill.style.width = Math.min(pct, 100) + "%";
+  fill.style.background = pct >= 100 ? "#c62828" : (pct >= 80 ? "#ef6c00" : "#2e7d32");
+  if (spend > b) {
+    text.textContent = "⚠️ Over budget by ₹" + (spend - b) + " (spent ₹" + spend + " of ₹" + b + ")";
+    text.style.color = "#c62828";
+  } else {
+    text.textContent = "Spent ₹" + spend + " of ₹" + b + " (" + pct + "%). ₹" + (b - spend) + " left.";
+    text.style.color = pct >= 80 ? "#ef6c00" : "#2e7d32";
+  }
+}
+
+const COLORS = ["#e53935","#1e88e5","#43a047","#fb8c00","#8e24aa","#00acc1","#fdd835","#6d4c41","#d81b60","#546e7a","#7cb342"];
+function showChart(month) {
+  let sums = {};
+  let total = 0;
+  entries.forEach(function (e) {
+    if (e.type !== "spend" || (e.date || "").slice(0, 7) !== month) return;
+    let c = e.cat || "Other";
+    sums[c] = (sums[c] || 0) + e.amount;
+    total = total + e.amount;
+  });
+  let pie = document.getElementById("pie");
+  let legend = document.getElementById("legend");
+  legend.textContent = "";
+  let cats = Object.keys(sums).sort(function (a, b) { return sums[b] - sums[a]; });
+  if (!total) {
+    pie.style.background = "rgba(255,255,255,0.25)";
+    document.getElementById("pieTotal").textContent = "₹0";
+    legend.textContent = "No spending this month";
+    return;
+  }
+  document.getElementById("pieTotal").textContent = "₹" + total;
+  let start = 0;
+  let parts = [];
+  cats.forEach(function (c, i) {
+    let color = COLORS[i % COLORS.length];
+    let end = start + sums[c] * 100 / total;
+    parts.push(color + " " + start + "% " + end + "%");
+    start = end;
+    let pct = Math.round(sums[c] * 100 / total);
+    let row = document.createElement("div");
+    row.className = "catRow";
+    let top = document.createElement("div");
+    top.className = "catTop";
+    let dot = document.createElement("span");
+    dot.className = "dot";
+    dot.style.background = color;
+    top.appendChild(dot);
+    top.appendChild(document.createTextNode(c));
+    let amt = document.createElement("b");
+    amt.textContent = "₹" + sums[c] + " · " + pct + "%";
+    top.appendChild(amt);
+    let bar = document.createElement("div");
+    bar.className = "catBar";
+    let fillc = document.createElement("div");
+    fillc.style.width = pct + "%";
+    fillc.style.background = color;
+    bar.appendChild(fillc);
+    row.appendChild(top);
+    row.appendChild(bar);
+    legend.appendChild(row);
+  });
+  pie.style.background = "conic-gradient(" + parts.join(", ") + ")";
+}
+
+document.getElementById("budget").value = localStorage.getItem("budget") || "";
+document.getElementById("setBudget").onclick = function () {
+  let v = document.getElementById("budget").value;
+  localStorage.setItem("budget", v);
+  showAll();
+  alert(v ? "Budget set: ₹" + v : "Budget removed");
+};
+document.getElementById("search").oninput = showAll;
+document.getElementById("openBtn").onclick = newEntry;
+document.getElementById("shade").onclick = closeSheet;
+document.getElementById("closeBtn").onclick = closeSheet;
+
+function makeBackup() {
+  let data = JSON.stringify({ app: "sriram-money", saved: new Date().toISOString(), entries: entries, budget: localStorage.getItem("budget") || "", loans: loans, fixed: fixed, fixedDone: fixedDone, goals: goals }, null, 1);
+  let blob = new Blob([data], { type: "application/json" });
+  let link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "money-backup-" + today() + ".json";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  alert("Backup saved: " + entries.length + " entries. Check your Downloads folder.");
+}
+
+function restoreBackup(file) {
+  let reader = new FileReader();
+  reader.onload = function () {
+    try {
+      let data = JSON.parse(reader.result);
+      let list = Array.isArray(data) ? data : data.entries;
+      if (!Array.isArray(list)) throw new Error("bad");
+      if (!confirm(list.length + " entries found. Replace your current data with this backup?")) return;
+      entries = list;
+      if (data.budget !== undefined) { localStorage.setItem("budget", data.budget); document.getElementById("budget").value = data.budget; }
+      if (Array.isArray(data.loans)) { loans = data.loans; setJSON("loans", loans); }
+      if (Array.isArray(data.fixed)) { fixed = data.fixed; setJSON("fixed", fixed); }
+      if (data.fixedDone && typeof data.fixedDone === "object") { fixedDone = data.fixedDone; setJSON("fixedDone", fixedDone); }
+      if (Array.isArray(data.goals)) { goals = data.goals; setJSON("goals", goals); }
+      saveToPhone();
+      runFixed();
+      showAll();
+      showLoans();
+      showFixed();
+      showGoals();
+      alert("Data restored ✅");
+    } catch (err) {
+      alert("This is not a valid backup file");
+    }
+  };
+  reader.readAsText(file);
+}
+
+document.getElementById("backupBtn").onclick = makeBackup;
+document.getElementById("restoreBtn").onclick = function () { document.getElementById("restoreFile").click(); };
+document.getElementById("restoreFile").onchange = function () {
+  if (this.files[0]) restoreBackup(this.files[0]);
+  this.value = "";
+};
+
+/* ================= v19 new features ================= */
+function getJSON(key, def) {
+  try {
+    let v = JSON.parse(localStorage.getItem(key));
+    return v == null ? def : v;
+  } catch (err) {
+    return def;
+  }
+}
+function setJSON(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
+function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function rs(n) { return Math.round(Number(n) * 100) / 100; }
+function pad2(n) { return String(n).padStart(2, "0"); }
+const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function monthName(key) {
+  let p = key.split("-");
+  return MONTH_NAMES[Number(p[1]) - 1] + " " + p[0];
+}
+function addMonths(key, n) {
+  let p = key.split("-");
+  let d = new Date(Number(p[0]), Number(p[1]) - 1 + n, 1);
+  return d.getFullYear() + "-" + pad2(d.getMonth() + 1);
+}
+function toast(msg) {
+  let t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(function () { t.classList.remove("show"); }, 3500);
+}
+function makeBtn(text, cls, fn) {
+  let b = document.createElement("button");
+  b.textContent = text;
+  b.className = cls;
+  b.onclick = fn;
+  return b;
+}
+function askAmount(msg) {
+  let v = prompt(msg);
+  if (v === null) return 0;
+  let n = Number(String(v).replace(/[^0-9.]/g, ""));
+  if (!(n > 0)) { alert("Please enter a valid amount"); return 0; }
+  return n;
+}
+
+let loans = getJSON("loans", []);
+let fixed = getJSON("fixed", []);
+let fixedDone = getJSON("fixedDone", {});
+let goals = getJSON("goals", []);
+
+/* ---------- 1. Loans ---------- */
+function showLoans() {
+  let get = 0, owe = 0, doneCount = 0;
+  let list = document.getElementById("loanList");
+  let doneList = document.getElementById("loanDone");
+  list.textContent = "";
+  doneList.textContent = "";
+  loans.forEach(function (l) {
+    let left = rs(l.amount - (l.paid || 0));
+    let item = document.createElement("li");
+    let text = document.createElement("span");
+    text.className = "itemText";
+    let gave = l.type === "lent";
+    text.textContent = "👤 " + l.person + (gave ? " owes you" : " — you owe");
+    text.style.color = gave ? "#2e7d32" : "#c62828";
+    let small = document.createElement("small");
+    small.textContent = (gave ? "Gave ₹" : "Took ₹") + l.amount + " on " + showDate(l.date) +
+      (l.paid ? " · ₹" + rs(l.paid) + " returned" : "") +
+      (l.settled ? " · Settled" : " · ₹" + left + " left");
+    text.appendChild(small);
+    item.appendChild(text);
+    if (l.settled) {
+      doneCount++;
+      text.classList.add("done");
+      item.appendChild(makeBtn("🗑️", "del", function () { deleteLoan(l.id); }));
+      doneList.appendChild(item);
+      return;
+    }
+    if (gave) get = get + left; else owe = owe + left;
+    item.appendChild(makeBtn("💵", "del pay", function () { payLoan(l.id); }));
+    item.appendChild(makeBtn("✔", "del ok", function () { settleLoan(l.id); }));
+    item.appendChild(makeBtn("🗑️", "del", function () { deleteLoan(l.id); }));
+    list.appendChild(item);
+  });
+  if (!list.children.length) {
+    let li = document.createElement("li");
+    li.textContent = "No open loans";
+    li.style.color = "#777";
+    list.appendChild(li);
+  }
+  document.getElementById("loanGet").textContent = rs(get);
+  document.getElementById("loanOwe").textContent = rs(owe);
+  document.getElementById("loanDoneBox").style.display = doneCount ? "block" : "none";
+  document.getElementById("loanDoneTitle").textContent = "✔ Settled loans (" + doneCount + ")";
+}
+function findLoan(id) { return loans.find(function (l) { return l.id === id; }); }
+function addLoan() {
+  let person = document.getElementById("lnPerson").value.trim();
+  let amount = Number(document.getElementById("lnAmount").value);
+  if (!person) { alert("Please enter the person's name"); return; }
+  if (!(amount > 0)) { alert("Please enter the amount"); return; }
+  loans.unshift({
+    id: newId(),
+    type: document.getElementById("lnType").value,
+    person: person,
+    amount: amount,
+    date: document.getElementById("lnDate").value || today(),
+    paid: 0,
+    settled: false
+  });
+  setJSON("loans", loans);
+  document.getElementById("lnPerson").value = "";
+  document.getElementById("lnAmount").value = "";
+  document.getElementById("lnDate").value = today();
+  showLoans();
+  toast("🤝 Loan added");
+}
+function payLoan(id) {
+  let l = findLoan(id);
+  if (!l) return;
+  let left = rs(l.amount - (l.paid || 0));
+  let n = askAmount((l.type === "lent" ? l.person + " gave back how much?" : "How much did you repay to " + l.person + "?") + "\n(₹" + left + " left)");
+  if (!n) return;
+  l.paid = rs((l.paid || 0) + n);
+  if (l.paid >= l.amount) {
+    l.settled = true;
+    toast("🎉 " + l.person + " loan fully settled");
+  } else {
+    toast("💵 ₹" + n + " recorded. ₹" + rs(l.amount - l.paid) + " left");
+  }
+  setJSON("loans", loans);
+  showLoans();
+}
+function settleLoan(id) {
+  let l = findLoan(id);
+  if (!l) return;
+  if (!confirm("Mark the loan with " + l.person + " as fully settled?")) return;
+  l.settled = true;
+  setJSON("loans", loans);
+  showLoans();
+}
+function deleteLoan(id) {
+  let l = findLoan(id);
+  if (!l || !confirm("Delete the loan record of " + l.person + "?")) return;
+  loans = loans.filter(function (x) { return x.id !== id; });
+  setJSON("loans", loans);
+  showLoans();
+}
+
+/* ---------- 2. Last 6 months chart ---------- */
+function showMonths(month) {
+  if (!month) month = today().slice(0, 7);
+  let keys = [];
+  for (let i = 5; i >= 0; i--) keys.push(addMonths(month, -i));
+  let sums = {};
+  keys.forEach(function (k) { sums[k] = 0; });
+  entries.forEach(function (e) {
+    if (e.type !== "spend") return;
+    let k = (e.date || "").slice(0, 7);
+    if (k in sums) sums[k] = sums[k] + e.amount;
+  });
+  let max = 0, maxKey = "";
+  keys.forEach(function (k) { if (sums[k] > max) { max = sums[k]; maxKey = k; } });
+  let chart = document.getElementById("mChart");
+  chart.textContent = "";
+  keys.forEach(function (k) {
+    let col = document.createElement("div");
+    col.className = "mCol";
+    let val = document.createElement("div");
+    val.className = "mVal";
+    val.textContent = sums[k] ? "₹" + rs(sums[k]) : "";
+    let bar = document.createElement("div");
+    bar.className = "mBar" + (k === maxKey ? " hi" : "");
+    bar.style.height = max ? Math.max(sums[k] * 80 / max, 2) + "%" : "2%";
+    let lab = document.createElement("div");
+    lab.className = "mLab" + (k === month ? " cur" : "");
+    lab.textContent = MONTH_NAMES[Number(k.slice(5)) - 1];
+    col.appendChild(val);
+    col.appendChild(bar);
+    col.appendChild(lab);
+    chart.appendChild(col);
+  });
+  let note = document.getElementById("mNote");
+  if (!max) { note.textContent = "No spending in these 6 months"; return; }
+  let cur = sums[month], prev = sums[addMonths(month, -1)];
+  let txt = "🟡 Highest: " + monthName(maxKey) + " ₹" + rs(max);
+  if (prev) {
+    let diff = rs(cur - prev);
+    txt += "\n" + monthName(month) + " is ₹" + Math.abs(diff) + (diff >= 0 ? " more" : " less") + " than " + monthName(addMonths(month, -1));
+  }
+  note.textContent = txt;
+  note.style.whiteSpace = "pre-line";
+}
+
+/* ---------- 3. Fixed monthly costs ---------- */
+function dueDate(key, day) {
+  let p = key.split("-");
+  let last = new Date(Number(p[0]), Number(p[1]), 0).getDate();
+  return key + "-" + pad2(Math.min(day, last));
+}
+function runFixed() {
+  let t = today();
+  let cur = t.slice(0, 7);
+  let added = [];
+  fixed.forEach(function (f) {
+    let key = f.start || cur;
+    let guard = 0;
+    while (key <= cur && guard < 120) {
+      guard++;
+      let tag = f.id + "|" + key;
+      let due = dueDate(key, f.day);
+      if (!fixedDone[tag] && due <= t) {
+        entries.push({ type: "spend", amount: f.amount, detail: f.name, account: f.account, cat: f.cat, date: due, fixed: f.id });
+        fixedDone[tag] = 1;
+        added.push(f.name + " ₹" + f.amount);
+      }
+      key = addMonths(key, 1);
+    }
+  });
+  if (added.length) {
+    entries.sort(function (a, b) { return (a.date || "").localeCompare(b.date || ""); });
+    saveToPhone();
+    setJSON("fixedDone", fixedDone);
+    toast("🔁 Added automatically: " + added.join(", "));
+  }
+  return added.length;
+}
+let fxEditId = "";
+function showFixed() {
+  let list = document.getElementById("fixedList");
+  list.textContent = "";
+  let t = today();
+  fixed.forEach(function (f) {
+    let item = document.createElement("li");
+    let text = document.createElement("span");
+    text.className = "itemText";
+    let icon = f.account === "upi" ? "📱" : (f.account === "bank" ? "🏦" : "💵");
+    text.textContent = f.name + " ₹" + f.amount + " " + icon;
+    let next = dueDate(t.slice(0, 7), f.day);
+    if (next < t || fixedDone[f.id + "|" + t.slice(0, 7)]) next = dueDate(addMonths(t.slice(0, 7), 1), f.day);
+    let small = document.createElement("small");
+    small.textContent = "Every month on day " + f.day + " · Next: " + showDate(next);
+    text.appendChild(small);
+    item.appendChild(text);
+    item.appendChild(makeBtn("✏️", "del edit", function () { editFixed(f.id); }));
+    item.appendChild(makeBtn("🗑️", "del", function () { deleteFixed(f.id); }));
+    list.appendChild(item);
+  });
+  if (!fixed.length) {
+    let li = document.createElement("li");
+    li.textContent = "No fixed costs yet";
+    li.style.color = "#777";
+    list.appendChild(li);
+  }
+}
+function clearFixedForm() {
+  fxEditId = "";
+  document.getElementById("fxName").value = "";
+  document.getElementById("fxAmount").value = "";
+  document.getElementById("fxDay").value = "";
+  document.getElementById("fxAdd").textContent = "➕ Add Fixed Cost";
+  document.getElementById("fxFormTitle").textContent = "Add a fixed cost:";
+  document.getElementById("fxCancel").style.display = "none";
+}
+function saveFixed() {
+  let name = document.getElementById("fxName").value.trim();
+  let amount = Number(document.getElementById("fxAmount").value);
+  let day = Math.round(Number(document.getElementById("fxDay").value));
+  if (!name) { alert("Please enter a name"); return; }
+  if (!(amount > 0)) { alert("Please enter the amount"); return; }
+  if (!(day >= 1 && day <= 31)) { alert("Please enter a day from 1 to 31"); return; }
+  let account = document.getElementById("fxAccount").value;
+  let cat = document.getElementById("fxCat").value;
+  let cur = today().slice(0, 7);
+  if (fxEditId) {
+    let f = fixed.find(function (x) { return x.id === fxEditId; });
+    if (f) {
+      f.name = name; f.amount = amount; f.day = day; f.account = account; f.cat = cat;
+      if (!fixedDone[f.id + "|" + cur] && dueDate(cur, day) <= today()) {
+        if (!confirm("Day " + day + " of this month has passed.\nAdd this month's " + name + " ₹" + amount + " now?\n\nOK = add now\nCancel = start from next month")) {
+          fixedDone[f.id + "|" + cur] = 1;
+        }
+      }
+    }
+    toast("✔ Fixed cost updated (from now on)");
+  } else {
+    let f = { id: newId(), name: name, amount: amount, day: day, account: account, cat: cat, start: cur };
+    if (dueDate(cur, day) <= today()) {
+      if (!confirm("Day " + day + " of this month has passed.\nAdd this month's " + name + " ₹" + amount + " now?\n\nOK = add now\nCancel = start from next month")) {
+        fixedDone[f.id + "|" + cur] = 1;
+      }
+    }
+    fixed.push(f);
+    toast("🔁 " + name + " added to fixed costs");
+  }
+  setJSON("fixed", fixed);
+  setJSON("fixedDone", fixedDone);
+  clearFixedForm();
+  if (runFixed()) showAll();
+  showFixed();
+}
+function editFixed(id) {
+  let f = fixed.find(function (x) { return x.id === id; });
+  if (!f) return;
+  fxEditId = id;
+  document.getElementById("fxName").value = f.name;
+  document.getElementById("fxAmount").value = f.amount;
+  document.getElementById("fxDay").value = f.day;
+  document.getElementById("fxAccount").value = f.account;
+  document.getElementById("fxCat").value = f.cat;
+  document.getElementById("fxAdd").textContent = "✔ Update Fixed Cost";
+  document.getElementById("fxFormTitle").textContent = "Editing: " + f.name;
+  document.getElementById("fxCancel").style.display = "block";
+  document.getElementById("fxName").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+function deleteFixed(id) {
+  let f = fixed.find(function (x) { return x.id === id; });
+  if (!f || !confirm("Stop " + f.name + " from being added every month?\n(Entries already added will stay.)")) return;
+  fixed = fixed.filter(function (x) { return x.id !== id; });
+  setJSON("fixed", fixed);
+  if (fxEditId === id) clearFixedForm();
+  showFixed();
+}
+
+/* ---------- 4. Savings goals ---------- */
+function showGoals() {
+  let box = document.getElementById("goalList");
+  box.textContent = "";
+  goals.forEach(function (g) {
+    let pct = g.target ? Math.min(Math.round(g.saved * 100 / g.target), 100) : 0;
+    let row = document.createElement("div");
+    row.className = "goalRow";
+    let top = document.createElement("div");
+    top.className = "goalTop";
+    let name = document.createElement("span");
+    name.textContent = "🎯 " + g.name;
+    let p = document.createElement("span");
+    p.textContent = pct + "%";
+    top.appendChild(name);
+    top.appendChild(p);
+    let bar = document.createElement("div");
+    bar.className = "goalBar";
+    let fill = document.createElement("div");
+    fill.style.width = pct + "%";
+    bar.appendChild(fill);
+    let info = document.createElement("div");
+    info.textContent = g.saved >= g.target
+      ? "🎉 Goal reached! ₹" + rs(g.saved) + " of ₹" + g.target
+      : "₹" + rs(g.saved) + " of ₹" + g.target + " · ₹" + rs(g.target - g.saved) + " more to go";
+    let btns = document.createElement("div");
+    btns.className = "goalBtns";
+    btns.appendChild(makeBtn("➕ Add money", "", function () { goalMoney(g.id, 1); }));
+    btns.appendChild(makeBtn("➖ Take out", "", function () { goalMoney(g.id, -1); }));
+    btns.appendChild(makeBtn("🗑️", "", function () { deleteGoal(g.id); }));
+    btns.lastChild.style.flex = "none";
+    btns.lastChild.style.width = "3rem";
+    row.appendChild(top);
+    row.appendChild(bar);
+    row.appendChild(info);
+    row.appendChild(btns);
+    box.appendChild(row);
+  });
+}
+function addGoal() {
+  let name = document.getElementById("gName").value.trim();
+  let target = Number(document.getElementById("gTarget").value);
+  if (!name) { alert("Please enter the goal name"); return; }
+  if (!(target > 0)) { alert("Please enter the target amount"); return; }
+  goals.push({ id: newId(), name: name, target: target, saved: 0 });
+  setJSON("goals", goals);
+  document.getElementById("gName").value = "";
+  document.getElementById("gTarget").value = "";
+  showGoals();
+  toast("🏆 Goal added");
+}
+function goalMoney(id, dir) {
+  let g = goals.find(function (x) { return x.id === id; });
+  if (!g) return;
+  let n = askAmount(dir > 0 ? "How much did you put into " + g.name + "?" : "How much did you take out from " + g.name + "?");
+  if (!n) return;
+  g.saved = rs(Math.max(0, g.saved + dir * n));
+  setJSON("goals", goals);
+  showGoals();
+  if (dir > 0 && g.saved >= g.target) toast("🎉 You reached your " + g.name + " goal!");
+}
+function deleteGoal(id) {
+  let g = goals.find(function (x) { return x.id === id; });
+  if (!g || !confirm("Delete the goal " + g.name + "?")) return;
+  goals = goals.filter(function (x) { return x.id !== id; });
+  setJSON("goals", goals);
+  showGoals();
+}
+
+/* ---------- 5. PIN lock ---------- */
+let pinTyped = "";
+let hiddenAt = 0;
+function lockApp() {
+  if (!localStorage.getItem("pin")) return;
+  pinTyped = "";
+  showPinDots();
+  document.getElementById("pinMsg").textContent = "";
+  closeSheet();
+  document.documentElement.classList.add("locked");
+}
+function showPinDots() {
+  let dots = document.getElementById("pinDots").children;
+  for (let i = 0; i < dots.length; i++) dots[i].className = i < pinTyped.length ? "on" : "";
+}
+function pinKey(k) {
+  if (k === "back") { pinTyped = pinTyped.slice(0, -1); showPinDots(); return; }
+  if (pinTyped.length >= 4) return;
+  pinTyped = pinTyped + k;
+  showPinDots();
+  if (pinTyped.length === 4) {
+    if (pinTyped === localStorage.getItem("pin")) {
+      setTimeout(function () {
+        document.documentElement.classList.remove("locked");
+        pinTyped = "";
+        showPinDots();
+        document.getElementById("pinMsg").textContent = "";
+      }, 150);
+    } else {
+      let d = document.getElementById("pinDots");
+      document.getElementById("pinMsg").textContent = "Wrong PIN, try again";
+      d.classList.add("shake");
+      setTimeout(function () { d.classList.remove("shake"); pinTyped = ""; showPinDots(); }, 400);
+    }
+  }
+}
+function buildKeypad() {
+  let pad = document.getElementById("keypad");
+  ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "back"].forEach(function (k) {
+    let b = document.createElement("button");
+    if (k === "") { b.className = "blank"; }
+    else if (k === "back") { b.textContent = "⌫"; b.onclick = function () { pinKey("back"); }; }
+    else { b.textContent = k; b.onclick = function () { pinKey(k); }; }
+    pad.appendChild(b);
+  });
+}
+function showPinCard() {
+  let has = !!localStorage.getItem("pin");
+  document.getElementById("pinState").textContent = has ? "✅ PIN lock is ON" : "PIN lock is OFF";
+  document.getElementById("pinState").style.color = has ? "#2e7d32" : "#777";
+  document.getElementById("pinBtns").style.display = has ? "flex" : "none";
+  document.getElementById("pinNew").placeholder = has ? "Change PIN (4 digits)" : "New 4-digit PIN";
+}
+function setPin() {
+  let v = document.getElementById("pinNew").value.trim();
+  if (!/^\d{4}$/.test(v)) { alert("PIN must be exactly 4 numbers"); return; }
+  let old = localStorage.getItem("pin");
+  if (old && prompt("Enter your current PIN") !== old) { alert("Current PIN is wrong"); return; }
+  if (prompt("Type the new PIN again to confirm") !== v) { alert("PINs did not match. PIN not changed."); return; }
+  localStorage.setItem("pin", v);
+  document.getElementById("pinNew").value = "";
+  showPinCard();
+  alert("PIN set ✅ The app will ask for this PIN when you open it.");
+}
+function removePin() {
+  let old = localStorage.getItem("pin");
+  if (!old) return;
+  if (prompt("Enter your current PIN to remove it") !== old) { alert("PIN is wrong"); return; }
+  localStorage.removeItem("pin");
+  showPinCard();
+  alert("PIN removed");
+}
+function forgotPin() {
+  if (!confirm("Forgot your PIN?\n\nThis removes ONLY the PIN lock. All your entries, loans, goals and other data stay safe on this phone.\n\nRemove the PIN now?")) return;
+  localStorage.removeItem("pin");
+  document.documentElement.classList.remove("locked");
+  pinTyped = "";
+  showPinDots();
+  showPinCard();
+  alert("PIN removed. You can set a new PIN in the 🔒 PIN Lock card.");
+}
+
+/* ---------- 6. Month report share ---------- */
+function monthReport() {
+  let month = document.getElementById("month").value || today().slice(0, 7);
+  let save = 0, spend = 0, cats = {};
+  entries.forEach(function (e) {
+    if ((e.date || "").slice(0, 7) !== month) return;
+    if (e.type === "save") { save = save + e.amount; return; }
+    spend = spend + e.amount;
+    let c = e.cat || "Other";
+    cats[c] = (cats[c] || 0) + e.amount;
+  });
+  let lines = ["📒 Sriram Money Control", "📅 " + monthName(month) + " Report", ""];
+  lines.push("✅ Saved: ₹" + rs(save));
+  lines.push("💸 Spent: ₹" + rs(spend));
+  lines.push("💰 Balance: ₹" + rs(save - spend));
+  let top = Object.keys(cats).sort(function (a, b) { return cats[b] - cats[a]; }).slice(0, 5);
+  if (top.length) {
+    lines.push("", "🏷️ Top spending:");
+    top.forEach(function (c) { lines.push("• " + c + ": ₹" + rs(cats[c])); });
+  }
+  let b = Number(localStorage.getItem("budget")) || 0;
+  if (b) {
+    lines.push("", spend > b ? "⚠️ Over budget by ₹" + rs(spend - b) + " (budget ₹" + b + ")" : "🎯 Budget: ₹" + rs(spend) + " of ₹" + b + " used");
+  }
+  return lines.join("\n");
+}
+function shareWhatsApp() {
+  window.open("https://wa.me/?text=" + encodeURIComponent(monthReport()), "_blank");
+}
+function shareOther() {
+  let text = monthReport();
+  if (navigator.share) {
+    navigator.share({ title: "Month Report", text: text }).catch(function () {});
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(function () { toast("📋 Report copied. Paste it anywhere."); });
+  } else {
+    prompt("Copy this report:", text);
+  }
+}
+
+/* ---------- wire up ---------- */
+document.getElementById("fxCat").innerHTML = document.getElementById("cat").innerHTML;
+document.getElementById("fxCat").value = "Bills";
+document.getElementById("lnDate").value = today();
+document.getElementById("lnAdd").onclick = addLoan;
+document.getElementById("fxAdd").onclick = saveFixed;
+document.getElementById("fxCancel").onclick = clearFixedForm;
+document.getElementById("gAdd").onclick = addGoal;
+document.getElementById("pinSet").onclick = setPin;
+document.getElementById("pinRemove").onclick = removePin;
+document.getElementById("pinLockNow").onclick = lockApp;
+document.getElementById("forgotPin").onclick = forgotPin;
+document.getElementById("waBtn").onclick = shareWhatsApp;
+document.getElementById("shareBtn").onclick = shareOther;
+buildKeypad();
+document.addEventListener("visibilitychange", function () {
+  if (document.hidden) {
+    hiddenAt = Date.now();
+  } else {
+    if (hiddenAt && Date.now() - hiddenAt > 30000) lockApp();
+    if (runFixed()) showAll();
+    showFixed();
+  }
+});
+runFixed();
+showLoans();
+showFixed();
+showGoals();
+showPinCard();
+
+showAll();
+</script>
+
+</body>
+</html>
