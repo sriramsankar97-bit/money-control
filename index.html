@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ta">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -271,7 +271,7 @@ li { font-size: 1.05rem; padding: 10px 2px; }
 
 .addWrap { text-align: center; margin: 12px 0 4px; }
 .addCap { font-size: 1.15rem; margin-top: 4px; color: #1565c0; font-weight: bold; }
-.bk button { padding: 14px 10px; font-size: 1.1rem; border-radius: 12px; }
+.bk button { flex: 1; padding: 14px 10px; font-size: 1.1rem; border-radius: 12px; }
 #backupBtn { background: #00897b; }
 #restoreBtn { background: #ef6c00; }
 .bkNote { font-size: 0.9rem; color: #555; margin-top: 8px; }
@@ -364,33 +364,40 @@ body { padding-bottom: 110px; }
 <div class="top">
 <h1>Sriram Money Control</h1>
 
-<div class="tiles">
+<div class="card">
+  <h3>💼 My Money</h3>
+  <div class="tiles">
   <div class="tile t-cash">💵 Cash<b>₹<span id="cashTotal">0</span></b></div>
   <div class="tile t-bank">🏦 Bank<b>₹<span id="bankTotal">0</span></b></div>
-  <div class="tile t-total">💰 மொத்தம்<b>₹<span id="total">0</span></b></div>
-  <div class="tile t-spend">🧾 இந்த மாதச் செலவு<b>₹<span id="spendTop">0</span></b></div>
+  <div class="tile t-total">💰 Total<b>₹<span id="total">0</span></b></div>
+  <div class="tile t-spend">🧾 This Month Spend<b>₹<span id="spendTop">0</span></b></div>
+  </div>
 </div>
 </div>
 
 
 <div class="card">
-  <h3>📅 மாதக் கணக்கு</h3>
+  <h3>📅 Month Account</h3>
   <div class="row">
     <input id="month" type="month">
   </div>
   <div class="tiles three">
     <div class="tile t-cash">Save<b>₹<span id="monthSave">0</span></b></div>
     <div class="tile t-spend">Spend<b>₹<span id="monthSpend">0</span></b></div>
-    <div class="tile t-total">மீதம்<b>₹<span id="monthLeft">0</span></b></div>
+    <div class="tile t-total">Balance<b>₹<span id="monthLeft">0</span></b></div>
   </div>
+</div>
+
+<div class="card">
+  <h3>📋 Entries</h3>
   <ul id="list"></ul>
 </div>
 
 <div class="card">
-  <h3>📊 தினசரி செலவு</h3>
+  <h3>📊 Daily Spend</h3>
   <table>
     <thead>
-      <tr><th>தேதி</th><th>செலவுகள்</th><th>மொத்தம்</th></tr>
+      <tr><th>Date</th><th>Expenses</th><th>Total</th></tr>
     </thead>
     <tbody id="dayTable"></tbody>
   </table>
@@ -399,35 +406,42 @@ body { padding-bottom: 110px; }
 <div class="card">
   <h3>💾 Backup</h3>
   <div class="btns bk">
-    <button id="backupBtn">⬇️ Backup எடு</button>
-    <button id="restoreBtn">⬆️ திரும்பக் கொண்டுவா</button>
+    <button id="backupBtn">⬇️ Take Backup</button>
   </div>
-  <input id="restoreFile" type="file" accept=".json,application/json" style="display:none">
-  <div class="bkNote">Backup எடு: எல்லா கணக்கும் ஒரு file-ஆக Downloads-ல் சேமிக்கும்.<br>திரும்பக் கொண்டுவா: அந்த file-ஐத் தேர்ந்தெடுத்தால் கணக்குகள் திரும்ப வரும்.</div>
+  <div class="bkNote">Saves all your entries as a file in your phone's Downloads folder.</div>
 </div>
 
-<button class="floatAdd" id="openBtn">➕ புதிய பதிவு</button>
+<div class="card">
+  <h3>♻️ Restore</h3>
+  <div class="btns bk">
+    <button id="restoreBtn">⬆️ Restore from Backup</button>
+  </div>
+  <input id="restoreFile" type="file" accept=".json,application/json" style="display:none">
+  <div class="bkNote">Pick your backup file to bring all entries back.</div>
+</div>
+
+<button class="floatAdd" id="openBtn">➕ New Entry</button>
 
 <div class="shade" id="shade"></div>
 
 <div class="sheet">
   <div class="sheetHead">
-    <span>➕ புதிய பதிவு</span>
+    <span>➕ New Entry</span>
     <button class="closeX" id="closeBtn">✕</button>
   </div>
   <div class="sheetBody">
-    <label>📅 தேதி</label>
+    <label>📅 Date</label>
     <input id="date" type="date">
-    <label>💳 எந்தக் கணக்கு</label>
+    <label>💳 Account</label>
     <select id="account">
       <option value="cash">💵 Cash</option>
       <option value="bank">🏦 Bank</option>
       <option value="upi">📱 UPI</option>
     </select>
-    <label>₹ தொகை</label>
-    <input id="amount" type="number" inputmode="numeric" placeholder="தொகை">
-    <label>📝 விவரம்</label>
-    <input id="detail" type="text" placeholder="எதற்கு? (எ.கா. காய்கறி)">
+    <label>₹ Amount</label>
+    <input id="amount" type="number" inputmode="numeric" placeholder="Amount">
+    <label>📝 Details</label>
+    <input id="detail" type="text" placeholder="What for? (e.g. Vegetables)">
     <div class="btns">
       <button id="saveBtn">✅ Save</button>
       <button id="spendBtn">💸 Spend</button>
@@ -529,7 +543,7 @@ function showDayTable(month) {
     let row = document.createElement("tr");
     let cell = document.createElement("td");
     cell.colSpan = 3;
-    cell.textContent = "இந்த மாதம் செலவு இல்லை";
+    cell.textContent = "No spending this month";
     row.appendChild(cell);
     body.appendChild(row);
     return;
@@ -558,7 +572,7 @@ function addEntry(type) {
   let date = document.getElementById("date").value || today();
 
   if (amount <= 0) {
-    alert("தொகையை type செய்யுங்கள்");
+    alert("Please enter the amount");
     return;
   }
 
@@ -574,7 +588,7 @@ function addEntry(type) {
 }
 
 function deleteEntry(index) {
-  if (confirm("இந்தப் பதிவை அழிக்கவா?")) {
+  if (confirm("Delete this entry?")) {
     entries.splice(index, 1);
     saveToPhone();
     showAll();
@@ -605,7 +619,7 @@ function makeBackup() {
   document.body.appendChild(link);
   link.click();
   link.remove();
-  alert("Backup சேமிக்கப்பட்டது: " + entries.length + " பதிவுகள். Downloads folder-ல் பாருங்கள்.");
+  alert("Backup saved: " + entries.length + " entries. Check your Downloads folder.");
 }
 
 function restoreBackup(file) {
@@ -615,13 +629,13 @@ function restoreBackup(file) {
       let data = JSON.parse(reader.result);
       let list = Array.isArray(data) ? data : data.entries;
       if (!Array.isArray(list)) throw new Error("bad");
-      if (!confirm(list.length + " பதிவுகள் கிடைத்தன. இப்போது உள்ள கணக்கை இதனால் மாற்றவா?")) return;
+      if (!confirm(list.length + " entries found. Replace your current entries with these?")) return;
       entries = list;
       saveToPhone();
       showAll();
-      alert("கணக்குகள் திரும்ப வந்துவிட்டன ✅");
+      alert("Entries restored ✅");
     } catch (err) {
-      alert("இது சரியான backup file இல்லை");
+      alert("This is not a valid backup file");
     }
   };
   reader.readAsText(file);
