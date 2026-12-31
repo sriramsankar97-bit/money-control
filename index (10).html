@@ -1,0 +1,3076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sriram Money Control</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#008000" id="themeColor">
+<style>
+* { box-sizing: border-box; }
+
+html { font-size: clamp(16px, 4.8vw, 24px); }
+
+body {
+  font-family: sans-serif;
+  margin: 0;
+  padding: 10px 8px;
+  min-height: 100vh;
+  background: #e3f2fd;
+  font-size: 1.0rem;
+}
+
+h1 {
+  font-size: 1.33rem;
+  text-align: center;
+  margin: 6px 0 12px;
+}
+
+.card {
+  background: white;
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+}
+
+.card h3 {
+  font-size: 1.0rem;
+  margin: 0 0 10px;
+}
+
+.balances, .monthBox {
+  display: flex;
+  gap: 8px;
+}
+
+.box {
+  flex: 1;
+  padding: 8px 4px;
+  border-radius: 8px;
+  background: #f5f9ff;
+  text-align: center;
+  font-size: 0.87rem;
+}
+
+.box b {
+  display: block;
+  font-size: 1.13rem;
+  margin-top: 2px;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+input, select {
+  width: 100%;
+  padding: 8px;
+  font-size: 1.0rem;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+
+.btns {
+  display: flex;
+  gap: 8px;
+}
+
+button {
+  flex: 1;
+  padding: 10px;
+  font-size: 1.0rem;
+  color: white;
+  border: none;
+  border-radius: 8px;
+}
+
+#saveBtn { background: green; }
+#spendBtn { background: red; }
+
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0;
+}
+
+li {
+  gap: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 2px;
+  border-bottom: 1px solid #eee;
+  font-size: 0.93rem;
+}
+
+.del {
+  flex: none;
+  width: 2.2rem;
+  height: 2.2rem;
+  padding: 0;
+  margin-left: 8px;
+  border-radius: 50%;
+  background: #ffebee;
+  color: #c62828;
+  font-size: 1.1rem;
+  line-height: 2.2rem;
+  text-align: center;
+  border: 1px solid #ef9a9a;
+}
+
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: #e3f2fd;
+  padding-bottom: 4px;
+}
+
+body { padding-bottom: 90px; }
+
+.fab {
+  position: fixed;
+  right: 18px;
+  bottom: 22px;
+  flex: none;
+  width: auto;
+  padding: 14px 20px;
+  border-radius: 30px;
+  background: #1565c0;
+  font-size: 1.07rem;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+  z-index: 6;
+}
+
+.shade {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+  z-index: 7;
+}
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: white;
+  border-radius: 18px 18px 0 0;
+  padding: 10px 14px 20px;
+  transform: translateY(105%);
+  transition: transform 0.3s ease;
+  z-index: 8;
+  box-shadow: 0 -3px 10px rgba(0,0,0,0.2);
+}
+
+.sheet .handle {
+  width: 40px;
+  height: 5px;
+  background: #ccc;
+  border-radius: 3px;
+  margin: 0 auto 10px;
+}
+
+.open .shade { opacity: 1; pointer-events: auto; }
+.open .sheet { transform: translateY(0); }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.87rem;
+}
+
+th, td {
+  border: 1px solid #ddd;
+  padding: 6px 4px;
+  text-align: left;
+  vertical-align: top;
+}
+
+th { background: #f5f9ff; }
+
+td.amt { text-align: right; color: red; white-space: nowrap; }
+
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.tile {
+  border-radius: 14px;
+  padding: 14px 10px;
+  text-align: center;
+  color: white;
+  font-size: 1rem;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+}
+
+.tile b {
+  display: block;
+  font-size: 1.7rem;
+  margin-top: 6px;
+}
+
+.t-cash { background: #2e7d32; }
+.t-bank { background: #1565c0; }
+.t-total { background: #6a1b9a; }
+.t-spend { background: #c62828; }
+
+.fab {
+  left: 16px;
+  right: 16px;
+  bottom: 18px;
+  padding: 12px;
+  font-size: 1.05rem;
+  border-radius: 14px;
+  text-align: center;
+}
+
+body { padding-bottom: 120px; }
+
+.btns button {
+  padding: 16px 10px;
+  font-size: 1.25rem;
+  border-radius: 12px;
+}
+.sheet input, .sheet select {
+  padding: 14px 10px;
+  font-size: 1.15rem;
+}
+
+.top { position: static; }
+body { padding-bottom: 20px; }
+
+.addBtn {
+  display: block;
+  width: 84px;
+  height: 84px;
+  margin: 0 auto;
+  padding: 0;
+  font-size: 2.2rem;
+  border-radius: 50%;
+  background: #1565c0;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+
+.tiles.three { grid-template-columns: 1fr 1fr 1fr; margin-top: 10px; }
+.tiles.three .tile b { font-size: 1.35rem; }
+
+.card h3 { font-size: 1.25rem; margin-bottom: 12px; }
+
+table { font-size: 1.05rem; }
+th, td { padding: 10px 6px; }
+li { font-size: 1.05rem; padding: 10px 2px; }
+
+.addWrap { text-align: center; margin: 12px 0 4px; }
+.addCap { font-size: 1.15rem; margin-top: 4px; color: #1565c0; font-weight: bold; }
+.bk button { flex: 1; padding: 14px 10px; font-size: 1.1rem; border-radius: 12px; }
+#backupBtn { background: #00897b; }
+#restoreBtn { background: #ef6c00; }
+.bkNote { font-size: 0.9rem; color: #555; margin-top: 8px; }
+.sheet {
+  top: 6vh;
+  padding: 0;
+  border-radius: 22px 22px 0 0;
+  overflow-y: auto;
+  background: #f5f9ff;
+}
+.sheetHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #1565c0;
+  color: white;
+  font-size: 1.5rem;
+  font-weight: bold;
+  padding: 18px 18px;
+  border-radius: 22px 22px 0 0;
+  position: sticky;
+  top: 0;
+}
+.closeX {
+  flex: none;
+  width: 2.6rem;
+  height: 2.6rem;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.25);
+  font-size: 1.4rem;
+}
+.sheetBody { padding: 16px 18px 28px; }
+.sheetBody label {
+  display: block;
+  font-size: 1.15rem;
+  font-weight: bold;
+  margin: 14px 0 6px;
+  color: #333;
+}
+.sheet input, .sheet select {
+  padding: 16px 12px;
+  font-size: 1.3rem;
+  border-radius: 12px;
+  background: white;
+}
+.sheetBody .btns { margin-top: 24px; }
+.sheetBody .btns button {
+  padding: 20px 8px;
+  font-size: 1.25rem;
+  border-radius: 14px;
+}
+.floatAdd {
+  position: fixed;
+  right: 16px;
+  bottom: 20px;
+  flex: none;
+  width: auto;
+  padding: 16px 22px;
+  font-size: 1.2rem;
+  font-weight: bold;
+  border-radius: 40px;
+  background: #1565c0;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+  z-index: 6;
+}
+body { padding-bottom: 110px; }
+.sheetBody .btns {
+  justify-content: center;
+  gap: 18px;
+  margin-top: 26px;
+}
+.sheetBody .btns button {
+  flex: none;
+  width: auto;
+  min-width: 7.5rem;
+  padding: 12px 22px;
+  font-size: 1.1rem;
+  font-weight: bold;
+  border-radius: 30px;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.25);
+}
+.sheetBody #saveBtn { background: linear-gradient(135deg, #43a047, #1b5e20); }
+.sheetBody #spendBtn { background: linear-gradient(135deg, #e53935, #8e0000); }
+.sheetBody .btns button:active { transform: scale(0.95); }
+.edit { background: #e3f2fd; color: #1565c0; border-color: #90caf9; }
+#search { margin-bottom: 4px; }
+.bar { height: 18px; background: #eee; border-radius: 10px; overflow: hidden; margin-top: 6px; }
+#barFill { height: 100%; width: 0; background: #2e7d32; transition: width 0.4s; }
+.chartWrap { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.pie { width: 140px; height: 140px; border-radius: 50%; background: #eee; flex: none; }
+.legend { flex: 1; font-size: 1rem; line-height: 1.8; min-width: 150px; }
+.dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+.setBtn { flex: none; width: auto; padding: 8px 18px; background: #2e7d32; border-radius: 8px; font-weight: bold; }
+.bkRow { display: flex; gap: 10px; }
+.bkBox { flex: 1; text-align: center; padding: 10px; }
+.bkBox h3 { font-size: 1.05rem; margin-bottom: 8px; }
+.bkBtn { width: 100%; padding: 10px 6px; font-size: 0.9rem; border-radius: 10px; }
+.b1 { background: #00897b; }
+.b2 { background: #ef6c00; }
+.catCard { background: linear-gradient(135deg, #4a148c, #1565c0); color: white; }
+.catCard h3 { color: white; }
+.chartWrap { flex-direction: column; align-items: stretch; }
+.donutBox { position: relative; width: 170px; height: 170px; margin: 0 auto 14px; }
+.donutBox .pie { width: 170px; height: 170px; box-shadow: 0 4px 12px rgba(0,0,0,0.35); }
+.hole { position: absolute; inset: 32px; border-radius: 50%; background: #2a2f7a; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.hole small { font-size: 0.8rem; opacity: 0.8; }
+.hole b { font-size: 1.2rem; }
+.legend { color: white; }
+.catRow { background: rgba(255,255,255,0.12); border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
+.catTop { display: flex; align-items: center; gap: 6px; font-size: 1rem; }
+.catTop b { margin-left: auto; }
+.catBar { height: 8px; background: rgba(255,255,255,0.2); border-radius: 5px; margin-top: 6px; overflow: hidden; }
+.catBar div { height: 100%; border-radius: 5px; }
+
+/* ---- v19 new features ---- */
+.note { font-size: 0.9rem; color: #555; margin: 4px 0 10px; }
+.addRowBtn { width: 100%; padding: 12px; font-size: 1.05rem; font-weight: bold; border-radius: 12px; background: linear-gradient(135deg, #1e88e5, #0d47a1); margin-top: 4px; }
+.cancelBtn { width: 100%; padding: 10px; font-size: 1rem; border-radius: 12px; background: #9e9e9e; margin-top: 8px; display: none; }
+.shareRow { display: flex; gap: 10px; margin-top: 12px; }
+.shareRow button { padding: 12px 8px; font-size: 1rem; font-weight: bold; border-radius: 12px; }
+.waBtn { background: linear-gradient(135deg, #25d366, #128c7e); }
+.shBtn { background: linear-gradient(135deg, #5c6bc0, #283593); }
+.monCard { background: linear-gradient(135deg, #00695c, #1565c0); color: white; }
+.monCard h3 { color: white; }
+.mChart { display: flex; align-items: flex-end; gap: 8px; height: 190px; }
+.mCol { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; }
+.mVal { font-size: 0.68rem; margin-bottom: 4px; white-space: nowrap; }
+.mBar { width: 100%; border-radius: 8px 8px 3px 3px; background: rgba(255,255,255,0.55); min-height: 3px; transition: height 0.4s; }
+.mBar.hi { background: #ffca28; }
+.mLab { font-size: 0.78rem; margin-top: 6px; }
+.mLab.cur { font-weight: bold; text-decoration: underline; }
+.mNote { font-size: 0.95rem; margin-top: 12px; line-height: 1.5; }
+.t-get { background: #2e7d32; }
+.t-owe { background: #c62828; }
+.pay { background: #e8f5e9; color: #2e7d32; border-color: #a5d6a7; }
+.ok { background: #fff8e1; color: #ef6c00; border-color: #ffcc80; }
+.itemText { flex: 1; min-width: 0; }
+.itemText small { display: block; color: #666; font-size: 0.85rem; margin-top: 2px; }
+details { margin-top: 10px; font-size: 1rem; }
+details summary { color: #1565c0; font-weight: bold; padding: 6px 0; }
+.done { opacity: 0.6; text-decoration: line-through; }
+.goalCard { background: linear-gradient(135deg, #ef6c00, #ad1457); color: white; }
+.goalCard h3 { color: white; }
+.goalCard .note { color: rgba(255,255,255,0.9); }
+.goalCard input { border: none; }
+.goalRow { background: rgba(255,255,255,0.15); border-radius: 12px; padding: 10px; margin-bottom: 10px; }
+.goalTop { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 1.1rem; font-weight: bold; }
+.goalBar { height: 16px; background: rgba(255,255,255,0.3); border-radius: 10px; overflow: hidden; margin: 8px 0 6px; }
+.goalBar div { height: 100%; background: #ffeb3b; border-radius: 10px; transition: width 0.4s; }
+.goalBtns { display: flex; gap: 8px; margin-top: 8px; }
+.goalBtns button { padding: 8px 6px; font-size: 0.95rem; border-radius: 10px; background: rgba(255,255,255,0.25); font-weight: bold; }
+.pinState { font-size: 1rem; font-weight: bold; margin-bottom: 10px; }
+.pinBtns { display: flex; gap: 8px; margin-top: 8px; }
+.pinBtns button { padding: 10px 6px; font-size: 0.95rem; border-radius: 10px; font-weight: bold; }
+.p1 { background: #1565c0; }
+.p2 { background: #6a1b9a; }
+.p3 { background: #c62828; }
+#lock { display: none; position: fixed; inset: 0; z-index: 50; background: linear-gradient(160deg, #1565c0, #4a148c); color: white; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+html.locked #lock { display: flex; }
+html.locked body > *:not(#lock) { display: none !important; }
+.lockIcon { font-size: 3rem; }
+.lockTitle { font-size: 1.4rem; font-weight: bold; margin: 8px 0 16px; }
+.pinDots { display: flex; gap: 16px; margin-bottom: 10px; }
+.pinDots span { width: 18px; height: 18px; border-radius: 50%; border: 2px solid white; }
+.pinDots span.on { background: white; }
+#pinMsg { min-height: 1.4rem; color: #ffcdd2; font-weight: bold; margin-bottom: 8px; }
+.keypad { display: grid; grid-template-columns: repeat(3, 4.2rem); gap: 14px; }
+.keypad button { flex: none; width: 4.2rem; height: 4.2rem; padding: 0; border-radius: 50%; font-size: 1.6rem; background: rgba(255,255,255,0.18); }
+.keypad button:active { background: rgba(255,255,255,0.4); }
+.keypad .blank { visibility: hidden; }
+.linkBtn { flex: none; background: none; color: white; text-decoration: underline; font-size: 1rem; margin-top: 18px; width: auto; }
+.shake { animation: shake 0.35s; }
+@keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+#toast { position: fixed; left: 16px; right: 16px; bottom: 90px; background: #263238; color: white; padding: 12px 14px; border-radius: 12px; font-size: 1rem; text-align: center; opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 20; }
+#toast.show { opacity: 1; }
+
+/* ---- v20: two pages, goal and PIN sizes ---- */
+.tabBar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 8px; padding: 8px 10px 10px; background: white; box-shadow: 0 -2px 10px rgba(0,0,0,0.15); z-index: 6; }
+.tab { padding: 12px 6px; font-size: 1.15rem; font-weight: bold; border-radius: 14px; background: #eceff1; color: #455a64; }
+.tab.active { background: linear-gradient(135deg, #1e88e5, #0d47a1); color: white; }
+.floatAdd { bottom: 86px; }
+#toast { bottom: 150px; }
+body { padding-bottom: 170px; }
+.goalCard { padding: 10px 12px; }
+.goalCard h3 { font-size: 1.4rem; margin: 2px 0 8px; }
+.goalRow { padding: 10px 12px; margin-bottom: 8px; }
+.goalTop { font-size: 1.35rem; }
+.goalRow > div:nth-child(3) { font-size: 1.15rem; }
+.goalBar { height: 20px; margin: 6px 0; }
+.goalBtns { margin-top: 8px; }
+.goalBtns button { padding: 12px 6px; font-size: 1.1rem; border-radius: 12px; }
+.goalForm { display: flex; gap: 8px; }
+.goalForm input { flex: 1; min-width: 0; padding: 14px 10px; font-size: 1.2rem; border-radius: 12px; }
+.goalAdd { padding: 14px; font-size: 1.2rem; margin-top: 8px; }
+.pinCard { padding: 8px 10px; }
+.pinHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.pinCard h3 { font-size: 0.95rem; margin: 0; }
+.pinCard .pinState { font-size: 0.8rem; margin: 0; }
+.pinCard .row { margin-bottom: 6px; }
+.pinCard input { padding: 6px 8px; font-size: 0.9rem; }
+.pinCard .setBtn { padding: 6px 12px; font-size: 0.85rem; }
+.pinCard .pinBtns { margin-top: 0; }
+.pinCard .pinBtns button { padding: 6px 4px; font-size: 0.8rem; border-radius: 8px; }
+
+/* ---- v21: header, bigger tab bar, voice, reminder, report, dark mode ---- */
+.headRow { display: flex; align-items: center; gap: 8px; margin: 4px 0 12px; }
+.headRow h1 { flex: 1; min-width: 0; text-align: left; margin: 0; font-size: 1.2rem; }
+.pillBtn { flex: none; width: auto; padding: 9px 14px; font-size: 1rem; font-weight: bold; border-radius: 22px; background: linear-gradient(135deg, #1e88e5, #0d47a1); box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
+#darkBtn { background: #37474f; padding: 9px 12px; }
+
+.tabBar { left: 10px; right: 10px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); padding: 10px; gap: 10px; border-radius: 24px; box-shadow: 0 4px 16px rgba(0,0,0,0.25); }
+.tab { padding: 17px 6px; font-size: 1.4rem; border-radius: 18px; }
+.floatAdd { bottom: calc(138px + env(safe-area-inset-bottom, 0px)); padding: 18px 28px; font-size: 1.4rem; }
+#toast { bottom: calc(230px + env(safe-area-inset-bottom, 0px)); }
+body { padding-bottom: calc(250px + env(safe-area-inset-bottom, 0px)); }
+
+.lockIcon { font-size: 3.4rem; }
+.lockTitle { font-size: 1.6rem; }
+.pinDots { gap: 20px; margin-bottom: 14px; }
+.pinDots span { width: 24px; height: 24px; border-width: 3px; }
+.keypad { grid-template-columns: repeat(3, min(5.6rem, 25vw)); gap: 18px 22px; }
+.keypad button { width: min(5.6rem, 25vw); height: min(5.6rem, 25vw); font-size: 2.3rem; font-weight: bold; background: rgba(255,255,255,0.22); }
+.linkBtn { font-size: 1.15rem; margin-top: 24px; }
+
+.cGood { color: #2e7d32; }
+.cBad { color: #c62828; }
+.cWarn { color: #ef6c00; }
+.cMuted { color: #777; }
+
+.micBtn { width: 100%; padding: 16px; font-size: 1.3rem; font-weight: bold; border-radius: 16px; background: linear-gradient(135deg, #8e24aa, #4a148c); box-shadow: 0 3px 8px rgba(0,0,0,0.25); margin-top: 4px; }
+.micBtn.on { background: linear-gradient(135deg, #e53935, #8e0000); animation: pulse 1s infinite; }
+@keyframes pulse { 50% { transform: scale(0.97); opacity: 0.85; } }
+.micText { font-size: 1.05rem; color: #4a148c; margin-top: 8px; min-height: 1.2rem; line-height: 1.4; white-space: pre-line; }
+
+.remindCard { background: linear-gradient(135deg, #ff8f00, #e65100); color: white; }
+.remindCard h3 { color: white; margin-bottom: 4px; }
+.remindCard .note { color: rgba(255,255,255,0.92); }
+.remindBtns { display: flex; gap: 10px; margin-top: 10px; }
+.remindBtns button { padding: 14px 8px; font-size: 1.1rem; font-weight: bold; border-radius: 12px; background: rgba(255,255,255,0.25); }
+.remindBtns button:first-child { background: white; color: #e65100; }
+
+.repCard { background: linear-gradient(135deg, #283593, #00838f); color: white; }
+.repCard h3 { color: white; }
+.repCard input { margin-bottom: 10px; }
+.repLine { background: rgba(255,255,255,0.13); border-radius: 10px; padding: 10px 12px; margin-top: 8px; font-size: 1.02rem; line-height: 1.4; }
+.repSub { font-weight: bold; margin: 14px 0 6px; font-size: 1.05rem; }
+.repCard .tiles.three { margin-top: 0; }
+
+/* v21b: never wider than the screen */
+html, body { max-width: 100%; overflow-x: hidden; }
+.card, .tiles, .row, .shareRow, .headRow, .bkRow, .goalForm, .btns, .remindBtns { max-width: 100%; }
+.tiles > *, .row > *, .shareRow > *, .headRow > *, .bkRow > *, .goalForm > *, .btns > *, .remindBtns > * { min-width: 0; }
+.tile, .itemText, li > span { overflow-wrap: anywhere; }
+input, select { min-width: 0; max-width: 100%; }
+img, table { max-width: 100%; }
+.dataCheck { font-size: 0.85rem; padding: 0 4px 8px; overflow-wrap: anywhere; }
+
+/* v22: backup */
+.bkCard, html.dark .bkCard { background: linear-gradient(135deg, #00897b, #004d40); color: white; }
+.copyCard, html.dark .copyCard { background: linear-gradient(135deg, #8e24aa, #4a148c); color: white; }
+.bkCard h3, .copyCard h3 { color: white; margin-bottom: 4px; }
+.bkCard .note, .copyCard .note, html.dark .bkCard .note, html.dark .copyCard .note { color: rgba(255,255,255,0.92); }
+.bkCard .remindBtns button:first-child { color: #00695c; }
+.copyCard .remindBtns button:first-child { color: #6a1b9a; }
+.shareRow .bkBtn { padding: 14px 8px; font-size: 1.05rem; font-weight: bold; border-radius: 12px; }
+.b3 { background: #546e7a; }
+.b4 { background: #6a1b9a; }
+.bkAuto { margin-top: 14px; align-items: center; }
+.bkLabel { flex: 1; font-weight: bold; }
+#autoBk { flex: 1; }
+
+/* dark mode */
+html.dark body, html.dark .top { background: #101418; color: #e8eaed; }
+html.dark .card { background: #1c2329; color: #e8eaed; box-shadow: none; }
+html.dark .catCard { background: linear-gradient(135deg, #4a148c, #1565c0); }
+html.dark .monCard { background: linear-gradient(135deg, #00695c, #1565c0); }
+html.dark .goalCard { background: linear-gradient(135deg, #ef6c00, #ad1457); }
+html.dark .repCard { background: linear-gradient(135deg, #283593, #00838f); }
+html.dark .remindCard { background: linear-gradient(135deg, #ff8f00, #e65100); }
+html.dark input, html.dark select { background: #263038; color: #e8eaed; border-color: #3a4650; }
+html.dark th { background: #263038; }
+html.dark th, html.dark td { border-color: #3a4650; }
+html.dark td.amt { color: #ef9a9a; }
+html.dark li { border-bottom-color: #2c363e; }
+html.dark .tabBar { background: #1c2329; }
+html.dark .tab { background: #2c363e; color: #cfd8dc; }
+html.dark .tab.active { background: linear-gradient(135deg, #1e88e5, #0d47a1); color: white; }
+html.dark .sheet { background: #151b20; }
+html.dark .sheetBody label { color: #cfd8dc; }
+html.dark .sheet input, html.dark .sheet select { background: #263038; }
+html.dark .note, html.dark .bkNote, html.dark .itemText small { color: #aab4bc; }
+html.dark .remindCard .note { color: rgba(255,255,255,0.92); }
+html.dark .bar { background: #2c363e; }
+html.dark details summary { color: #90caf9; }
+html.dark .del { background: #3b2226; color: #ef9a9a; border-color: #6b3a40; }
+html.dark .edit { background: #1e3a5f; color: #90caf9; border-color: #2b5a8a; }
+html.dark .pay { background: #1f3a24; color: #a5d6a7; border-color: #2e5a36; }
+html.dark .ok { background: #3d3220; color: #ffcc80; border-color: #6b5530; }
+html.dark .cGood { color: #81c784; }
+html.dark .cBad { color: #ef9a9a; }
+html.dark .cWarn { color: #ffb74d; }
+html.dark .cMuted { color: #9aa5ad; }
+html.dark .micText { color: #ce93d8; }
+
+/* ================= v23: new 3-page look ================= */
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Tamil", sans-serif;
+  background: linear-gradient(180deg, #eef0ff 0%, #f6f7fb 45%, #f6f7fb 100%);
+  background-attachment: fixed;
+  color: #1f2340;
+  padding: 10px 12px calc(200px + env(safe-area-inset-bottom, 0px));
+}
+.card { border-radius: 20px; padding: 14px; margin-bottom: 14px; box-shadow: 0 6px 20px rgba(40, 46, 110, 0.08); }
+.card h3 { font-size: 1.15rem; }
+
+.appHead { display: flex; align-items: center; gap: 10px; margin: 4px 2px 14px; }
+.headText { flex: 1; min-width: 0; }
+.hello { font-size: 0.85rem; color: #6b6f93; font-weight: 600; overflow-wrap: anywhere; }
+.appHead h1 { text-align: left; margin: 2px 0 0; font-size: 1.3rem; font-weight: 800; overflow-wrap: anywhere;
+  background: linear-gradient(90deg, #4338ca, #9333ea); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.gearBtn { flex: none; width: 3rem; height: 3rem; padding: 0; border-radius: 50%; font-size: 1.45rem; background: white; color: #333;
+  box-shadow: 0 4px 14px rgba(40, 46, 110, 0.18); transition: transform 0.4s; }
+.gearBtn:active { transform: rotate(90deg) scale(0.92); }
+
+.pageTitle { font-size: 1.35rem; font-weight: 800; margin: 2px 4px 14px; color: #2b2f5a; }
+
+/* pages and smooth move */
+.page { display: none; }
+.page.show { display: block; }
+.page.inR { animation: inR 0.35s cubic-bezier(.2,.8,.2,1); }
+.page.inL { animation: inL 0.35s cubic-bezier(.2,.8,.2,1); }
+@keyframes inR { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes inL { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+
+/* hero card */
+.hero { position: relative; overflow: hidden; border-radius: 26px; padding: 20px 18px 16px; margin-bottom: 14px; color: white;
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #db2777 100%); box-shadow: 0 12px 30px rgba(92, 54, 220, 0.35); }
+.hero::before, .hero::after { content: ""; position: absolute; border-radius: 50%; background: rgba(255,255,255,0.12); pointer-events: none; }
+.hero::before { width: 180px; height: 180px; right: -60px; top: -70px; }
+.hero::after { width: 120px; height: 120px; left: -40px; bottom: -60px; }
+.heroLab { position: relative; font-size: 1rem; opacity: 0.92; font-weight: 600; }
+.heroAmt { position: relative; font-size: 2.3rem; font-weight: 800; margin: 4px 0 14px; overflow-wrap: anywhere; line-height: 1.15; }
+.heroChips { position: relative; display: flex; gap: 10px; }
+.chip { flex: 1; min-width: 0; background: rgba(255,255,255,0.18); border-radius: 16px; padding: 10px 10px; font-size: 0.88rem; }
+.chip b { display: block; font-size: 1.2rem; margin-top: 3px; overflow-wrap: anywhere; }
+.heroMonth { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px;
+  background: rgba(0,0,0,0.16); border-radius: 14px; padding: 10px 12px; font-size: 0.92rem; }
+.heroMonth > * { min-width: 0; }
+.heroMonth b { font-size: 1.15rem; white-space: nowrap; }
+
+/* today card */
+.todayTop { display: flex; gap: 10px; }
+.tdBox { flex: 1; min-width: 0; border-radius: 16px; padding: 12px 10px; }
+.tdSpend { background: #fff1f2; }
+.tdIncome { background: #ecfdf5; }
+.tdLab { font-size: 0.85rem; font-weight: 700; color: #555a7a; }
+.tdAmt { font-size: 1.5rem; font-weight: 800; margin-top: 4px; overflow-wrap: anywhere; }
+.tdSpend .tdAmt { color: #e11d48; }
+.tdIncome .tdAmt { color: #059669; }
+.tdCount { font-size: 0.9rem; color: #6b6f93; margin-top: 10px; text-align: center; }
+
+/* recent entries */
+.cardHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.cardHead h3 { margin: 0; min-width: 0; }
+.linkPill { flex: none; width: auto; padding: 7px 14px; font-size: 0.88rem; font-weight: 700; border-radius: 20px; background: #eef0ff; color: #4338ca; }
+ul.recent { margin-top: 6px; }
+.recent li { gap: 10px; padding: 10px 2px; border-bottom: 1px solid #f0f1f7; justify-content: flex-start; }
+.recent li:last-child { border-bottom: none; }
+.rIcon { flex: none; width: 2.6rem; height: 2.6rem; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; background: #f1f2fb; }
+.rMid { flex: 1; min-width: 0; }
+.rMid b { display: block; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rMid small { display: block; font-size: 0.8rem; color: #8a8eae; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rAmt { flex: none; font-weight: 800; font-size: 1.02rem; white-space: nowrap; }
+.rEmpty { justify-content: center !important; color: #8a8eae; }
+
+/* accounts page */
+.accCard .tiles.three .tile { border-radius: 16px; }
+.tile { border-radius: 16px; }
+.t-cash { background: linear-gradient(135deg, #10b981, #047857); }
+.t-bank { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+.t-total { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+.t-spend { background: linear-gradient(135deg, #f43f5e, #be123c); }
+.t-get { background: linear-gradient(135deg, #10b981, #047857); }
+.t-owe { background: linear-gradient(135deg, #f43f5e, #be123c); }
+
+.budWrap { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.ring { --track: #eceefa; flex: none; width: 112px; height: 112px; border-radius: 50%; background: var(--track); position: relative; transition: background 0.4s; }
+.ringHole { position: absolute; inset: 13px; border-radius: 50%; background: white; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ringHole b { font-size: 1.35rem; }
+.ringHole small { font-size: 0.75rem; color: #8a8eae; }
+.budInfo { flex: 1; min-width: 0; font-size: 1rem; line-height: 1.45; margin: 0; }
+
+.catCard, html.dark .catCard { background: linear-gradient(135deg, #4c1d95, #1e40af); }
+.hole { background: #352a8a; }
+.repCard, html.dark .repCard { background: linear-gradient(135deg, #1e3a8a, #0e7490); }
+.monCard, html.dark .monCard { background: linear-gradient(135deg, #065f46, #1e40af); }
+
+/* plans page */
+.goalCard, html.dark .goalCard { background: linear-gradient(135deg, #f97316, #db2777); }
+.loanCard h3::after, .fixCard h3::after { content: ""; }
+.loanCard { border-top: 5px solid #10b981; }
+.fixCard { border-top: 5px solid #8b5cf6; }
+
+/* settings panel */
+.setPanel { position: fixed; inset: 0; z-index: 9; background: #f6f7fb; overflow-y: auto; overflow-x: hidden; transform: translateX(105%);
+  transition: transform 0.35s cubic-bezier(.2,.8,.2,1); visibility: hidden; }
+.setOpen .setPanel { transform: none; visibility: visible; }
+.setHead { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 16px 16px; color: white; font-size: 1.35rem; font-weight: 800; background: linear-gradient(135deg, #4f46e5, #7c3aed); }
+.setBody { padding: 14px 12px 40px; }
+.setRow { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.setLab { flex: 1; min-width: 0; font-weight: 700; font-size: 1.05rem; }
+.setRow .pillBtn { min-width: 6.5rem; background: linear-gradient(135deg, #6366f1, #7c3aed); }
+.setRow #darkBtn { background: #334155; }
+
+/* floating tab bar */
+.tabBar { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0; left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  padding: 7px; border-radius: 26px; background: rgba(255,255,255,0.88); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: 0 10px 30px rgba(40, 46, 110, 0.22); }
+.tabInd { position: absolute; top: 7px; bottom: 7px; left: 7px; width: calc((100% - 14px) / 3); border-radius: 20px;
+  background: linear-gradient(135deg, #4f46e5, #9333ea); box-shadow: 0 4px 12px rgba(92, 54, 220, 0.4);
+  transition: transform 0.35s cubic-bezier(.2,.8,.2,1); }
+.tab, html.dark .tab, .tab.active, html.dark .tab.active { position: relative; z-index: 1; background: none; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 8px 2px; border-radius: 20px; color: #5b5f86; font-size: 0.9rem; font-weight: 700; min-width: 0; transition: color 0.3s; }
+.tab.active, html.dark .tab.active { color: white; }
+.ti { font-size: 1.35rem; line-height: 1.2; transition: transform 0.3s; }
+.tab.active .ti { transform: scale(1.12); }
+.tl { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.floatAdd { display: none; right: 16px; bottom: calc(102px + env(safe-area-inset-bottom, 0px)); padding: 15px 22px; font-size: 1.15rem;
+  border-radius: 30px; background: linear-gradient(135deg, #ec4899, #8b5cf6); box-shadow: 0 8px 22px rgba(190, 50, 160, 0.45); }
+.onHome .floatAdd { display: block; animation: pop 0.35s; }
+@keyframes pop { from { transform: scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+#toast { bottom: calc(170px + env(safe-area-inset-bottom, 0px)); }
+
+.sheetHead { background: linear-gradient(135deg, #4f46e5, #7c3aed); }
+
+/* v23 dark mode */
+html.dark body { background: #0f1220; color: #e8eaf6; }
+html.dark .card { background: #1a1e33; color: #e8eaf6; }
+html.dark .hello { color: #9ca0c4; }
+html.dark .appHead h1 { background: linear-gradient(90deg, #a5b4fc, #f0abfc); -webkit-background-clip: text; background-clip: text; color: transparent; }
+html.dark .gearBtn { background: #1a1e33; color: #e8eaf6; }
+html.dark .pageTitle { color: #dfe2ff; }
+html.dark .tdSpend { background: #3a1a26; }
+html.dark .tdIncome { background: #12332a; }
+html.dark .tdLab, html.dark .tdCount { color: #b4b8d8; }
+html.dark .tdSpend .tdAmt { color: #fda4af; }
+html.dark .tdIncome .tdAmt { color: #6ee7b7; }
+html.dark .linkPill { background: #2a2f52; color: #c7d2fe; }
+html.dark .recent li { border-bottom-color: #262b47; }
+html.dark .rIcon { background: #262b47; }
+html.dark .rMid small { color: #9ca0c4; }
+html.dark .ring { --track: #2a2f52; }
+html.dark .ringHole { background: #1a1e33; }
+html.dark .setPanel { background: #0f1220; }
+html.dark .tabBar { background: rgba(26, 30, 51, 0.9); }
+html.dark .tab { color: #b4b8d8; }
+html.dark .tab.active { color: white; }
+
+/* ================= v23b: everything bigger ================= */
+html { font-size: clamp(18px, 5.4vw, 26px); }
+body { padding: 12px 12px calc(250px + env(safe-area-inset-bottom, 0px)); }
+.card { padding: 16px; border-radius: 22px; }
+.card h3 { font-size: 1.35rem; margin-bottom: 12px; }
+.note, .bkNote { font-size: 1rem; }
+li { font-size: 1.1rem; }
+
+.hello { font-size: 1rem; }
+.appHead h1 { font-size: 1.5rem; }
+.gearBtn { width: 3.4rem; height: 3.4rem; font-size: 1.75rem; }
+.pageTitle { font-size: 1.65rem; margin-bottom: 16px; }
+
+.hero { padding: 22px 18px 18px; border-radius: 28px; }
+.heroLab { font-size: 1.15rem; }
+.heroAmt { font-size: 2.9rem; margin: 6px 0 16px; }
+.chip { font-size: 1.05rem; padding: 12px 12px; border-radius: 18px; }
+.chip b { font-size: 1.5rem; margin-top: 4px; }
+.heroMonth { font-size: 1.05rem; padding: 12px 14px; margin-top: 12px; }
+.heroMonth b { font-size: 1.4rem; }
+
+.tdBox { padding: 14px 12px; border-radius: 18px; }
+.tdLab { font-size: 1.02rem; }
+.tdAmt { font-size: 1.9rem; margin-top: 6px; }
+.tdCount { font-size: 1.1rem; margin-top: 12px; }
+
+.linkPill { font-size: 1.02rem; padding: 10px 16px; border-radius: 22px; }
+.recent li { padding: 12px 2px; gap: 12px; }
+.rIcon { width: 3.1rem; height: 3.1rem; font-size: 1.6rem; border-radius: 16px; }
+.rMid b { font-size: 1.15rem; }
+.rMid small { font-size: 0.95rem; margin-top: 3px; }
+.rAmt { font-size: 1.2rem; }
+
+.tile { font-size: 1.05rem; padding: 14px 8px; }
+.tile b { font-size: 1.75rem; }
+.tiles.three .tile b { font-size: 1.45rem; }
+
+.ring { width: 140px; height: 140px; }
+.ringHole { inset: 16px; }
+.ringHole b { font-size: 1.65rem; }
+.ringHole small { font-size: 0.92rem; }
+.budInfo { font-size: 1.1rem; }
+.setBtn { padding: 12px 18px; font-size: 1.05rem; }
+
+.catTop { font-size: 1.1rem; }
+.hole b { font-size: 1.35rem; }
+.repLine { font-size: 1.1rem; }
+.repSub { font-size: 1.15rem; }
+.mVal { font-size: 0.82rem; }
+.mLab { font-size: 1rem; }
+.mNote { font-size: 1.05rem; }
+
+.setHead { font-size: 1.6rem; padding: 18px 16px; }
+.setHead .closeX { width: 3rem; height: 3rem; font-size: 1.5rem; }
+.setLab { font-size: 1.2rem; }
+.setRow .pillBtn { font-size: 1.1rem; padding: 13px 16px; min-width: 7.5rem; border-radius: 26px; }
+.pinState { font-size: 1.02rem; }
+.pinCard { padding: 16px; }
+.pinCard h3 { font-size: 1.35rem; }
+.pinCard .pinState { font-size: 1.02rem; }
+.pinCard .row { margin-bottom: 10px; }
+.pinCard input { padding: 12px 10px; font-size: 1.15rem; }
+.pinCard .setBtn { padding: 12px 18px; font-size: 1.05rem; }
+.pinCard .pinBtns button { padding: 12px 6px; font-size: 1.02rem; border-radius: 12px; }
+.shareRow .bkBtn { font-size: 1.1rem; padding: 15px 8px; }
+.dataCheck { font-size: 0.95rem; }
+
+.tabBar { padding: 8px; border-radius: 30px; }
+.tabInd { top: 8px; bottom: 8px; left: 8px; width: calc((100% - 16px) / 3); border-radius: 24px; }
+.tab, html.dark .tab, .tab.active, html.dark .tab.active { padding: 11px 2px; font-size: 1.1rem; gap: 3px; border-radius: 24px; }
+.ti { font-size: 1.8rem; }
+.floatAdd { bottom: calc(132px + env(safe-area-inset-bottom, 0px)); padding: 18px 26px; font-size: 1.35rem; border-radius: 34px; }
+#toast { bottom: calc(220px + env(safe-area-inset-bottom, 0px)); font-size: 1.1rem; }
+.budWrap.noGap { margin-bottom: 0; }
+
+/* v23c: two big boxes on Today */
+.bigBox { padding: 18px 16px; border-radius: 26px; }
+.bigBox > h3, .bigBox .cardHead h3 { font-size: 1.5rem; }
+.dayBox { border-top: 6px solid #f59e0b; }
+.monBox { border-top: 6px solid #6366f1; }
+.subH { font-size: 1.2rem; font-weight: 800; margin: 18px 0 10px; color: #3b3f6b; }
+.subH:empty { display: none; }
+.monBox .budWrap { margin-bottom: 0; }
+.topCats .catRow { background: #f3f4fb; color: #1f2340; }
+.topCats .catBar { background: #e2e4f3; }
+html.dark .subH { color: #c7cbf0; }
+html.dark .topCats .catRow { background: #262b47; color: #e8eaf6; }
+html.dark .topCats .catBar { background: #343a5e; }
+
+/* ================= v23d: one smooth home screen ================= */
+.onHome .appHead { margin: -12px -12px 0; padding: calc(16px + env(safe-area-inset-top, 0px)) 16px 4px;
+  background: linear-gradient(90deg, #4f46e5, #7c3aed, #c026d3); }
+.onHome .appHead h1, html.dark .onHome .appHead h1 { background: none; -webkit-text-fill-color: white; color: white; }
+.onHome .hello, html.dark .onHome .hello { color: rgba(255,255,255,0.85); }
+.onHome .gearBtn, html.dark .onHome .gearBtn { background: rgba(255,255,255,0.22); color: white; box-shadow: none; }
+#pageHome .hero { margin: 0 -12px; border-radius: 0 0 36px 36px; padding: 14px 18px 56px; box-shadow: none;
+  background: linear-gradient(90deg, #4f46e5, #7c3aed, #c026d3); }
+#pageHome .hero::before { top: -20px; }
+.homeBody { position: relative; margin-top: -36px; }
+.homeBody > .card { box-shadow: 0 10px 30px rgba(40, 46, 110, 0.14); }
+
+.panel { padding: 20px 16px 22px; border-radius: 30px; }
+.secHead { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.secHead h3, .card .secHead h3 { margin: 0; font-size: 1.5rem; font-weight: 800; min-width: 0; }
+.secDate { flex: none; max-width: 55%; text-align: right; font-size: 1rem; font-weight: 700; color: #7b7fa3; }
+.sumRow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 14px 0 6px; padding: 16px 4px;
+  background: #f5f6fd; border-radius: 22px; }
+.sum { text-align: center; padding: 0 4px; border-left: 2px solid #e4e6f4; min-width: 0; }
+.sum:first-child { border-left: none; }
+.sum small { display: block; font-size: 1.02rem; font-weight: 700; color: #6b6f93; }
+.sum b { display: block; font-size: 1.45rem; font-weight: 800; margin-top: 6px; overflow-wrap: anywhere; line-height: 1.2; }
+.panel .subH { margin: 20px 0 8px; }
+.seeAllBtn { width: 100%; margin-top: 10px; padding: 15px 10px; font-size: 1.12rem; font-weight: 800; border-radius: 18px;
+  background: #eef0ff; color: #4338ca; }
+.sep { height: 2px; background: #eef0f8; margin: 24px -16px 22px; }
+.panel .budWrap { margin-top: 4px; }
+
+html.dark .secDate { color: #9ca0c4; }
+html.dark .sumRow { background: #20253f; }
+html.dark .sum { border-left-color: #2f3557; }
+html.dark .sum small { color: #b4b8d8; }
+html.dark .seeAllBtn { background: #2a2f52; color: #c7d2fe; }
+html.dark .sep { background: #262b47; }
+
+/* ================= v23d: big tiles that open panels ================= */
+.setPanel.open { transform: none; visibility: visible; }
+.panelOpen { overflow: hidden; }
+.shade { z-index: 11; }
+.sheet { z-index: 12; }
+.subPanel .hideH > h3:first-child { display: none; }
+.subPanel .card:last-child { margin-bottom: 0; }
+
+.tileGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+.tile2 { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start;
+  gap: 4px; min-width: 0; min-height: 10rem; padding: 16px 14px; border-radius: 26px; text-align: left; color: white;
+  box-shadow: 0 10px 24px rgba(40, 46, 110, 0.2); transition: transform 0.15s; }
+.tile2:active { transform: scale(0.96); }
+.tile2.wide { grid-column: 1 / -1; min-height: 8rem; }
+.tile2::before { content: ""; position: absolute; width: 120px; height: 120px; right: -40px; bottom: -50px; border-radius: 50%; background: rgba(255,255,255,0.14); pointer-events: none; }
+.tile2::after { content: "›"; position: absolute; right: 14px; top: 8px; font-size: 1.8rem; font-weight: 700; opacity: 0.75; }
+.t2i { font-size: 2.2rem; line-height: 1.1; }
+.t2n { font-size: 1.15rem; font-weight: 800; margin-top: 6px; max-width: 100%; overflow-wrap: anywhere; }
+.t2v { font-size: 1.6rem; font-weight: 800; max-width: 100%; overflow-wrap: anywhere; line-height: 1.15; }
+.t2s { font-size: 0.92rem; opacity: 0.92; max-width: 100%; overflow-wrap: anywhere; line-height: 1.3; }
+.g1 { background: linear-gradient(135deg, #f59e0b, #ea580c); }
+.g2 { background: linear-gradient(135deg, #6366f1, #4338ca); }
+.g3 { background: linear-gradient(135deg, #10b981, #047857); }
+.g4 { background: linear-gradient(135deg, #a855f7, #6d28d9); }
+.g5 { background: linear-gradient(135deg, #0ea5e9, #0369a1); }
+.g6 { background: linear-gradient(135deg, #ec4899, #be185d); }
+.g7 { background: linear-gradient(135deg, #f43f5e, #be123c); }
+.g8 { background: linear-gradient(135deg, #14b8a6, #0f766e); }
+.homeBody .tileGrid { margin-top: 0; }
+.subPanel .panel .secHead h3 { display: none; }
+.subPanel .panel .secHead { justify-content: center; }
+.subPanel .secDate { max-width: 100%; text-align: center; font-size: 1.1rem; }
+
+</style>
+<script>
+if (localStorage.getItem("pin")) document.documentElement.classList.add("locked");
+if (localStorage.getItem("dark") === "1") document.documentElement.classList.add("dark");
+</script>
+</head>
+<body class="onHome">
+
+<div id="lock">
+  <div class="lockIcon">🔒</div>
+  <div class="lockTitle" data-t="enterPin">Enter PIN</div>
+  <div class="pinDots" id="pinDots"><span></span><span></span><span></span><span></span></div>
+  <div id="pinMsg"></div>
+  <div class="keypad" id="keypad"></div>
+  <button id="forgotPin" class="linkBtn" data-t="forgot">Forgot PIN?</button>
+</div>
+
+<div class="appHead">
+  <div class="headText">
+    <div class="hello" id="helloLine"></div>
+    <h1 data-t="app">Sriram Money Control</h1>
+  </div>
+  <button id="gearBtn" class="gearBtn" aria-label="Settings">⚙️</button>
+</div>
+
+<div id="pageHome" class="page show">
+<div class="hero">
+  <div class="heroLab" data-t="heroTotal">💰 Total money</div>
+  <div class="heroAmt">₹<span id="total">0</span></div>
+  <div class="heroChips">
+    <div class="chip"><span data-t="cash">💵 Cash</span><b>₹<span id="cashTotal">0</span></b></div>
+    <div class="chip"><span data-t="bank">🏦 Bank</span><b>₹<span id="bankTotal">0</span></b></div>
+  </div>
+  <div class="heroMonth"><span data-t="monthSpendTile">🧾 This Month Spend</span><b>₹<span id="spendTop">0</span></b></div>
+</div>
+<div class="homeBody">
+<div class="card remindCard" id="remindBox" style="display:none">
+  <h3 data-t="remindQ">🔔 Did you note today's spending?</h3>
+  <div class="note" data-t="remindSub">No entry for today yet.</div>
+  <div class="remindBtns">
+    <button id="remAdd" data-t="addNow">➕ Add now</button>
+    <button id="remClose" data-t="close">✕ Close</button>
+  </div>
+</div>
+
+<div class="card copyCard" id="copyBox" style="display:none">
+  <h3 data-t="copyH">♻️ Your entries are empty</h3>
+  <div class="note" id="copyText"></div>
+  <div class="remindBtns">
+    <button id="copyGo" data-t="copyRestore">♻️ Restore copy</button>
+    <button id="copyNo" data-t="close">✕ Close</button>
+  </div>
+</div>
+
+<div class="card bkCard" id="bkNag" style="display:none">
+  <h3 data-t="bkNagH">💾 Time to take a backup</h3>
+  <div class="note" id="bkNagText"></div>
+  <div class="remindBtns">
+    <button id="bkNagGo" data-t="bkNow">📤 Backup now</button>
+    <button id="bkNagLater" data-t="later">Later</button>
+  </div>
+</div>
+<div class="tileGrid">
+<button class="tile2 g1" data-open="pDay"><span class="t2i">☀️</span><span class="t2n" data-t="tn_day"></span><span class="t2v" data-tv="day">–</span><span class="t2s" data-ts="day"></span></button>
+<button class="tile2 g2" data-open="pMonth"><span class="t2i">📅</span><span class="t2n" data-t="tn_month"></span><span class="t2v" data-tv="month">–</span><span class="t2s" data-ts="month"></span></button>
+<button class="tile2 g3" data-open="pBudget"><span class="t2i">🎯</span><span class="t2n" data-t="tn_bud"></span><span class="t2v" data-tv="bud">–</span><span class="t2s" data-ts="bud"></span></button>
+<button class="tile2 g4" data-open="pCat"><span class="t2i">🥧</span><span class="t2n" data-t="tn_cat"></span><span class="t2v" data-tv="cat">–</span><span class="t2s" data-ts="cat"></span></button>
+<button class="tile2 g5" data-open="pEntries"><span class="t2i">📋</span><span class="t2n" data-t="tn_ent"></span><span class="t2v" data-tv="ent">–</span><span class="t2s" data-ts="ent"></span></button>
+<button class="tile2 g6" data-open="pRep"><span class="t2i">📑</span><span class="t2n" data-t="tn_rep"></span><span class="t2v" data-tv="rep">–</span><span class="t2s" data-ts="rep"></span></button>
+</div>
+</div>
+</div>
+
+<div id="pageAcc" class="page">
+<h2 class="pageTitle" data-t="accTitle">📊 Accounts</h2>
+<div class="tileGrid">
+<button class="tile2 g2 wide" data-open="pMonAcc"><span class="t2i">📅</span><span class="t2n" data-t="tn_ma"></span><span class="t2v" data-tv="ma">–</span><span class="t2s" data-ts="ma"></span></button>
+<button class="tile2 g5" data-open="pEntries"><span class="t2i">📋</span><span class="t2n" data-t="tn_ent"></span><span class="t2v" data-tv="ent">–</span><span class="t2s" data-ts="ent"></span></button>
+<button class="tile2 g7" data-open="pDaily"><span class="t2i">📊</span><span class="t2n" data-t="tn_daily"></span><span class="t2v" data-tv="daily">–</span><span class="t2s" data-ts="daily"></span></button>
+<button class="tile2 g3" data-open="pBudget"><span class="t2i">🎯</span><span class="t2n" data-t="tn_bud"></span><span class="t2v" data-tv="bud">–</span><span class="t2s" data-ts="bud"></span></button>
+<button class="tile2 g4" data-open="pCat"><span class="t2i">🥧</span><span class="t2n" data-t="tn_cat"></span><span class="t2v" data-tv="cat">–</span><span class="t2s" data-ts="cat"></span></button>
+<button class="tile2 g6" data-open="pRep"><span class="t2i">📑</span><span class="t2n" data-t="tn_rep"></span><span class="t2v" data-tv="rep">–</span><span class="t2s" data-ts="rep"></span></button>
+<button class="tile2 g8" data-open="pSix"><span class="t2i">📈</span><span class="t2n" data-t="tn_six"></span><span class="t2v" data-tv="six">–</span><span class="t2s" data-ts="six"></span></button>
+</div>
+</div>
+
+<div id="pagePlans" class="page">
+<h2 class="pageTitle" data-t="plansTitle">💼 Plans</h2>
+<div class="tileGrid">
+<button class="tile2 g3 wide" data-open="pGoals"><span class="t2i">🏆</span><span class="t2n" data-t="tn_goal"></span><span class="t2v" data-tv="goal">–</span><span class="t2s" data-ts="goal"></span></button>
+<button class="tile2 g1 wide" data-open="pLoans"><span class="t2i">🤝</span><span class="t2n" data-t="tn_loan"></span><span class="t2v" data-tv="loan">–</span><span class="t2s" data-ts="loan"></span></button>
+<button class="tile2 g4 wide" data-open="pFixed"><span class="t2i">🔁</span><span class="t2n" data-t="tn_fixed"></span><span class="t2v" data-tv="fixed">–</span><span class="t2s" data-ts="fixed"></span></button>
+</div>
+</div>
+
+<div class="setPanel subPanel" id="pDay">
+  <div class="setHead"><span data-t="dayH"></span><button class="closeX panelClose">✕</button></div>
+  <div class="setBody">
+<div class="card panel">
+  <div class="secHead"><h3 data-t="dayH">☀️ Today</h3><span class="secDate" id="todayCount"></span></div>
+  <div class="sumRow">
+    <div class="sum"><small data-t="save">Save</small><b class="cGood">₹<span id="todayIn">0</span></b></div>
+    <div class="sum"><small data-t="spend">Spend</small><b class="cBad">₹<span id="todaySpend">0</span></b></div>
+    <div class="sum"><small data-t="balance">Balance</small><b>₹<span id="tdLeft">0</span></b></div>
+  </div>
+  <div class="subH" id="recentTitle"></div>
+  <ul id="recentList" class="recent"></ul>
+  <button id="seeAll" class="seeAllBtn" data-t="seeAll2">📋 See all entries ›</button>
+</div>
+  </div>
+</div>
+
+<div class="setPanel subPanel" id="pMonth">
+  <div class="setHead"><span data-t="monthH"></span><button class="closeX panelClose">✕</button></div>
+  <div class="setBody">
+<div class="card panel">
+  <div class="secHead"><h3 data-t="monthH">📅 This Month</h3><span class="secDate" id="monName"></span></div>
+  <div class="sumRow">
+    <div class="sum"><small data-t="save">Save</small><b class="cGood">₹<span id="tmSave">0</span></b></div>
+    <div class="sum"><small data-t="spend">Spend</small><b class="cBad">₹<span id="tmSpend">0</span></b></div>
+    <div class="sum"><small data-t="balance">Balance</small><b>₹<span id="tmLeft">0</span></b></div>
+  </div>
+  <div class="subH" data-t="budgetH">🎯 Monthly Budget</div>
+  <div class="budWrap noGap">
+    <div class="ring" id="budRing2"><div class="ringHole"><b id="budPct2">–</b><small data-t="used">used</small></div></div>
+    <div id="budgetText2" class="bkNote budInfo"></div>
+  </div>
+  <div class="subH" data-t="topH">🏷️ Top spending this month</div>
+  <div id="topCats" class="topCats"></div>
+</div>
+  </div>
+</div>
+
+<div class="setPanel subPanel" id="pMonAcc">
+  <div class="setHead"><span data-t="monthAcc"></span><button class="closeX panelClose">✕</button></div>
+  <div class="setBody">
+<div class="hideH card">
+  <h3 data-t="monthAcc">📅 Month Account</h3>
+  <div class="row">
+    <input id="month" type="month">
+  </div>
+  <div class="tiles three">
+    <div class="tile t-cash"><span data-t="save">Save</span><b>₹<span id="monthSave">0</span></b></div>
+    <div class="tile t-spend"><span data-t="spend">Spend</span><b>₹<span id="monthSpend">0</span></b></div>
+    <div class="tile t-total"><span data-t="balance">Balance</span><b>₹<span id="monthLeft">0</span></b></div>
+  </div>
+  <div class="shareRow">
+    <button id="waBtn" class="waBtn" data-t="waBtn">💬 Send on WhatsApp</button>
+    <button id="shareBtn" class="shBtn" data-t="shareBtn">📤 Share Report</button>
+  </div>
+</div>
+  </div>
+</div>
+
+<div class="setPanel subPanel" id="pBudget">
+  <div class="setHead"><span data-t="budgetH"></span><button class="closeX panelClose">✕</button></div>
+  <div class="setBody">
+<div class="card budCard">
+  <div class="budWrap">
+    <div class="ring" id="budRing"><div class="ringHole"><b id="budPct">–</b><small data-t="used">used</small></div></div>
+    <div id="budgetText" class="bkNote budInfo"></div>
+  </div>
+  <div class="row">
+    <input id="budget" type="number" inputmode="numeric" data-tp="budgetPh" placeholder="Budget (e.g. 10000)">
+    <button id="setBudget" class="setBtn" data-t="set">✔ Set</button>
+  </div>
+</div>
+  </div>
+</div>
+
+<div class="setPanel subPanel" id="pCat">
+  <div class="setHead"><span data-t="catH"></span><button class="closeX panelClose">✕</button></div>
+  <div class="setBody">
+<div class="hideH card catCard">
+  <h3 data-t="catH">🥧 Spend by Category</h3>
+  <div class="chartWrap">
+    <div class="donutBox"><div id="pie" class="pie"></div><div class="hole"><small data-t="spent">Spent</small><b id="pieTotal">₹0</b></div></div>
+    <div id="legend" class="legend"></div>
+  </div>
+</div>
+  </div>
+</div>
+
+<div class="setPanel subPanel" id="pEntries">
+  <div class="setHead"><span data-t="entries"></span><button class="closeX panelClose">✕</button></div>
+  <div class="setBody">
+<div class="hideH card" id="entriesCard">
+  <h3 data-t="entries">📋 Entries</h3>
+  <input id="search" type="search" data-tp="searchPh" placeholder="🔍 Search entries (all months)">
+  <ul id="list"></ul>
+</div>
+  </div>
+</div>
+
+<div class="setPanel subPanel" id="pDaily">
+  <div class="setHead"><span data-t="daily"></span><button class="closeX panelClose">✕</button></div>
+  <div class="setBody">
+<div class="hideH card">
+  <h3 data-t="daily">📊 Daily Spend</h3>
+  <table>
+    <thead>
+      <tr><th data-t="thDate">Date</th><th data-t="thExp">Expenses</th><th data-t="thTotal">Total</th></tr>
+    </thead>
+    <tbody id="dayTable"></tbody>
+  </table>
+</div>
+  </div>
+</div>
+
+<div class="setPanel subPanel" id="pRep">
+  <div class="setHead"><span data-t="rHead"></span><button class="closeX panelClose">✕</button></div>
+  <div class="setBody">
+<div class="card repCard">
+  <h3 id="repTitle">📑 Month-End Report</h3>
+  <input id="repMonth" type="month">
+  <div id="repBody"></div>
+  <div class="shareRow">
+    <button id="repWa" class="waBtn" data-t="waBtn">💬 Send on WhatsApp</button>
+    <button id="repShare" class="shBtn" data-t="shareBtn">📤 Share Report</button>
+  </div>
+</div>
+  </div>
+</div>
+
+<div class="setPanel subPanel" id="pSix">
+  <div class="setHead"><span data-t="sixH"></span><button class="closeX panelClose">✕</button></div>
+  <div class="setBody">
+<div class="hideH card monCard">
+  <h3 data-t="sixH">📈 Last 6 Months Spend</h3>
+  <div class="mChart" id="mChart"></div>
+  <div class="mNote" id="mNote"></div>
+</div>
+  </div>
+</div>
+
+<div class="setPanel subPanel" id="pGoals">
+  <div class="setHead"><span data-t="goalH"></span><button class="closeX panelClose">✕</button></div>
+  <div class="setBody">
+<div class="hideH card goalCard">
+  <h3 data-t="goalH">🏆 Savings Goal</h3>
+  <div id="goalList"></div>
+  <div class="goalForm">
+    <input id="gName" type="text" data-tp="gNamePh" placeholder="Goal name">
+    <input id="gTarget" type="number" inputmode="numeric" data-tp="gTargetPh" placeholder="Target ₹">
+  </div>
+  <button id="gAdd" class="addRowBtn goalAdd" data-t="gAdd">➕ Add Goal</button>
+</div>
+  </div>
+</div>
+
+<div class="setPanel subPanel" id="pLoans">
+  <div class="setHead"><span data-t="loanH"></span><button class="closeX panelClose">✕</button></div>
+  <div class="setBody">
+<div class="hideH card">
+  <h3 data-t="loanH">🤝 Loans (Given / Taken)</h3>
+  <div class="tiles">
+    <div class="tile t-get"><span data-t="toGet">To get back</span><b>₹<span id="loanGet">0</span></b></div>
+    <div class="tile t-owe"><span data-t="toRepay">To repay</span><b>₹<span id="loanOwe">0</span></b></div>
+  </div>
+  <ul id="loanList"></ul>
+  <details id="loanDoneBox"><summary id="loanDoneTitle">✔ Settled</summary><ul id="loanDone"></ul></details>
+  <div class="note" style="margin-top:14px" data-t="loanNote">Add a loan (only a record, your Cash/Bank do not change):</div>
+  <div class="row">
+    <select id="lnType">
+      <option value="lent" data-t="lnLent">⬆️ I gave money (they owe me)</option>
+      <option value="borrowed" data-t="lnBorrowed">⬇️ I took money (I owe them)</option>
+    </select>
+  </div>
+  <div class="row">
+    <input id="lnPerson" type="text" data-tp="lnPersonPh" placeholder="Person name">
+  </div>
+  <div class="row">
+    <input id="lnAmount" type="number" inputmode="numeric" data-tp="amountPh" placeholder="Amount">
+    <input id="lnDate" type="date">
+  </div>
+  <button id="lnAdd" class="addRowBtn" data-t="lnAdd">➕ Add Loan</button>
+</div>
+  </div>
+</div>
+
+<div class="setPanel subPanel" id="pFixed">
+  <div class="setHead"><span data-t="fixedH"></span><button class="closeX panelClose">✕</button></div>
+  <div class="setBody">
+<div class="hideH card">
+  <h3 data-t="fixedH">🔁 Fixed Monthly Costs</h3>
+  <div class="note" data-t="fixedNote">Added automatically to Entries every month on the day you choose.</div>
+  <ul id="fixedList"></ul>
+  <div class="note" id="fxFormTitle" style="margin-top:14px">Add a fixed cost:</div>
+  <div class="row">
+    <input id="fxName" type="text" data-tp="fxNamePh" placeholder="Name (e.g. Rent, Current bill)">
+  </div>
+  <div class="row">
+    <input id="fxAmount" type="number" inputmode="numeric" data-tp="amountPh" placeholder="Amount">
+    <input id="fxDay" type="number" inputmode="numeric" min="1" max="31" data-tp="fxDayPh" placeholder="Day (1-31)">
+  </div>
+  <div class="row">
+    <select id="fxAccount">
+      <option value="cash" data-t="accCash">💵 Cash</option>
+      <option value="bank" data-t="accBank">🏦 Bank</option>
+      <option value="upi" data-t="accUpi">📱 UPI</option>
+    </select>
+    <select id="fxCat"></select>
+  </div>
+  <button id="fxAdd" class="addRowBtn">➕ Add Fixed Cost</button>
+  <button id="fxCancel" class="cancelBtn" data-t="fxCancel">Cancel edit</button>
+</div>
+  </div>
+</div>
+
+<div class="setPanel" id="setPanel">
+  <div class="setHead"><span data-t="settings">⚙️ Settings</span><button class="closeX panelClose" id="setClose">✕</button></div>
+  <div class="setBody">
+    <div class="card setRow"><span class="setLab" data-t="langH">🌐 Language</span><button id="langBtn" class="pillBtn">தமிழ்</button></div>
+    <div class="card setRow"><span class="setLab" data-t="darkH">🌙 Dark mode</span><button id="darkBtn" class="pillBtn">🌙</button></div>
+
+<div class="card">
+  <div class="pinHead"><h3 data-t="remindH">⏰ Daily Reminder</h3><span id="remindState" class="pinState"></span></div>
+  <div class="note" data-t="remindNote">After this time, if there is no entry today, the app reminds you when you open it.</div>
+  <div class="row">
+    <input id="remindTime" type="time">
+    <button id="remindSet" class="setBtn" data-t="set">✔ Set</button>
+  </div>
+  <button id="remindOff" class="cancelBtn" data-t="remindOff">Turn off</button>
+</div>
+
+<div class="card pinCard">
+  <div class="pinHead"><h3 data-t="pinH">🔒 PIN Lock</h3><span id="pinState" class="pinState"></span></div>
+  <div class="row">
+    <input id="pinNew" type="password" inputmode="numeric" maxlength="4" placeholder="New 4-digit PIN">
+    <button id="pinSet" class="setBtn" data-t="set">✔ Set</button>
+  </div>
+  <div class="pinBtns" id="pinBtns">
+    <button id="pinLockNow" class="p2" data-t="lockNow">🔒 Lock now</button>
+    <button id="pinRemove" class="p3" data-t="removePin">Remove PIN</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="pinHead"><h3 data-t="backupH">💾 Backup</h3><span id="lastBk" class="pinState"></span></div>
+  <div class="note" data-t="bkNote">Send the backup file to your Google Drive or your own WhatsApp.</div>
+  <div class="shareRow">
+    <button id="backupBtn" class="bkBtn b1" data-t="bkShare">📤 Share Backup</button>
+    <button id="downloadBtn" class="bkBtn b3" data-t="bkDownload">⬇️ Download</button>
+  </div>
+  <div class="row bkAuto">
+    <span class="bkLabel" data-t="autoLabel">🔔 Backup reminder</span>
+    <select id="autoBk">
+      <option value="1" data-t="every1">Every day</option>
+      <option value="3" data-t="every3">Every 3 days</option>
+      <option value="7" data-t="every7">Every 7 days</option>
+      <option value="0" data-t="never">Off</option>
+    </select>
+  </div>
+</div>
+
+<div class="card">
+  <h3 data-t="restoreH">♻️ Restore</h3>
+  <div class="shareRow">
+    <button id="restoreBtn" class="bkBtn b2" data-t="restoreBtn">⬆️ Restore from Backup</button>
+    <button id="copyBtn" class="bkBtn b4" data-t="restoreCopyBtn">🕘 Restore app copy</button>
+  </div>
+  <div class="note" id="copyInfo" style="margin-top:10px"></div>
+  <input id="restoreFile" type="file" accept=".json,.txt,application/json,text/plain" style="display:none">
+</div>
+
+    <div class="note dataCheck" id="dataCheck"></div>
+  </div>
+</div>
+
+<div class="tabBar" id="tabBar">
+  <div class="tabInd" id="tabInd"></div>
+  <button id="tabHome" class="tab active"><span class="ti">🏠</span><span class="tl" data-t="tabToday">Today</span></button>
+  <button id="tabAcc" class="tab"><span class="ti">📊</span><span class="tl" data-t="tabAcc">Accounts</span></button>
+  <button id="tabPlans" class="tab"><span class="ti">💼</span><span class="tl" data-t="tabPlans">Plans</span></button>
+</div>
+
+<button class="floatAdd" id="openBtn" data-t="newEntry">➕ New Entry</button>
+<div id="toast"></div>
+
+<div class="shade" id="shade"></div>
+
+<div class="sheet">
+  <div class="sheetHead">
+    <span id="sheetTitle">➕ New Entry</span>
+    <button class="closeX" id="closeBtn">✕</button>
+  </div>
+  <div class="sheetBody">
+    <button id="micBtn" class="micBtn">🎤 Speak</button>
+    <div id="micText" class="micText"></div>
+    <label data-t="lDate">📅 Date</label>
+    <input id="date" type="date">
+    <label data-t="lAccount">💳 Account</label>
+    <select id="account">
+      <option value="cash" data-t="accCash">💵 Cash</option>
+      <option value="bank" data-t="accBank">🏦 Bank</option>
+      <option value="upi" data-t="accUpi">📱 UPI</option>
+    </select>
+    <label data-t="lAmount">₹ Amount</label>
+    <input id="amount" type="number" inputmode="numeric" data-tp="amountPh" placeholder="Amount">
+    <label data-t="lCat">🏷️ Category</label>
+    <select id="cat"></select>
+    <label data-t="lDetail">📝 Details</label>
+    <input id="detail" type="text" data-tp="detailPh" placeholder="What for? (e.g. Vegetables)">
+    <div class="btns">
+      <button id="saveBtn" data-t="saveBtn">✅ Save</button>
+      <button id="spendBtn" data-t="spendBtn">💸 Spend</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= v21: words in two languages ================= */
+const CATS = ["Vegetables", "Food", "Milk", "Groceries", "Petrol", "House", "Rent", "Bills", "Medical", "Travel", "Shopping", "Salary / Income", "Other"];
+const MONTHS = {
+  en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+  ta: ["ஜனவரி", "பிப்ரவரி", "மார்ச்", "ஏப்ரல்", "மே", "ஜூன்", "ஜூலை", "ஆகஸ்ட்", "செப்டம்பர்", "அக்டோபர்", "நவம்பர்", "டிசம்பர்"]
+};
+const MONTHS_SHORT = {
+  en: MONTHS.en,
+  ta: ["ஜன", "பிப்", "மார்", "ஏப்", "மே", "ஜூன்", "ஜூலை", "ஆக", "செப்", "அக்", "நவ", "டிச"]
+};
+const L = {
+  en: {
+    app: "Sriram Money Control", more: "More",
+    remindQ: "🔔 Did you note today's spending?", remindSub: "No entry for today yet.", addNow: "➕ Add now", close: "✕ Close",
+    myMoney: "💼 My Money", cash: "💵 Cash", bank: "🏦 Bank", total: "💰 Total", monthSpendTile: "🧾 This Month Spend",
+    monthAcc: "📅 Month Account", save: "Save", spend: "Spend", balance: "Balance",
+    waBtn: "💬 Send on WhatsApp", shareBtn: "📤 Share Report",
+    budgetH: "🎯 Monthly Budget", budgetPh: "Budget (e.g. 10000)", set: "✔ Set",
+    budgetNone: "Type your monthly budget above.",
+    budgetOver: "⚠️ Over budget by ₹{x} (spent ₹{s} of ₹{b})",
+    budgetLeft: "Spent ₹{s} of ₹{b} ({p}%). ₹{l} left.",
+    budgetSet: "Budget set: ₹{v}", budgetRemoved: "Budget removed",
+    catH: "🥧 Spend by Category", spent: "Spent",
+    entries: "📋 Entries", searchPh: "🔍 Search entries (all months)",
+    daily: "📊 Daily Spend", thDate: "Date", thExp: "Expenses", thTotal: "Total", noSpend: "No spending this month",
+    sixH: "📈 Last 6 Months Spend", noSix: "No spending in these 6 months",
+    highest: "🟡 Highest: {m} ₹{x}", moreThan: "{m} is ₹{x} more than {p}", lessThan: "{m} is ₹{x} less than {p}",
+    goalH: "🏆 Savings Goal", gNamePh: "Goal name", gTargetPh: "Target ₹", gAdd: "➕ Add Goal",
+    goalReached: "🎉 Goal reached! ₹{s} of ₹{t}", goalLeft: "₹{s} of ₹{t} · ₹{l} more to go",
+    gAddMoney: "➕ Add money", gTakeOut: "➖ Take out",
+    gNeedName: "Please enter the goal name", gNeedTarget: "Please enter the target amount", gAdded: "🏆 Goal added",
+    gPut: "How much did you put into {n}?", gTake: "How much did you take out from {n}?",
+    gDone: "🎉 You reached your {n} goal!", gDel: "Delete the goal {n}?",
+    loanH: "🤝 Loans (Given / Taken)", toGet: "To get back", toRepay: "To repay",
+    loanNote: "Add a loan (only a record, your Cash/Bank do not change):",
+    lnLent: "⬆️ I gave money (they owe me)", lnBorrowed: "⬇️ I took money (I owe them)",
+    lnPersonPh: "Person name", amountPh: "Amount", lnAdd: "➕ Add Loan",
+    owesYou: "👤 {p} owes you", youOwe: "👤 {p} — you owe",
+    gave: "Gave ₹{a} on {d}", took: "Took ₹{a} on {d}",
+    returned: " · ₹{x} returned", settledTag: " · Settled", leftTag: " · ₹{x} left",
+    noLoans: "No open loans", settledLoans: "✔ Settled loans ({n})",
+    needPerson: "Please enter the person's name", needAmount: "Please enter the amount", loanAdded: "🤝 Loan added",
+    gaveBack: "{p} gave back how much?", repaid: "How much did you repay to {p}?", leftParen: "(₹{x} left)",
+    loanSettled: "🎉 {p} loan fully settled", recorded: "💵 ₹{n} recorded. ₹{l} left",
+    settleQ: "Mark the loan with {p} as fully settled?", loanDelQ: "Delete the loan record of {p}?",
+    validAmount: "Please enter a valid amount",
+    fixedH: "🔁 Fixed Monthly Costs", fixedNote: "Added automatically to Entries every month on the day you choose.",
+    fxAddTitle: "Add a fixed cost:", fxNamePh: "Name (e.g. Rent, Current bill)", fxDayPh: "Day (1-31)",
+    fxAdd: "➕ Add Fixed Cost", fxUpdate: "✔ Update Fixed Cost", fxCancel: "Cancel edit", fxEditing: "Editing: {n}",
+    noFixed: "No fixed costs yet", everyMonth: "Every month on day {d} · Next: {n}",
+    autoAdded: "🔁 Added automatically: {x}", needName: "Please enter a name", needDay: "Please enter a day from 1 to 31",
+    dayPassed: "Day {d} of this month has passed.\nAdd this month's {n} ₹{a} now?\n\nOK = add now\nCancel = start from next month",
+    fxUpdated: "✔ Fixed cost updated (from now on)", fxAdded: "🔁 {n} added to fixed costs",
+    fxDelQ: "Stop {n} from being added every month?\n(Entries already added will stay.)",
+    remindH: "⏰ Daily Reminder", remindNote: "After this time, if there is no entry today, the app reminds you when you open it.",
+    remindOff: "Turn off", remindOn: "✅ {t}", remindOffState: "OFF",
+    remindSetOk: "⏰ Reminder set for {t}", remindOffDone: "Reminder turned off", remindNeedTime: "Please choose a time",
+    pinH: "🔒 PIN Lock", pinOn: "✅ ON", pinOff: "OFF", pinNewPh: "New 4-digit PIN", pinChangePh: "Change PIN (4 digits)",
+    lockNow: "🔒 Lock now", removePin: "Remove PIN", enterPin: "Enter PIN", forgot: "Forgot PIN?",
+    wrongPin: "Wrong PIN, try again", pin4: "PIN must be exactly 4 numbers", curPin: "Enter your current PIN",
+    curPinWrong: "Current PIN is wrong", pinAgain: "Type the new PIN again to confirm",
+    pinNoMatch: "PINs did not match. PIN not changed.",
+    pinSetOk: "PIN set ✅ The app will ask for this PIN when you open it.",
+    pinRemoveAsk: "Enter your current PIN to remove it", pinWrong: "PIN is wrong", pinRemoved: "PIN removed",
+    forgotQ: "Forgot your PIN?\n\nThis removes ONLY the PIN lock. All your entries, loans, goals and other data stay safe on this phone.\n\nRemove the PIN now?",
+    forgotDone: "PIN removed. You can set a new PIN in the 🔒 PIN Lock card.",
+    backupH: "💾 Backup", takeBackup: "⬇️ Take Backup", restoreH: "♻️ Restore", restoreBtn: "⬆️ Restore from Backup",
+    backupDone: "Backup saved: {n} entries. Check your Downloads folder.",
+    restoreQ: "{n} entries found. Replace your current data with this backup?",
+    restored: "Data restored ✅", badBackup: "This is not a valid backup file",
+    tabHome: "🏠 Home", tabMore: "☰ More", newEntry: "➕ New Entry", editEntry: "✏️ Edit Entry",
+    lDate: "📅 Date", lAccount: "💳 Account", lAmount: "₹ Amount", lCat: "🏷️ Category", lDetail: "📝 Details",
+    detailPh: "What for? (e.g. Vegetables)", saveBtn: "✅ Save", spendBtn: "💸 Spend",
+    accCash: "💵 Cash", accBank: "🏦 Bank", accUpi: "📱 UPI", delQ: "Delete this entry?",
+    cat_Vegetables: "Vegetables", cat_Food: "Food", cat_Milk: "Milk", cat_Groceries: "Groceries", cat_Petrol: "Petrol",
+    cat_House: "House", cat_Rent: "Rent", cat_Bills: "Bills", cat_Medical: "Medical", cat_Travel: "Travel",
+    cat_Shopping: "Shopping", "cat_Salary / Income": "Salary / Income", cat_Other: "Other",
+    rTitle: "📑 {m} Report", rEmpty: "No entries in {m} yet.",
+    rMore: "📈 You spent ₹{x} more than {m} (+{p}%)", rLess: "📉 You spent ₹{x} less than {m} (-{p}%) 👏",
+    rSame: "➖ Same spending as {m}", rNoPrev: "No spending in {m} to compare",
+    rKept: "💰 You kept {p}% of the money that came in", rOverIncome: "⚠️ You spent ₹{x} more than came in",
+    rTop: "🏷️ Where you spent most", rBiggest: "🔺 Biggest spend: ₹{a} {w} ({d})", rAvg: "📆 Daily average spend: ₹{a}",
+    rpHead: "📅 {m} Report", rpSaved: "✅ Saved: ₹{x}", rpSpent: "💸 Spent: ₹{x}", rpBal: "💰 Balance: ₹{x}",
+    rpTop: "🏷️ Top spending:", rpOver: "⚠️ Over budget by ₹{x} (budget ₹{b})", rpBudget: "🎯 Budget: ₹{s} of ₹{b} used",
+    copied: "📋 Report copied. Paste it anywhere.", copyThis: "Copy this report:",
+    speak: "🎤 Speak", listening: "🔴 Listening… speak now", voiceHint: "Say like: food 120",
+    heard: "Heard: “{x}”", noAmount: "I didn't catch the amount. Please type it.",
+    voiceErr: "Couldn't hear you. Check internet and mic permission, then try again.",
+    voiceCheck: "Check it, then press ✅ Save or 💸 Spend.",
+    dataCheck: "📦 Saved on this phone: {n} entries · {k} items · {m} · {w}", modeApp: "app", modeBrowser: "browser",
+    bkNagH: "💾 Time to take a backup", bkNagText: "Last backup: {d}. Send it to your Google Drive or WhatsApp with one tap.",
+    bkNagNever: "You have never taken a backup. Send it to your Google Drive or WhatsApp with one tap.",
+    bkNow: "📤 Backup now", later: "Later",
+    copyH: "♻️ Your entries are empty", copyText: "The app kept a copy from {d} with {n} entries. Restore it?",
+    copyRestore: "♻️ Restore copy", copyQ: "Restore the copy from {d} with {n} entries?\nThe entries now in the app will be replaced.",
+    copyRestored: "✅ {n} entries restored", copyInfo: "🕘 Copy inside the app: {d} · {n} entries", noCopy: "No copy inside the app yet",
+    restoreCopyBtn: "🕘 Restore app copy",
+    bkNote: "Send the backup file to your Google Drive or your own WhatsApp. Then it stays safe even if the phone loses the app's data.",
+    bkShare: "📤 Share Backup", bkDownload: "⬇️ Download", autoLabel: "🔔 Backup reminder",
+    every1: "Every day", every3: "Every 3 days", every7: "Every 7 days", never: "Off",
+    lastBk: "Last: {d}", lastNever: "Never", bkTitle: "Money backup", bkShared: "✅ Backup sent"
+  },
+  ta: {
+    app: "ஸ்ரீராம் பணக் கணக்கு", more: "மேலும்",
+    remindQ: "🔔 இன்றைய செலவைப் பதிந்தீர்களா?", remindSub: "இன்று இன்னும் பதிவு இல்லை.", addNow: "➕ இப்போது சேர்", close: "✕ மூடு",
+    myMoney: "💼 என் பணம்", cash: "💵 ரொக்கம்", bank: "🏦 வங்கி", total: "💰 மொத்தம்", monthSpendTile: "🧾 இந்த மாதச் செலவு",
+    monthAcc: "📅 மாதக் கணக்கு", save: "வரவு", spend: "செலவு", balance: "மீதி",
+    waBtn: "💬 WhatsApp-ல் அனுப்பு", shareBtn: "📤 அறிக்கை பகிர்",
+    budgetH: "🎯 மாத பட்ஜெட்", budgetPh: "பட்ஜெட் (எ.கா. 10000)", set: "✔ அமை",
+    budgetNone: "மேலே உங்கள் மாத பட்ஜெட்டை எழுதுங்கள்.",
+    budgetOver: "⚠️ பட்ஜெட்டை விட ₹{x} அதிகம் (₹{b}-ல் ₹{s} செலவு)",
+    budgetLeft: "₹{b}-ல் ₹{s} செலவு ({p}%). ₹{l} மீதி.",
+    budgetSet: "பட்ஜெட் அமைந்தது: ₹{v}", budgetRemoved: "பட்ஜெட் நீக்கப்பட்டது",
+    catH: "🥧 வகை வாரியாகச் செலவு", spent: "செலவு",
+    entries: "📋 பதிவுகள்", searchPh: "🔍 பதிவுகளைத் தேடு (எல்லா மாதமும்)",
+    daily: "📊 தினசரி செலவு", thDate: "தேதி", thExp: "செலவுகள்", thTotal: "மொத்தம்", noSpend: "இந்த மாதம் செலவு இல்லை",
+    sixH: "📈 கடந்த 6 மாதச் செலவு", noSix: "இந்த 6 மாதங்களில் செலவு இல்லை",
+    highest: "🟡 அதிகம்: {m} ₹{x}", moreThan: "{m}-ல் {p}-ஐ விட ₹{x} அதிகம்", lessThan: "{m}-ல் {p}-ஐ விட ₹{x} குறைவு",
+    goalH: "🏆 சேமிப்பு இலக்கு", gNamePh: "இலக்கின் பெயர்", gTargetPh: "இலக்கு ₹", gAdd: "➕ இலக்கு சேர்",
+    goalReached: "🎉 இலக்கை அடைந்தீர்கள்! ₹{t}-ல் ₹{s}", goalLeft: "₹{t}-ல் ₹{s} · இன்னும் ₹{l}",
+    gAddMoney: "➕ பணம் சேர்", gTakeOut: "➖ எடு",
+    gNeedName: "இலக்கின் பெயரை எழுதுங்கள்", gNeedTarget: "இலக்குத் தொகையை எழுதுங்கள்", gAdded: "🏆 இலக்கு சேர்க்கப்பட்டது",
+    gPut: "{n}-ல் எவ்வளவு போட்டீர்கள்?", gTake: "{n}-லிருந்து எவ்வளவு எடுத்தீர்கள்?",
+    gDone: "🎉 உங்கள் {n} இலக்கை அடைந்தீர்கள்!", gDel: "{n} இலக்கை நீக்கவா?",
+    loanH: "🤝 கடன் (கொடுத்தது / வாங்கியது)", toGet: "வர வேண்டியது", toRepay: "கொடுக்க வேண்டியது",
+    loanNote: "கடன் சேர் (பதிவு மட்டும், ரொக்கம்/வங்கி மாறாது):",
+    lnLent: "⬆️ நான் கொடுத்தேன் (அவர் தர வேண்டும்)", lnBorrowed: "⬇️ நான் வாங்கினேன் (நான் தர வேண்டும்)",
+    lnPersonPh: "நபர் பெயர்", amountPh: "தொகை", lnAdd: "➕ கடன் சேர்",
+    owesYou: "👤 {p} உங்களுக்குத் தர வேண்டும்", youOwe: "👤 {p}-க்கு நீங்கள் தர வேண்டும்",
+    gave: "{d} அன்று ₹{a} கொடுத்தது", took: "{d} அன்று ₹{a} வாங்கியது",
+    returned: " · ₹{x} திரும்பி வந்தது", settledTag: " · தீர்ந்தது", leftTag: " · ₹{x} மீதி",
+    noLoans: "திறந்த கடன் இல்லை", settledLoans: "✔ தீர்ந்த கடன்கள் ({n})",
+    needPerson: "நபரின் பெயரை எழுதுங்கள்", needAmount: "தொகையை எழுதுங்கள்", loanAdded: "🤝 கடன் சேர்க்கப்பட்டது",
+    gaveBack: "{p} எவ்வளவு திருப்பித் தந்தார்?", repaid: "{p}-க்கு எவ்வளவு திருப்பிக் கொடுத்தீர்கள்?", leftParen: "(₹{x} மீதி)",
+    loanSettled: "🎉 {p} கடன் முழுதும் தீர்ந்தது", recorded: "💵 ₹{n} பதிவானது. ₹{l} மீதி",
+    settleQ: "{p} கடனை முழுதும் தீர்ந்ததாகக் குறிக்கவா?", loanDelQ: "{p} கடன் பதிவை நீக்கவா?",
+    validAmount: "சரியான தொகையை எழுதுங்கள்",
+    fixedH: "🔁 மாத நிலையான செலவுகள்", fixedNote: "நீங்கள் சொல்லும் தேதியில் ஒவ்வொரு மாதமும் தானாகப் பதிவாகும்.",
+    fxAddTitle: "நிலையான செலவு சேர்:", fxNamePh: "பெயர் (எ.கா. வாடகை, கரண்ட் பில்)", fxDayPh: "தேதி (1-31)",
+    fxAdd: "➕ நிலையான செலவு சேர்", fxUpdate: "✔ நிலையான செலவைப் புதுப்பி", fxCancel: "திருத்தத்தை ரத்து செய்", fxEditing: "திருத்துகிறது: {n}",
+    noFixed: "இன்னும் நிலையான செலவு இல்லை", everyMonth: "ஒவ்வொரு மாதமும் {d}-ம் தேதி · அடுத்து: {n}",
+    autoAdded: "🔁 தானாகச் சேர்ந்தது: {x}", needName: "பெயரை எழுதுங்கள்", needDay: "1 முதல் 31 வரை தேதியை எழுதுங்கள்",
+    dayPassed: "இந்த மாதம் {d}-ம் தேதி கடந்துவிட்டது.\nஇந்த மாத {n} ₹{a} இப்போது சேர்க்கவா?\n\nOK = இப்போது சேர்\nCancel = அடுத்த மாதம் முதல்",
+    fxUpdated: "✔ நிலையான செலவு புதுப்பிக்கப்பட்டது", fxAdded: "🔁 {n} நிலையான செலவில் சேர்ந்தது",
+    fxDelQ: "{n} ஒவ்வொரு மாதமும் சேர்வதை நிறுத்தவா?\n(ஏற்கெனவே சேர்ந்த பதிவுகள் அப்படியே இருக்கும்.)",
+    remindH: "⏰ தினசரி நினைவூட்டல்", remindNote: "இந்த நேரத்துக்குப் பிறகு இன்று பதிவு இல்லை என்றால், app-ஐத் திறக்கும்போது நினைவூட்டும்.",
+    remindOff: "நிறுத்து", remindOn: "✅ {t}", remindOffState: "ஆஃப்",
+    remindSetOk: "⏰ நினைவூட்டல் {t}-க்கு அமைந்தது", remindOffDone: "நினைவூட்டல் நிறுத்தப்பட்டது", remindNeedTime: "நேரத்தைத் தேர்ந்தெடுங்கள்",
+    pinH: "🔒 PIN பூட்டு", pinOn: "✅ ஆன்", pinOff: "ஆஃப்", pinNewPh: "புதிய 4 இலக்க PIN", pinChangePh: "PIN மாற்று (4 இலக்கம்)",
+    lockNow: "🔒 இப்போது பூட்டு", removePin: "PIN நீக்கு", enterPin: "PIN எழுதுங்கள்", forgot: "PIN மறந்துவிட்டதா?",
+    wrongPin: "தவறான PIN, மீண்டும் முயலுங்கள்", pin4: "PIN சரியாக 4 எண்கள் இருக்க வேண்டும்", curPin: "இப்போதைய PIN-ஐ எழுதுங்கள்",
+    curPinWrong: "இப்போதைய PIN தவறு", pinAgain: "உறுதிசெய்ய புதிய PIN-ஐ மீண்டும் எழுதுங்கள்",
+    pinNoMatch: "PIN பொருந்தவில்லை. PIN மாற்றப்படவில்லை.",
+    pinSetOk: "PIN அமைந்தது ✅ App திறக்கும்போது இந்த PIN கேட்கும்.",
+    pinRemoveAsk: "நீக்க இப்போதைய PIN-ஐ எழுதுங்கள்", pinWrong: "PIN தவறு", pinRemoved: "PIN நீக்கப்பட்டது",
+    forgotQ: "PIN மறந்துவிட்டதா?\n\nஇது PIN பூட்டை மட்டும் நீக்கும். உங்கள் பதிவுகள், கடன், இலக்குகள் எல்லாம் இந்த phone-ல் பத்திரமாக இருக்கும்.\n\nஇப்போது PIN-ஐ நீக்கவா?",
+    forgotDone: "PIN நீக்கப்பட்டது. 🔒 PIN பூட்டு பகுதியில் புதிய PIN அமைக்கலாம்.",
+    backupH: "💾 Backup", takeBackup: "⬇️ Backup எடு", restoreH: "♻️ மீட்டெடு", restoreBtn: "⬆️ Backup-லிருந்து மீட்டெடு",
+    backupDone: "Backup சேமிக்கப்பட்டது: {n} பதிவுகள். Downloads folder-ல் பாருங்கள்.",
+    restoreQ: "{n} பதிவுகள் உள்ளன. இப்போதைய தரவை இந்த backup-ஆல் மாற்றவா?",
+    restored: "தரவு மீட்டெடுக்கப்பட்டது ✅", badBackup: "இது சரியான backup file இல்லை",
+    tabHome: "🏠 முகப்பு", tabMore: "☰ மேலும்", newEntry: "➕ புதிய பதிவு", editEntry: "✏️ பதிவைத் திருத்து",
+    lDate: "📅 தேதி", lAccount: "💳 கணக்கு", lAmount: "₹ தொகை", lCat: "🏷️ வகை", lDetail: "📝 விவரம்",
+    detailPh: "எதற்கு? (எ.கா. காய்கறி)", saveBtn: "✅ வரவு", spendBtn: "💸 செலவு",
+    accCash: "💵 ரொக்கம்", accBank: "🏦 வங்கி", accUpi: "📱 UPI", delQ: "இந்தப் பதிவை நீக்கவா?",
+    cat_Vegetables: "காய்கறி", cat_Food: "சாப்பாடு", cat_Milk: "பால்", cat_Groceries: "மளிகை", cat_Petrol: "பெட்ரோல்",
+    cat_House: "வீடு", cat_Rent: "வாடகை", cat_Bills: "பில்கள்", cat_Medical: "மருத்துவம்", cat_Travel: "பயணம்",
+    cat_Shopping: "ஷாப்பிங்", "cat_Salary / Income": "சம்பளம் / வருமானம்", cat_Other: "மற்றவை",
+    rTitle: "📑 {m} அறிக்கை", rEmpty: "{m}-ல் இன்னும் பதிவு இல்லை.",
+    rMore: "📈 {m}-ஐ விட ₹{x} அதிகம் செலவு (+{p}%)", rLess: "📉 {m}-ஐ விட ₹{x} குறைவாகச் செலவு (-{p}%) 👏",
+    rSame: "➖ {m} அளவே செலவு", rNoPrev: "ஒப்பிட {m}-ல் செலவு இல்லை",
+    rKept: "💰 வந்த பணத்தில் {p}% மீதம்", rOverIncome: "⚠️ வந்ததை விட ₹{x} அதிகம் செலவு",
+    rTop: "🏷️ அதிகம் செலவான இடம்", rBiggest: "🔺 பெரிய செலவு: ₹{a} {w} ({d})", rAvg: "📆 தினசரி சராசரி செலவு: ₹{a}",
+    rpHead: "📅 {m} அறிக்கை", rpSaved: "✅ வரவு: ₹{x}", rpSpent: "💸 செலவு: ₹{x}", rpBal: "💰 மீதி: ₹{x}",
+    rpTop: "🏷️ அதிகச் செலவு:", rpOver: "⚠️ பட்ஜெட்டை விட ₹{x} அதிகம் (பட்ஜெட் ₹{b})", rpBudget: "🎯 பட்ஜெட்: ₹{b}-ல் ₹{s} செலவு",
+    copied: "📋 அறிக்கை நகலெடுக்கப்பட்டது. எங்கும் ஒட்டலாம்.", copyThis: "இந்த அறிக்கையை நகலெடுங்கள்:",
+    speak: "🎤 பேசுங்கள்", listening: "🔴 கேட்கிறது… இப்போது பேசுங்கள்", voiceHint: "இப்படிச் சொல்லுங்கள்: சாப்பாடு 120",
+    heard: "கேட்டது: “{x}”", noAmount: "தொகை சரியாகக் கேட்கவில்லை. தயவுசெய்து எழுதுங்கள்.",
+    voiceErr: "கேட்கவில்லை. இணையமும் mic அனுமதியும் பாருங்கள், மீண்டும் முயலுங்கள்.",
+    voiceCheck: "சரிபார்த்து ✅ வரவு அல்லது 💸 செலவு அழுத்துங்கள்.",
+    dataCheck: "📦 இந்த phone-ல் சேமித்தவை: {n} பதிவுகள் · {k} items · {m} · {w}", modeApp: "app", modeBrowser: "browser",
+    bkNagH: "💾 Backup எடுக்கும் நேரம்", bkNagText: "கடைசி backup: {d}. ஒரே தட்டில் Google Drive அல்லது WhatsApp-க்கு அனுப்புங்கள்.",
+    bkNagNever: "இதுவரை backup எடுக்கவில்லை. ஒரே தட்டில் Google Drive அல்லது WhatsApp-க்கு அனுப்புங்கள்.",
+    bkNow: "📤 இப்போது Backup", later: "பிறகு",
+    copyH: "♻️ பதிவுகள் காலியாக உள்ளன", copyText: "App-ல் {d} அன்றைய {n} பதிவுகளின் நகல் உள்ளது. அதைத் திரும்பக் கொண்டு வரவா?",
+    copyRestore: "♻️ நகலை மீட்டெடு", copyQ: "{d} அன்றைய {n} பதிவுகளின் நகலை மீட்டெடுக்கவா?\nஇப்போது app-ல் உள்ள பதிவுகள் மாற்றப்படும்.",
+    copyRestored: "✅ {n} பதிவுகள் மீட்டெடுக்கப்பட்டன", copyInfo: "🕘 App-க்குள் நகல்: {d} · {n} பதிவுகள்", noCopy: "App-க்குள் இன்னும் நகல் இல்லை",
+    restoreCopyBtn: "🕘 App நகலை மீட்டெடு",
+    bkNote: "Backup file-ஐ உங்கள் Google Drive அல்லது உங்கள் WhatsApp-க்கு அனுப்புங்கள். Phone-ல் app தரவு அழிந்தாலும் அது பத்திரமாக இருக்கும்.",
+    bkShare: "📤 Backup அனுப்பு", bkDownload: "⬇️ Download", autoLabel: "🔔 Backup நினைவூட்டல்",
+    every1: "தினமும்", every3: "3 நாளுக்கு", every7: "வாரம் ஒருமுறை", never: "வேண்டாம்",
+    lastBk: "கடைசி: {d}", lastNever: "இதுவரை இல்லை", bkTitle: "Money backup", bkShared: "✅ Backup அனுப்பப்பட்டது"
+  }
+};
+
+/* ================= v23: words for the new pages ================= */
+Object.assign(L.en, {
+  heroTotal: "💰 Total money", todaySpend: "💸 Today's spend", todayIn: "✅ Today's income",
+  todayCount: "{n} entries today", todayNone: "No entries today yet", todayOne: "1 entry today",
+  recentH: "🕘 Recent entries", seeAll: "See all ›", noEntries: "No entries yet. Tap ➕ New Entry.",
+  accTitle: "📊 Accounts", plansTitle: "💼 Plans", settings: "⚙️ Settings",
+  tabToday: "Today", tabAcc: "Accounts", tabPlans: "Plans",
+  langH: "🌐 Language", monthH: "📅 This Month", dayH: "☀️ Today", seeAll2: "📋 See all entries ›", todayList: "📝 Today's entries", topH: "🏷️ Top spending this month", budgetGo: "Set your monthly budget in 📊 Accounts.", darkH: "🌙 Dark mode", darkOn: "🌙 Turn on", darkOff: "☀️ Turn off", used: "used"
+});
+Object.assign(L.ta, {
+  heroTotal: "💰 மொத்தப் பணம்", todaySpend: "💸 இன்றைய செலவு", todayIn: "✅ இன்றைய வரவு",
+  todayCount: "இன்று {n} பதிவுகள்", todayNone: "இன்று இன்னும் பதிவு இல்லை", todayOne: "இன்று 1 பதிவு",
+  recentH: "🕘 கடைசிப் பதிவுகள்", seeAll: "எல்லாம் ›", noEntries: "இன்னும் பதிவு இல்லை. ➕ புதிய பதிவு அழுத்துங்கள்.",
+  accTitle: "📊 கணக்கு", plansTitle: "💼 திட்டம்", settings: "⚙️ அமைப்புகள்",
+  tabToday: "இன்று", tabAcc: "கணக்கு", tabPlans: "திட்டம்",
+  langH: "🌐 மொழி", monthH: "📅 இந்த மாதம்", dayH: "☀️ இன்று", seeAll2: "📋 எல்லாப் பதிவுகளும் ›", todayList: "📝 இன்றைய பதிவுகள்", topH: "🏷️ இந்த மாதம் அதிகச் செலவு", budgetGo: "📊 கணக்கு பக்கத்தில் மாத பட்ஜெட் அமையுங்கள்.", darkH: "🌙 இருள் தோற்றம்", darkOn: "🌙 ஆன் செய்", darkOff: "☀️ ஆஃப் செய்", used: "செலவு"
+});
+
+Object.assign(L.en, {
+  tn_day: "Today", tn_month: "This Month", tn_bud: "Budget", tn_cat: "Categories", tn_ent: "Entries", tn_daily: "Daily Spend",
+  tn_rep: "Month Report", tn_ma: "Month Account", tn_six: "6 Months", tn_goal: "Savings Goal", tn_loan: "Loans", tn_fixed: "Fixed Costs",
+  ts_day: "spent · income ₹{i}", ts_month: "balance · spent ₹{s}", ts_bud: "used of ₹{b}", ts_budNone: "Tap to set",
+  ts_cat: "most spent · ₹{x}", ts_ent: "entries in {m}", ts_daily: "average per day", ts_rep: "tap to see report",
+  ts_ma: "balance in {m}", ts_six: "spent in 6 months", ts_goal: "saved · {n} goals", ts_loan: "to get back · you owe ₹{o}",
+  ts_fixed: "every month · {n} items", rHead: "📑 Month-End Report"
+});
+Object.assign(L.ta, {
+  tn_day: "இன்று", tn_month: "இந்த மாதம்", tn_bud: "பட்ஜெட்", tn_cat: "வகைகள்", tn_ent: "பதிவுகள்", tn_daily: "தினசரி செலவு",
+  tn_rep: "மாத அறிக்கை", tn_ma: "மாதக் கணக்கு", tn_six: "6 மாதம்", tn_goal: "சேமிப்பு இலக்கு", tn_loan: "கடன்", tn_fixed: "நிலையான செலவு",
+  ts_day: "செலவு · வரவு ₹{i}", ts_month: "மீதி · செலவு ₹{s}", ts_bud: "₹{b}-ல் செலவு", ts_budNone: "அமைக்கத் தட்டுங்கள்",
+  ts_cat: "அதிகச் செலவு · ₹{x}", ts_ent: "{m} பதிவுகள்", ts_daily: "தினசரி சராசரி", ts_rep: "அறிக்கை பார்க்கத் தட்டுங்கள்",
+  ts_ma: "{m} மீதி", ts_six: "6 மாதச் செலவு", ts_goal: "சேமிப்பு · {n} இலக்குகள்", ts_loan: "வர வேண்டியது · தர ₹{o}",
+  ts_fixed: "ஒவ்வொரு மாதமும் · {n}", rHead: "📑 மாத முடிவு அறிக்கை"
+});
+const CAT_ICON = { "Vegetables": "🥦", "Food": "🍛", "Milk": "🥛", "Groceries": "🛒", "Petrol": "⛽", "House": "🏠", "Rent": "🏘️",
+  "Bills": "🧾", "Medical": "💊", "Travel": "🚌", "Shopping": "🛍️", "Salary / Income": "💰", "Other": "📦" };
+
+let lang = localStorage.getItem("lang") === "ta" ? "ta" : "en";
+function t(k, v) {
+  let s = L[lang][k];
+  if (s === undefined) s = L.en[k];
+  if (s === undefined) s = k;
+  if (v) Object.keys(v).forEach(function (n) { s = s.split("{" + n + "}").join(v[n]); });
+  return s;
+}
+function catName(c) {
+  let k = "cat_" + c;
+  return (L.en[k] !== undefined) ? t(k) : c;
+}
+
+/* ================= data ================= */
+let entries = [];
+let entriesUnreadable = false;
+(function loadEntries() {
+  let raw = localStorage.getItem("entries");
+  if (!raw) return;
+  try {
+    let v = JSON.parse(raw);
+    if (Array.isArray(v)) { entries = v; return; }
+    if (v && Array.isArray(v.entries)) { entries = v.entries; return; }
+    throw new Error("not a list");
+  } catch (err) {
+    entriesUnreadable = true;
+    if (!localStorage.getItem("entries_saved_copy")) localStorage.setItem("entries_saved_copy", raw);
+  }
+})();
+let editIndex = -1;
+let fxEditId = "";
+let loans = getJSON("loans", []);
+let fixed = getJSON("fixed", []);
+let fixedDone = getJSON("fixedDone", {});
+let goals = getJSON("goals", []);
+let pinTyped = "";
+let hiddenAt = 0;
+let remindShowing = false;
+let rec = null;
+let listening = false;
+let heardSomething = false;
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const COLORS = ["#e53935","#1e88e5","#43a047","#fb8c00","#8e24aa","#00acc1","#fdd835","#6d4c41","#d81b60","#546e7a","#7cb342"];
+
+function today() {
+  let d = new Date();
+  let m = String(d.getMonth() + 1).padStart(2, "0");
+  let day = String(d.getDate()).padStart(2, "0");
+  return d.getFullYear() + "-" + m + "-" + day;
+}
+
+function showDate(iso) {
+  if (!iso) return "--";
+  let p = iso.split("-");
+  return p[2] + "-" + p[1] + "-" + p[0];
+}
+
+function saveToPhone() {
+  if (entriesUnreadable && !entries.length) return;
+  localStorage.setItem("entries", JSON.stringify(entries));
+  autoCopy();
+}
+
+function getJSON(key, def) {
+  try {
+    let v = JSON.parse(localStorage.getItem(key));
+    return v == null ? def : v;
+  } catch (err) {
+    return def;
+  }
+}
+function setJSON(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
+function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function rs(n) { return Math.round(Number(n) * 100) / 100; }
+function pad2(n) { return String(n).padStart(2, "0"); }
+function monthName(key) {
+  let p = key.split("-");
+  return MONTHS[lang][Number(p[1]) - 1] + " " + p[0];
+}
+function addMonths(key, n) {
+  let p = key.split("-");
+  let d = new Date(Number(p[0]), Number(p[1]) - 1 + n, 1);
+  return d.getFullYear() + "-" + pad2(d.getMonth() + 1);
+}
+function toast(msg) {
+  let el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(function () { el.classList.remove("show"); }, 3500);
+}
+function makeBtn(text, cls, fn) {
+  let b = document.createElement("button");
+  b.textContent = text;
+  b.className = cls;
+  b.onclick = fn;
+  return b;
+}
+function askAmount(msg) {
+  let v = prompt(msg);
+  if (v === null) return 0;
+  let n = Number(String(v).replace(/[^0-9.]/g, ""));
+  if (!(n > 0)) { alert(t("validAmount")); return 0; }
+  return n;
+}
+
+/* ================= home page ================= */
+function showAll() {
+  let cash = 0;
+  let bank = 0;
+  let month = document.getElementById("month").value || today().slice(0, 7);
+  let mSave = 0;
+  let mSpend = 0;
+  let list = document.getElementById("list");
+  list.textContent = "";
+  let number = 0;
+  let q = document.getElementById("search").value.trim().toLowerCase();
+
+  entries.forEach(function (e, index) {
+    let account = e.account || "cash";
+    let change = e.type === "save" ? e.amount : -e.amount;
+    if (account === "bank" || account === "upi") {
+      bank = bank + change;
+    } else {
+      cash = cash + change;
+    }
+
+    let date = e.date || "";
+    let inMonth = date.slice(0, 7) === month;
+    if (inMonth) {
+      if (e.type === "save") {
+        mSave = mSave + e.amount;
+      } else {
+        mSpend = mSpend + e.amount;
+      }
+    }
+
+    if (q) {
+      let hay = ((e.detail || "") + " " + (e.cat || "") + " " + catName(e.cat || "") + " " + e.amount + " " + showDate(date)).toLowerCase();
+      if (hay.indexOf(q) === -1) return;
+    } else if (!inMonth) {
+      return;
+    }
+
+    number = number + 1;
+    let item = document.createElement("li");
+    let text = document.createElement("span");
+    let sign = e.type === "save" ? "+ ₹" : "- ₹";
+    let label = account === "upi" ? "📱" : (account === "bank" ? "🏦" : "💵");
+    text.textContent = number + ". " + showDate(date) + "  " + sign + e.amount + " " + (e.cat ? "[" + catName(e.cat) + "] " : "") + (e.detail || "") + " " + label;
+    text.className = e.type === "save" ? "cGood" : "cBad";
+
+    let del = document.createElement("button");
+    del.textContent = "🗑️";
+    del.className = "del";
+    del.onclick = function () { deleteEntry(index); };
+
+    let ed = document.createElement("button");
+    ed.textContent = "✏️";
+    ed.className = "del edit";
+    ed.onclick = function () { editEntry(index); };
+
+    item.appendChild(text);
+    item.appendChild(ed);
+    item.appendChild(del);
+    list.prepend(item);
+  });
+
+  cash = rs(cash); bank = rs(bank); mSave = rs(mSave); mSpend = rs(mSpend);
+  document.getElementById("cashTotal").textContent = cash;
+  document.getElementById("bankTotal").textContent = bank;
+  document.getElementById("total").textContent = rs(cash + bank);
+  document.getElementById("monthSave").textContent = mSave;
+  document.getElementById("monthSpend").textContent = mSpend;
+  document.getElementById("spendTop").textContent = mSpend;
+  document.getElementById("monthLeft").textContent = rs(mSave - mSpend);
+  showDayTable(month);
+  showBudget(mSpend);
+  showChart(month);
+  showMonths(month);
+  showReport(month);
+  checkReminder();
+  checkBackupNag();
+  checkCopyOffer();
+  showToday();
+  showTiles();
+}
+
+/* ================= v23: today page ================= */
+function showToday() {
+  let td = today();
+  let cur = td.slice(0, 7);
+  let tSpend = 0, tIn = 0, tCount = 0, curSpend = 0;
+  entries.forEach(function (e) {
+    let d = e.date || "";
+    if (e.type === "spend" && d.slice(0, 7) === cur) curSpend = curSpend + e.amount;
+    if (d !== td) return;
+    tCount++;
+    if (e.type === "save") tIn = tIn + e.amount; else tSpend = tSpend + e.amount;
+  });
+  document.getElementById("spendTop").textContent = rs(curSpend);
+  document.getElementById("todaySpend").textContent = rs(tSpend);
+  document.getElementById("todayIn").textContent = rs(tIn);
+  document.getElementById("tdLeft").textContent = rs(tIn - tSpend);
+  document.getElementById("monName").textContent = monthName(cur);
+  document.getElementById("todayCount").textContent = tCount === 0 ? t("todayNone") : (tCount === 1 ? t("todayOne") : t("todayCount", { n: tCount }));
+
+  let ms = monthStats(cur);
+  document.getElementById("tmSave").textContent = ms.save;
+  document.getElementById("tmSpend").textContent = ms.spend;
+  document.getElementById("tmLeft").textContent = rs(ms.save - ms.spend);
+  drawBudget(ms.spend, "budRing2", "budPct2", "budgetText2", "budgetGo");
+  let tb = document.getElementById("topCats");
+  tb.textContent = "";
+  if (ms.spend) catBars(tb, ms.cats, topCats(ms, 3), ms.spend);
+  else { let n = document.createElement("div"); n.className = "repLine"; n.textContent = t("noSpend"); tb.appendChild(n); }
+
+  let box = document.getElementById("recentList");
+  box.textContent = "";
+  let show = [];
+  entries.forEach(function (e, i) { if (e.date === td) show.push(i); });
+  let onlyToday = show.length > 0;
+  if (!onlyToday) for (let i = Math.max(0, entries.length - 5); i < entries.length; i++) show.push(i);
+  document.getElementById("recentTitle").textContent = entries.length ? t(onlyToday ? "todayList" : "recentH") : "";
+  show.reverse().forEach(function (index) {
+    let e = entries[index];
+    let li = document.createElement("li");
+    let icon = document.createElement("span");
+    icon.className = "rIcon";
+    icon.textContent = CAT_ICON[e.cat] || (e.type === "save" ? "💰" : "📦");
+    let mid = document.createElement("span");
+    mid.className = "rMid";
+    let title = document.createElement("b");
+    title.textContent = e.detail || catName(e.cat || "Other");
+    let sub = document.createElement("small");
+    let acc = e.account === "upi" ? "📱 UPI" : (e.account === "bank" ? t("bank") : t("cash"));
+    sub.textContent = showDate(e.date) + " · " + acc + (e.cat && e.detail ? " · " + catName(e.cat) : "");
+    mid.appendChild(title);
+    mid.appendChild(sub);
+    let amt = document.createElement("span");
+    amt.className = "rAmt " + (e.type === "save" ? "cGood" : "cBad");
+    amt.textContent = (e.type === "save" ? "+ ₹" : "- ₹") + e.amount;
+    li.appendChild(icon);
+    li.appendChild(mid);
+    li.appendChild(amt);
+    li.onclick = function () { editEntry(index); };
+    box.appendChild(li);
+  });
+  if (!entries.length) {
+    let li = document.createElement("li");
+    li.className = "rEmpty";
+    li.textContent = t("noEntries");
+    box.appendChild(li);
+  }
+}
+
+function setTile(k, v, s) {
+  document.querySelectorAll('[data-tv="' + k + '"]').forEach(function (el) { el.textContent = v; });
+  document.querySelectorAll('[data-ts="' + k + '"]').forEach(function (el) { el.textContent = s || ""; });
+}
+function showTiles() {
+  let td = today(), cur = td.slice(0, 7);
+  let sel = document.getElementById("month").value || cur;
+  let tS = 0, tI = 0;
+  entries.forEach(function (e) { if (e.date === td) { if (e.type === "save") tI = tI + e.amount; else tS = tS + e.amount; } });
+  setTile("day", "₹" + rs(tS), t("ts_day", { i: rs(tI) }));
+  let cm = monthStats(cur);
+  setTile("month", "₹" + rs(cm.save - cm.spend), t("ts_month", { s: cm.spend }));
+  let sm = monthStats(sel);
+  let b = Number(localStorage.getItem("budget")) || 0;
+  setTile("bud", b ? Math.round(sm.spend * 100 / b) + "%" : "–", b ? t("ts_bud", { b: b }) : t("ts_budNone"));
+  let tc = topCats(sm, 1)[0];
+  setTile("cat", tc ? catName(tc) : "–", tc ? t("ts_cat", { x: rs(sm.cats[tc]) }) : t("noSpend"));
+  setTile("ent", String(sm.count), t("ts_ent", { m: monthName(sel) }));
+  let days = daysCounted(sel);
+  setTile("daily", "₹" + (days ? Math.round(sm.spend / days) : 0), t("ts_daily"));
+  setTile("rep", monthName(sel), t("ts_rep"));
+  setTile("ma", "₹" + rs(sm.save - sm.spend), t("ts_ma", { m: monthName(sel) }));
+  let six = 0;
+  for (let i = 0; i < 6; i++) six = six + monthStats(addMonths(sel, -i)).spend;
+  setTile("six", "₹" + rs(six), t("ts_six"));
+  let gs = 0, gt = 0;
+  goals.forEach(function (g) { gs = gs + (Number(g.saved) || 0); gt = gt + (Number(g.target) || 0); });
+  setTile("goal", "₹" + rs(gs), t("ts_goal", { n: goals.length }));
+  let get = 0, owe = 0;
+  loans.forEach(function (l) { if (l.settled) return; let left = rs(l.amount - (l.paid || 0)); if (l.type === "lent") get = get + left; else owe = owe + left; });
+  setTile("loan", "₹" + rs(get), t("ts_loan", { o: rs(owe) }));
+  let fx = 0;
+  fixed.forEach(function (f) { fx = fx + (Number(f.amount) || 0); });
+  setTile("fixed", "₹" + rs(fx), t("ts_fixed", { n: fixed.length }));
+}
+function showHello() {
+  let s = "";
+  try {
+    s = new Date().toLocaleDateString(lang === "ta" ? "ta-IN" : "en-IN", { weekday: "long", day: "numeric", month: "long" });
+  } catch (err) {
+    s = showDate(today());
+  }
+  document.getElementById("helloLine").textContent = s;
+}
+
+function showDayTable(month) {
+  let days = {};
+  entries.forEach(function (e) {
+    if (e.type !== "spend") return;
+    if ((e.date || "").slice(0, 7) !== month) return;
+    if (!days[e.date]) days[e.date] = { items: [], total: 0 };
+    days[e.date].items.push((e.detail || catName(e.cat || "Other")) + " ₹" + e.amount);
+    days[e.date].total = days[e.date].total + e.amount;
+  });
+
+  let body = document.getElementById("dayTable");
+  body.textContent = "";
+  let dates = Object.keys(days).sort().reverse();
+
+  if (dates.length === 0) {
+    let row = document.createElement("tr");
+    let cell = document.createElement("td");
+    cell.colSpan = 3;
+    cell.textContent = t("noSpend");
+    row.appendChild(cell);
+    body.appendChild(row);
+    return;
+  }
+
+  dates.forEach(function (d) {
+    let row = document.createElement("tr");
+    let c1 = document.createElement("td");
+    let c2 = document.createElement("td");
+    let c3 = document.createElement("td");
+    c1.textContent = showDate(d);
+    c2.textContent = days[d].items.join(", ");
+    c3.textContent = "₹" + rs(days[d].total);
+    c3.className = "amt";
+    row.appendChild(c1);
+    row.appendChild(c2);
+    row.appendChild(c3);
+    body.appendChild(row);
+  });
+}
+
+function addEntry(type) {
+  let amount = Number(document.getElementById("amount").value);
+  let detail = document.getElementById("detail").value;
+  let account = document.getElementById("account").value;
+  let cat = document.getElementById("cat").value;
+  let date = document.getElementById("date").value || today();
+
+  if (!(amount > 0)) {
+    alert(t("needAmount"));
+    return;
+  }
+
+  let item = { type: type, amount: amount, detail: detail, account: account, cat: cat, date: date };
+  if (editIndex >= 0) {
+    if (entries[editIndex] && entries[editIndex].fixed) item.fixed = entries[editIndex].fixed;
+    entries[editIndex] = item;
+  } else {
+    entries.push(item);
+  }
+  entries.sort(function (a, b) { return (a.date || "").localeCompare(b.date || ""); });
+  saveToPhone();
+  document.getElementById("month").value = date.slice(0, 7);
+  showAll();
+  closeSheet();
+}
+
+function deleteEntry(index) {
+  if (confirm(t("delQ"))) {
+    entries.splice(index, 1);
+    saveToPhone();
+    showAll();
+  }
+}
+
+function openSheet() {
+  document.body.classList.add("open");
+  setTimeout(function () { document.getElementById("amount").focus(); }, 300);
+}
+function closeSheet() {
+  stopVoice();
+  document.body.classList.remove("open");
+  editIndex = -1;
+  document.getElementById("sheetTitle").textContent = t("newEntry");
+  document.getElementById("amount").value = "";
+  document.getElementById("detail").value = "";
+  document.getElementById("date").value = today();
+  document.getElementById("micText").textContent = "";
+}
+function newEntry() { closeSheet(); openSheet(); }
+function editEntry(index) {
+  let e = entries[index];
+  closeSheet();
+  editIndex = index;
+  document.getElementById("sheetTitle").textContent = t("editEntry");
+  document.getElementById("date").value = e.date || today();
+  document.getElementById("account").value = e.account || "cash";
+  document.getElementById("cat").value = e.cat || "Other";
+  if (!document.getElementById("cat").value) document.getElementById("cat").value = "Other";
+  document.getElementById("amount").value = e.amount;
+  document.getElementById("detail").value = e.detail || "";
+  openSheet();
+}
+
+function showBudget(spend) { drawBudget(spend, "budRing", "budPct", "budgetText", "budgetNone"); }
+function drawBudget(spend, ringId, pctId, textId, noneKey) {
+  let b = Number(localStorage.getItem("budget")) || 0;
+  let ring = document.getElementById(ringId);
+  let pctEl = document.getElementById(pctId);
+  let text = document.getElementById(textId);
+  if (!b) {
+    ring.style.background = "var(--track)";
+    pctEl.textContent = "–";
+    pctEl.style.color = "";
+    text.textContent = t(noneKey);
+    text.className = "bkNote budInfo";
+    return;
+  }
+  let pct = Math.round(spend * 100 / b);
+  let color = pct >= 100 ? "#e11d48" : (pct >= 80 ? "#f59e0b" : "#10b981");
+  ring.style.background = "conic-gradient(" + color + " " + Math.min(pct, 100) + "%, var(--track) 0)";
+  pctEl.textContent = pct + "%";
+  pctEl.style.color = color;
+  if (spend > b) {
+    text.textContent = t("budgetOver", { x: rs(spend - b), s: spend, b: b });
+    text.className = "bkNote budInfo cBad";
+  } else {
+    text.textContent = t("budgetLeft", { s: spend, b: b, p: pct, l: rs(b - spend) });
+    text.className = "bkNote budInfo " + (pct >= 80 ? "cWarn" : "cGood");
+  }
+}
+
+function catBars(box, sums, cats, total) {
+  cats.forEach(function (c, i) {
+    let color = COLORS[i % COLORS.length];
+    let pct = Math.round(sums[c] * 100 / total);
+    let row = document.createElement("div");
+    row.className = "catRow";
+    let top = document.createElement("div");
+    top.className = "catTop";
+    let dot = document.createElement("span");
+    dot.className = "dot";
+    dot.style.background = color;
+    top.appendChild(dot);
+    top.appendChild(document.createTextNode(catName(c)));
+    let amt = document.createElement("b");
+    amt.textContent = "₹" + rs(sums[c]) + " · " + pct + "%";
+    top.appendChild(amt);
+    let bar = document.createElement("div");
+    bar.className = "catBar";
+    let fillc = document.createElement("div");
+    fillc.style.width = pct + "%";
+    fillc.style.background = color;
+    bar.appendChild(fillc);
+    row.appendChild(top);
+    row.appendChild(bar);
+    box.appendChild(row);
+  });
+}
+
+function showChart(month) {
+  let sums = {};
+  let total = 0;
+  entries.forEach(function (e) {
+    if (e.type !== "spend" || (e.date || "").slice(0, 7) !== month) return;
+    let c = e.cat || "Other";
+    sums[c] = (sums[c] || 0) + e.amount;
+    total = total + e.amount;
+  });
+  let pie = document.getElementById("pie");
+  let legend = document.getElementById("legend");
+  legend.textContent = "";
+  let cats = Object.keys(sums).sort(function (a, b) { return sums[b] - sums[a]; });
+  if (!total) {
+    pie.style.background = "rgba(255,255,255,0.25)";
+    document.getElementById("pieTotal").textContent = "₹0";
+    legend.textContent = t("noSpend");
+    return;
+  }
+  document.getElementById("pieTotal").textContent = "₹" + rs(total);
+  let start = 0;
+  let parts = [];
+  cats.forEach(function (c, i) {
+    let end = start + sums[c] * 100 / total;
+    parts.push(COLORS[i % COLORS.length] + " " + start + "% " + end + "%");
+    start = end;
+  });
+  catBars(legend, sums, cats, total);
+  pie.style.background = "conic-gradient(" + parts.join(", ") + ")";
+}
+
+/* ================= backup ================= */
+function backupData() {
+  return { app: "sriram-money", saved: new Date().toISOString(), entries: entries, budget: localStorage.getItem("budget") || "", loans: loans, fixed: fixed, fixedDone: fixedDone, goals: goals };
+}
+function makeBackup(mode) {
+  let data = JSON.stringify(backupData(), null, 1);
+  let name = "money-backup-" + today();
+  if (mode === "share" && navigator.canShare && typeof File === "function") {
+    let file = new File([data], name + ".txt", { type: "text/plain" });
+    if (navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: t("bkTitle") })
+        .then(function () { markBackup(); toast(t("bkShared")); })
+        .catch(function (err) { if (!err || err.name !== "AbortError") downloadBackup(data, name); });
+      return;
+    }
+  }
+  downloadBackup(data, name);
+}
+function downloadBackup(data, name) {
+  let blob = new Blob([data], { type: "application/json" });
+  let link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = name + ".json";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  markBackup();
+  alert(t("backupDone", { n: entries.length }));
+}
+function markBackup() {
+  localStorage.setItem("lastBackup", today());
+  showBackupInfo();
+  checkBackupNag();
+}
+
+function applyData(data) {
+  let list = Array.isArray(data) ? data : data.entries;
+  entries = list;
+  entriesUnreadable = false;
+  if (!Array.isArray(data)) {
+    if (data.budget !== undefined) { localStorage.setItem("budget", data.budget); document.getElementById("budget").value = data.budget; }
+    if (Array.isArray(data.loans)) { loans = data.loans; setJSON("loans", loans); }
+    if (Array.isArray(data.fixed)) { fixed = data.fixed; setJSON("fixed", fixed); }
+    if (data.fixedDone && typeof data.fixedDone === "object") { fixedDone = data.fixedDone; setJSON("fixedDone", fixedDone); }
+    if (Array.isArray(data.goals)) { goals = data.goals; setJSON("goals", goals); }
+  }
+  saveToPhone();
+  runFixed();
+  showAll();
+  showLoans();
+  showFixed();
+  showGoals();
+  showBackupInfo();
+}
+function restoreBackup(file) {
+  let reader = new FileReader();
+  reader.onload = function () {
+    try {
+      let data = JSON.parse(reader.result);
+      let list = Array.isArray(data) ? data : data.entries;
+      if (!Array.isArray(list)) throw new Error("bad");
+      if (!confirm(t("restoreQ", { n: list.length }))) return;
+      applyData(data);
+      alert(t("restored"));
+    } catch (err) {
+      alert(t("badBackup"));
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ================= v22: auto copy inside the app ================= */
+function getCopies() {
+  let c = getJSON("entries_autocopy", []);
+  return Array.isArray(c) ? c.filter(function (x) { return x && x.data && Array.isArray(x.data.entries); }) : [];
+}
+function autoCopy() {
+  if (!entries.length) return;
+  let copies = getCopies();
+  let snap = { d: today(), t: new Date().toISOString(), n: entries.length, data: backupData() };
+  if (copies.length && copies[0].d === snap.d && snap.n >= copies[0].n) copies[0] = snap; else copies.unshift(snap);
+  let keep = copies.slice(0, 3);
+  let biggest = copies.reduce(function (a, c) { return c.n > a.n ? c : a; }, copies[0]);
+  if (keep.indexOf(biggest) === -1) keep[2] = biggest;
+  try { setJSON("entries_autocopy", keep); } catch (err) {}
+}
+function bestCopy() {
+  let best = null;
+  getCopies().forEach(function (c) { if (c.n > 0 && (!best || c.n > best.n)) best = c; });
+  return best;
+}
+function restoreCopy() {
+  let c = bestCopy();
+  if (!c) { alert(t("noCopy")); return; }
+  if (!confirm(t("copyQ", { d: showDate(c.d), n: c.n }))) return;
+  applyData(c.data);
+  localStorage.removeItem("copyOfferNo");
+  checkCopyOffer();
+  toast(t("copyRestored", { n: c.n }));
+}
+function checkCopyOffer() {
+  let c = entries.length ? null : bestCopy();
+  let show = !!c && localStorage.getItem("copyOfferNo") !== today();
+  document.getElementById("copyBox").style.display = show ? "block" : "none";
+  if (show) document.getElementById("copyText").textContent = t("copyText", { d: showDate(c.d), n: c.n });
+}
+
+/* ================= v22: backup reminder ================= */
+function backupDays() {
+  let v = localStorage.getItem("autoBackup");
+  return v === null ? 7 : Number(v) || 0;
+}
+function daysSince(iso) {
+  return Math.floor((Date.parse(today()) - Date.parse(iso)) / 86400000);
+}
+function checkBackupNag() {
+  let days = backupDays();
+  let last = localStorage.getItem("lastBackup") || "";
+  let show = days > 0 && entries.length > 0 && (!last || daysSince(last) >= days) && localStorage.getItem("bkNagShown") !== today();
+  document.getElementById("bkNag").style.display = show ? "block" : "none";
+  if (show) document.getElementById("bkNagText").textContent = last ? t("bkNagText", { d: showDate(last) }) : t("bkNagNever");
+}
+function showBackupInfo() {
+  let last = localStorage.getItem("lastBackup") || "";
+  let el = document.getElementById("lastBk");
+  el.textContent = last ? t("lastBk", { d: showDate(last) }) : t("lastNever");
+  el.className = "pinState " + (last && daysSince(last) < Math.max(backupDays(), 7) ? "cGood" : "cBad");
+  document.getElementById("autoBk").value = String(backupDays());
+  let c = bestCopy();
+  document.getElementById("copyBtn").style.display = c ? "block" : "none";
+  document.getElementById("copyInfo").textContent = c ? t("copyInfo", { d: showDate(c.d), n: c.n }) : t("noCopy");
+}
+
+/* ================= loans ================= */
+function showLoans() {
+  let get = 0, owe = 0, doneCount = 0;
+  let list = document.getElementById("loanList");
+  let doneList = document.getElementById("loanDone");
+  list.textContent = "";
+  doneList.textContent = "";
+  loans.forEach(function (l) {
+    let left = rs(l.amount - (l.paid || 0));
+    let item = document.createElement("li");
+    let text = document.createElement("span");
+    text.className = "itemText";
+    let gave = l.type === "lent";
+    text.textContent = t(gave ? "owesYou" : "youOwe", { p: l.person });
+    text.classList.add(gave ? "cGood" : "cBad");
+    let small = document.createElement("small");
+    small.textContent = t(gave ? "gave" : "took", { a: l.amount, d: showDate(l.date) }) +
+      (l.paid ? t("returned", { x: rs(l.paid) }) : "") +
+      (l.settled ? t("settledTag") : t("leftTag", { x: left }));
+    text.appendChild(small);
+    item.appendChild(text);
+    if (l.settled) {
+      doneCount++;
+      text.classList.add("done");
+      item.appendChild(makeBtn("🗑️", "del", function () { deleteLoan(l.id); }));
+      doneList.appendChild(item);
+      return;
+    }
+    if (gave) get = get + left; else owe = owe + left;
+    item.appendChild(makeBtn("💵", "del pay", function () { payLoan(l.id); }));
+    item.appendChild(makeBtn("✔", "del ok", function () { settleLoan(l.id); }));
+    item.appendChild(makeBtn("🗑️", "del", function () { deleteLoan(l.id); }));
+    list.appendChild(item);
+  });
+  if (!list.children.length) {
+    let li = document.createElement("li");
+    li.textContent = t("noLoans");
+    li.className = "cMuted";
+    list.appendChild(li);
+  }
+  document.getElementById("loanGet").textContent = rs(get);
+  document.getElementById("loanOwe").textContent = rs(owe);
+  document.getElementById("loanDoneBox").style.display = doneCount ? "block" : "none";
+  document.getElementById("loanDoneTitle").textContent = t("settledLoans", { n: doneCount });
+}
+function findLoan(id) { return loans.find(function (l) { return l.id === id; }); }
+function addLoan() {
+  let person = document.getElementById("lnPerson").value.trim();
+  let amount = Number(document.getElementById("lnAmount").value);
+  if (!person) { alert(t("needPerson")); return; }
+  if (!(amount > 0)) { alert(t("needAmount")); return; }
+  loans.unshift({
+    id: newId(),
+    type: document.getElementById("lnType").value,
+    person: person,
+    amount: amount,
+    date: document.getElementById("lnDate").value || today(),
+    paid: 0,
+    settled: false
+  });
+  setJSON("loans", loans);
+  document.getElementById("lnPerson").value = "";
+  document.getElementById("lnAmount").value = "";
+  document.getElementById("lnDate").value = today();
+  showLoans();
+  toast(t("loanAdded"));
+}
+function payLoan(id) {
+  let l = findLoan(id);
+  if (!l) return;
+  let left = rs(l.amount - (l.paid || 0));
+  let n = askAmount(t(l.type === "lent" ? "gaveBack" : "repaid", { p: l.person }) + "\n" + t("leftParen", { x: left }));
+  if (!n) return;
+  l.paid = rs((l.paid || 0) + n);
+  if (l.paid >= l.amount) {
+    l.settled = true;
+    toast(t("loanSettled", { p: l.person }));
+  } else {
+    toast(t("recorded", { n: n, l: rs(l.amount - l.paid) }));
+  }
+  setJSON("loans", loans);
+  showLoans();
+}
+function settleLoan(id) {
+  let l = findLoan(id);
+  if (!l) return;
+  if (!confirm(t("settleQ", { p: l.person }))) return;
+  l.settled = true;
+  setJSON("loans", loans);
+  showLoans();
+}
+function deleteLoan(id) {
+  let l = findLoan(id);
+  if (!l || !confirm(t("loanDelQ", { p: l.person }))) return;
+  loans = loans.filter(function (x) { return x.id !== id; });
+  setJSON("loans", loans);
+  showLoans();
+}
+
+/* ================= last 6 months chart ================= */
+function showMonths(month) {
+  if (!month) month = today().slice(0, 7);
+  let keys = [];
+  for (let i = 5; i >= 0; i--) keys.push(addMonths(month, -i));
+  let sums = {};
+  keys.forEach(function (k) { sums[k] = 0; });
+  entries.forEach(function (e) {
+    if (e.type !== "spend") return;
+    let k = (e.date || "").slice(0, 7);
+    if (k in sums) sums[k] = sums[k] + e.amount;
+  });
+  let max = 0, maxKey = "";
+  keys.forEach(function (k) { if (sums[k] > max) { max = sums[k]; maxKey = k; } });
+  let chart = document.getElementById("mChart");
+  chart.textContent = "";
+  keys.forEach(function (k) {
+    let col = document.createElement("div");
+    col.className = "mCol";
+    let val = document.createElement("div");
+    val.className = "mVal";
+    val.textContent = sums[k] ? "₹" + rs(sums[k]) : "";
+    let bar = document.createElement("div");
+    bar.className = "mBar" + (k === maxKey ? " hi" : "");
+    bar.style.height = max ? Math.max(sums[k] * 80 / max, 2) + "%" : "2%";
+    let lab = document.createElement("div");
+    lab.className = "mLab" + (k === month ? " cur" : "");
+    lab.textContent = MONTHS_SHORT[lang][Number(k.slice(5)) - 1];
+    col.appendChild(val);
+    col.appendChild(bar);
+    col.appendChild(lab);
+    chart.appendChild(col);
+  });
+  let note = document.getElementById("mNote");
+  note.style.whiteSpace = "pre-line";
+  if (!max) { note.textContent = t("noSix"); return; }
+  let cur = sums[month], prev = sums[addMonths(month, -1)];
+  let txt = t("highest", { m: monthName(maxKey), x: rs(max) });
+  if (prev) {
+    let diff = rs(cur - prev);
+    txt += "\n" + t(diff >= 0 ? "moreThan" : "lessThan", { m: monthName(month), x: Math.abs(diff), p: monthName(addMonths(month, -1)) });
+  }
+  note.textContent = txt;
+}
+
+/* ================= fixed monthly costs ================= */
+function dueDate(key, day) {
+  let p = key.split("-");
+  let last = new Date(Number(p[0]), Number(p[1]), 0).getDate();
+  return key + "-" + pad2(Math.min(day, last));
+}
+function runFixed() {
+  let td = today();
+  let cur = td.slice(0, 7);
+  let added = [];
+  fixed.forEach(function (f) {
+    let key = f.start || cur;
+    let guard = 0;
+    while (key <= cur && guard < 120) {
+      guard++;
+      let tag = f.id + "|" + key;
+      let due = dueDate(key, f.day);
+      if (!fixedDone[tag] && due <= td) {
+        entries.push({ type: "spend", amount: f.amount, detail: f.name, account: f.account, cat: f.cat, date: due, fixed: f.id });
+        fixedDone[tag] = 1;
+        added.push(f.name + " ₹" + f.amount);
+      }
+      key = addMonths(key, 1);
+    }
+  });
+  if (added.length) {
+    entries.sort(function (a, b) { return (a.date || "").localeCompare(b.date || ""); });
+    saveToPhone();
+    setJSON("fixedDone", fixedDone);
+    toast(t("autoAdded", { x: added.join(", ") }));
+  }
+  return added.length;
+}
+function showFixed() {
+  let list = document.getElementById("fixedList");
+  list.textContent = "";
+  let td = today();
+  fixed.forEach(function (f) {
+    let item = document.createElement("li");
+    let text = document.createElement("span");
+    text.className = "itemText";
+    let icon = f.account === "upi" ? "📱" : (f.account === "bank" ? "🏦" : "💵");
+    text.textContent = f.name + " ₹" + f.amount + " " + icon;
+    let next = dueDate(td.slice(0, 7), f.day);
+    if (next < td || fixedDone[f.id + "|" + td.slice(0, 7)]) next = dueDate(addMonths(td.slice(0, 7), 1), f.day);
+    let small = document.createElement("small");
+    small.textContent = t("everyMonth", { d: f.day, n: showDate(next) });
+    text.appendChild(small);
+    item.appendChild(text);
+    item.appendChild(makeBtn("✏️", "del edit", function () { editFixed(f.id); }));
+    item.appendChild(makeBtn("🗑️", "del", function () { deleteFixed(f.id); }));
+    list.appendChild(item);
+  });
+  if (!fixed.length) {
+    let li = document.createElement("li");
+    li.textContent = t("noFixed");
+    li.className = "cMuted";
+    list.appendChild(li);
+  }
+  fixedFormText();
+}
+function fixedFormText() {
+  let f = fxEditId ? fixed.find(function (x) { return x.id === fxEditId; }) : null;
+  document.getElementById("fxAdd").textContent = t(f ? "fxUpdate" : "fxAdd");
+  document.getElementById("fxFormTitle").textContent = f ? t("fxEditing", { n: f.name }) : t("fxAddTitle");
+  document.getElementById("fxCancel").style.display = f ? "block" : "none";
+}
+function clearFixedForm() {
+  fxEditId = "";
+  document.getElementById("fxName").value = "";
+  document.getElementById("fxAmount").value = "";
+  document.getElementById("fxDay").value = "";
+  fixedFormText();
+}
+function saveFixed() {
+  let name = document.getElementById("fxName").value.trim();
+  let amount = Number(document.getElementById("fxAmount").value);
+  let day = Math.round(Number(document.getElementById("fxDay").value));
+  if (!name) { alert(t("needName")); return; }
+  if (!(amount > 0)) { alert(t("needAmount")); return; }
+  if (!(day >= 1 && day <= 31)) { alert(t("needDay")); return; }
+  let account = document.getElementById("fxAccount").value;
+  let cat = document.getElementById("fxCat").value;
+  let cur = today().slice(0, 7);
+  if (fxEditId) {
+    let f = fixed.find(function (x) { return x.id === fxEditId; });
+    if (f) {
+      f.name = name; f.amount = amount; f.day = day; f.account = account; f.cat = cat;
+      if (!fixedDone[f.id + "|" + cur] && dueDate(cur, day) <= today()) {
+        if (!confirm(t("dayPassed", { d: day, n: name, a: amount }))) {
+          fixedDone[f.id + "|" + cur] = 1;
+        }
+      }
+    }
+    toast(t("fxUpdated"));
+  } else {
+    let f = { id: newId(), name: name, amount: amount, day: day, account: account, cat: cat, start: cur };
+    if (dueDate(cur, day) <= today()) {
+      if (!confirm(t("dayPassed", { d: day, n: name, a: amount }))) {
+        fixedDone[f.id + "|" + cur] = 1;
+      }
+    }
+    fixed.push(f);
+    toast(t("fxAdded", { n: name }));
+  }
+  setJSON("fixed", fixed);
+  setJSON("fixedDone", fixedDone);
+  clearFixedForm();
+  if (runFixed()) showAll();
+  showFixed();
+}
+function editFixed(id) {
+  let f = fixed.find(function (x) { return x.id === id; });
+  if (!f) return;
+  fxEditId = id;
+  document.getElementById("fxName").value = f.name;
+  document.getElementById("fxAmount").value = f.amount;
+  document.getElementById("fxDay").value = f.day;
+  document.getElementById("fxAccount").value = f.account;
+  document.getElementById("fxCat").value = f.cat;
+  fixedFormText();
+  document.getElementById("fxName").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+function deleteFixed(id) {
+  let f = fixed.find(function (x) { return x.id === id; });
+  if (!f || !confirm(t("fxDelQ", { n: f.name }))) return;
+  fixed = fixed.filter(function (x) { return x.id !== id; });
+  setJSON("fixed", fixed);
+  if (fxEditId === id) clearFixedForm();
+  showFixed();
+}
+
+/* ================= savings goals ================= */
+function showGoals() {
+  let box = document.getElementById("goalList");
+  box.textContent = "";
+  goals.forEach(function (g) {
+    let pct = g.target ? Math.min(Math.round(g.saved * 100 / g.target), 100) : 0;
+    let row = document.createElement("div");
+    row.className = "goalRow";
+    let top = document.createElement("div");
+    top.className = "goalTop";
+    let name = document.createElement("span");
+    name.textContent = "🎯 " + g.name;
+    let p = document.createElement("span");
+    p.textContent = pct + "%";
+    top.appendChild(name);
+    top.appendChild(p);
+    let bar = document.createElement("div");
+    bar.className = "goalBar";
+    let fill = document.createElement("div");
+    fill.style.width = pct + "%";
+    bar.appendChild(fill);
+    let info = document.createElement("div");
+    info.textContent = g.saved >= g.target
+      ? t("goalReached", { s: rs(g.saved), t: g.target })
+      : t("goalLeft", { s: rs(g.saved), t: g.target, l: rs(g.target - g.saved) });
+    let btns = document.createElement("div");
+    btns.className = "goalBtns";
+    btns.appendChild(makeBtn(t("gAddMoney"), "", function () { goalMoney(g.id, 1); }));
+    btns.appendChild(makeBtn(t("gTakeOut"), "", function () { goalMoney(g.id, -1); }));
+    btns.appendChild(makeBtn("🗑️", "", function () { deleteGoal(g.id); }));
+    btns.lastChild.style.flex = "none";
+    btns.lastChild.style.width = "3rem";
+    row.appendChild(top);
+    row.appendChild(bar);
+    row.appendChild(info);
+    row.appendChild(btns);
+    box.appendChild(row);
+  });
+}
+function addGoal() {
+  let name = document.getElementById("gName").value.trim();
+  let target = Number(document.getElementById("gTarget").value);
+  if (!name) { alert(t("gNeedName")); return; }
+  if (!(target > 0)) { alert(t("gNeedTarget")); return; }
+  goals.push({ id: newId(), name: name, target: target, saved: 0 });
+  setJSON("goals", goals);
+  document.getElementById("gName").value = "";
+  document.getElementById("gTarget").value = "";
+  showGoals();
+  toast(t("gAdded"));
+}
+function goalMoney(id, dir) {
+  let g = goals.find(function (x) { return x.id === id; });
+  if (!g) return;
+  let n = askAmount(t(dir > 0 ? "gPut" : "gTake", { n: g.name }));
+  if (!n) return;
+  g.saved = rs(Math.max(0, g.saved + dir * n));
+  setJSON("goals", goals);
+  showGoals();
+  if (dir > 0 && g.saved >= g.target) toast(t("gDone", { n: g.name }));
+}
+function deleteGoal(id) {
+  let g = goals.find(function (x) { return x.id === id; });
+  if (!g || !confirm(t("gDel", { n: g.name }))) return;
+  goals = goals.filter(function (x) { return x.id !== id; });
+  setJSON("goals", goals);
+  showGoals();
+}
+
+/* ================= PIN lock ================= */
+function lockApp() {
+  if (!localStorage.getItem("pin")) return;
+  pinTyped = "";
+  showPinDots();
+  document.getElementById("pinMsg").textContent = "";
+  closeSheet();
+  closeSettings();
+  document.documentElement.classList.add("locked");
+}
+function showPinDots() {
+  let dots = document.getElementById("pinDots").children;
+  for (let i = 0; i < dots.length; i++) dots[i].className = i < pinTyped.length ? "on" : "";
+}
+function pinKey(k) {
+  if (k === "back") { pinTyped = pinTyped.slice(0, -1); showPinDots(); return; }
+  if (pinTyped.length >= 4) return;
+  pinTyped = pinTyped + k;
+  showPinDots();
+  if (pinTyped.length === 4) {
+    if (pinTyped === localStorage.getItem("pin")) {
+      setTimeout(function () {
+        document.documentElement.classList.remove("locked");
+        pinTyped = "";
+        showPinDots();
+        document.getElementById("pinMsg").textContent = "";
+        checkReminder();
+      }, 150);
+    } else {
+      let d = document.getElementById("pinDots");
+      document.getElementById("pinMsg").textContent = t("wrongPin");
+      d.classList.add("shake");
+      if (navigator.vibrate) navigator.vibrate(200);
+      setTimeout(function () { d.classList.remove("shake"); pinTyped = ""; showPinDots(); }, 400);
+    }
+  }
+}
+function buildKeypad() {
+  let pad = document.getElementById("keypad");
+  ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "back"].forEach(function (k) {
+    let b = document.createElement("button");
+    if (k === "") { b.className = "blank"; }
+    else if (k === "back") { b.textContent = "⌫"; b.onclick = function () { pinKey("back"); }; }
+    else { b.textContent = k; b.onclick = function () { pinKey(k); }; }
+    pad.appendChild(b);
+  });
+}
+function showPinCard() {
+  let has = !!localStorage.getItem("pin");
+  let st = document.getElementById("pinState");
+  st.textContent = has ? t("pinOn") : t("pinOff");
+  st.className = "pinState " + (has ? "cGood" : "cMuted");
+  document.getElementById("pinBtns").style.display = has ? "flex" : "none";
+  document.getElementById("pinNew").placeholder = has ? t("pinChangePh") : t("pinNewPh");
+}
+function setPin() {
+  let v = document.getElementById("pinNew").value.trim();
+  if (!/^\d{4}$/.test(v)) { alert(t("pin4")); return; }
+  let old = localStorage.getItem("pin");
+  if (old && prompt(t("curPin")) !== old) { alert(t("curPinWrong")); return; }
+  if (prompt(t("pinAgain")) !== v) { alert(t("pinNoMatch")); return; }
+  localStorage.setItem("pin", v);
+  document.getElementById("pinNew").value = "";
+  showPinCard();
+  alert(t("pinSetOk"));
+}
+function removePin() {
+  let old = localStorage.getItem("pin");
+  if (!old) return;
+  if (prompt(t("pinRemoveAsk")) !== old) { alert(t("pinWrong")); return; }
+  localStorage.removeItem("pin");
+  showPinCard();
+  alert(t("pinRemoved"));
+}
+function forgotPin() {
+  if (!confirm(t("forgotQ"))) return;
+  localStorage.removeItem("pin");
+  document.documentElement.classList.remove("locked");
+  pinTyped = "";
+  showPinDots();
+  showPinCard();
+  alert(t("forgotDone"));
+}
+
+/* ================= v21: month-end report ================= */
+function monthStats(month) {
+  let s = { save: 0, spend: 0, cats: {}, big: null, count: 0 };
+  entries.forEach(function (e) {
+    if ((e.date || "").slice(0, 7) !== month) return;
+    s.count++;
+    if (e.type === "save") { s.save = s.save + e.amount; return; }
+    s.spend = s.spend + e.amount;
+    let c = e.cat || "Other";
+    s.cats[c] = (s.cats[c] || 0) + e.amount;
+    if (!s.big || e.amount > s.big.amount) s.big = e;
+  });
+  s.save = rs(s.save);
+  s.spend = rs(s.spend);
+  return s;
+}
+function topCats(s, n) {
+  return Object.keys(s.cats).sort(function (a, b) { return s.cats[b] - s.cats[a]; }).slice(0, n);
+}
+function daysCounted(month) {
+  let cur = today().slice(0, 7);
+  if (month > cur) return 0;
+  if (month === cur) return Number(today().slice(8));
+  let p = month.split("-");
+  return new Date(Number(p[0]), Number(p[1]), 0).getDate();
+}
+function compareLine(month, s) {
+  let pm = addMonths(month, -1);
+  let ps = monthStats(pm);
+  if (!ps.spend) return t("rNoPrev", { m: monthName(pm) });
+  let diff = rs(s.spend - ps.spend);
+  let pct = Math.round(Math.abs(diff) * 100 / ps.spend);
+  if (diff > 0) return t("rMore", { x: diff, m: monthName(pm), p: pct });
+  if (diff < 0) return t("rLess", { x: Math.abs(diff), m: monthName(pm), p: pct });
+  return t("rSame", { m: monthName(pm) });
+}
+function bigLine(s) {
+  let b = s.big;
+  return t("rBiggest", { a: b.amount, w: b.detail || catName(b.cat || "Other"), d: showDate(b.date) });
+}
+function repLine(box, text, cls) {
+  let d = document.createElement("div");
+  d.className = cls || "repLine";
+  d.textContent = text;
+  box.appendChild(d);
+  return d;
+}
+function showReport(month) {
+  document.getElementById("repMonth").value = month;
+  document.getElementById("repTitle").textContent = t("rTitle", { m: monthName(month) });
+  let box = document.getElementById("repBody");
+  box.textContent = "";
+  let s = monthStats(month);
+  if (!s.count) { repLine(box, t("rEmpty", { m: monthName(month) })); return; }
+
+  let tiles = document.createElement("div");
+  tiles.className = "tiles three";
+  [["save", "t-cash", s.save], ["spend", "t-spend", s.spend], ["balance", "t-total", rs(s.save - s.spend)]].forEach(function (x) {
+    let tile = document.createElement("div");
+    tile.className = "tile " + x[1];
+    tile.appendChild(document.createTextNode(t(x[0])));
+    let b = document.createElement("b");
+    b.textContent = "₹" + x[2];
+    tile.appendChild(b);
+    tiles.appendChild(tile);
+  });
+  box.appendChild(tiles);
+
+  repLine(box, compareLine(month, s));
+  if (s.save > 0 && s.save >= s.spend) repLine(box, t("rKept", { p: Math.round((s.save - s.spend) * 100 / s.save) }));
+  else if (s.save > 0) repLine(box, t("rOverIncome", { x: rs(s.spend - s.save) }));
+
+  if (s.spend) {
+    repLine(box, t("rTop"), "repSub");
+    catBars(box, s.cats, topCats(s, 3), s.spend);
+    if (s.big) repLine(box, bigLine(s));
+    let days = daysCounted(month);
+    if (days) repLine(box, t("rAvg", { a: Math.round(s.spend / days) }));
+  }
+  let b = Number(localStorage.getItem("budget")) || 0;
+  if (b && s.spend) repLine(box, s.spend > b ? t("rpOver", { x: rs(s.spend - b), b: b }) : t("rpBudget", { s: s.spend, b: b }));
+}
+
+function monthReport() {
+  let month = document.getElementById("month").value || today().slice(0, 7);
+  let s = monthStats(month);
+  let lines = ["📒 " + t("app"), t("rpHead", { m: monthName(month) }), ""];
+  lines.push(t("rpSaved", { x: s.save }));
+  lines.push(t("rpSpent", { x: s.spend }));
+  lines.push(t("rpBal", { x: rs(s.save - s.spend) }));
+  if (s.count) lines.push("", compareLine(month, s));
+  let top = topCats(s, 5);
+  if (top.length) {
+    lines.push("", t("rpTop"));
+    top.forEach(function (c) { lines.push("• " + catName(c) + ": ₹" + rs(s.cats[c])); });
+  }
+  if (s.big) lines.push("", bigLine(s));
+  let days = daysCounted(month);
+  if (days && s.spend) lines.push(t("rAvg", { a: Math.round(s.spend / days) }));
+  let b = Number(localStorage.getItem("budget")) || 0;
+  if (b) lines.push("", s.spend > b ? t("rpOver", { x: rs(s.spend - b), b: b }) : t("rpBudget", { s: s.spend, b: b }));
+  return lines.join("\n");
+}
+function shareWhatsApp() {
+  window.open("https://wa.me/?text=" + encodeURIComponent(monthReport()), "_blank");
+}
+function shareOther() {
+  let text = monthReport();
+  if (navigator.share) {
+    navigator.share({ title: t("rpHead", { m: monthName(document.getElementById("month").value || today().slice(0, 7)) }), text: text }).catch(function () {});
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(function () { toast(t("copied")); });
+  } else {
+    prompt(t("copyThis"), text);
+  }
+}
+
+/* ================= v21: daily reminder ================= */
+function nowHM() {
+  let d = new Date();
+  return pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+}
+function checkReminder() {
+  let box = document.getElementById("remindBox");
+  let r = localStorage.getItem("remind") || "";
+  let show = false;
+  if (r && nowHM() >= r && localStorage.getItem("remindShown") !== today()) {
+    let td = today();
+    show = !entries.some(function (e) { return e.date === td && !e.fixed; });
+  }
+  box.style.display = show ? "block" : "none";
+  if (show && !remindShowing && !document.hidden && !document.documentElement.classList.contains("locked")) {
+    if (navigator.vibrate) navigator.vibrate([150, 80, 150]);
+  }
+  remindShowing = show;
+}
+function showRemindCard() {
+  let r = localStorage.getItem("remind") || "";
+  let st = document.getElementById("remindState");
+  st.textContent = r ? t("remindOn", { t: r }) : t("remindOffState");
+  st.className = "pinState " + (r ? "cGood" : "cMuted");
+  document.getElementById("remindTime").value = r || "21:00";
+  document.getElementById("remindOff").style.display = r ? "block" : "none";
+}
+function setReminder() {
+  let v = document.getElementById("remindTime").value;
+  if (!v) { alert(t("remindNeedTime")); return; }
+  localStorage.setItem("remind", v);
+  localStorage.removeItem("remindShown");
+  showRemindCard();
+  checkReminder();
+  toast(t("remindSetOk", { t: v }));
+}
+function reminderOff() {
+  localStorage.removeItem("remind");
+  showRemindCard();
+  checkReminder();
+  toast(t("remindOffDone"));
+}
+function remindDone() {
+  localStorage.setItem("remindShown", today());
+  checkReminder();
+}
+
+/* ================= v21: voice entry ================= */
+const VOICE_CATS = [
+  ["Rent", ["rent", "வாடகை"]],
+  ["Salary / Income", ["salary", "income", "dakshina", "received", "சம்பளம்", "வருமானம்", "தட்சிணை", "சம்பாவனை", "வரவு"]],
+  ["Vegetables", ["vegetable", "veg", "tomato", "onion", "காய்கறி", "காய்", "தக்காளி", "வெங்காயம்"]],
+  ["Milk", ["milk", "பால்"]],
+  ["Food", ["food", "hotel", "tea", "coffee", "meal", "lunch", "dinner", "breakfast", "tiffin", "parotta", "சாப்பாடு", "உணவு", "ஹோட்டல்", "டீ", "காபி", "டிபன்", "பரோட்டா"]],
+  ["Groceries", ["grocery", "groceries", "rice", "oil", "sugar", "மளிகை", "அரிசி", "எண்ணெய்", "சர்க்கரை", "பருப்பு"]],
+  ["Petrol", ["petrol", "diesel", "fuel", "பெட்ரோல்", "டீசல்"]],
+  ["Bills", ["bill", "current", "electricity", "recharge", "wifi", "gas", "cylinder", "பில்", "கரண்ட்", "மின்", "ரீசார்ஜ்", "கேஸ்", "சிலிண்டர்"]],
+  ["Medical", ["medical", "medicine", "doctor", "hospital", "tablet", "மருந்து", "மருத்துவ", "டாக்டர்", "ஆஸ்பத்திரி", "மாத்திரை"]],
+  ["Travel", ["travel", "bus", "auto", "train", "taxi", "ticket", "பஸ்", "ஆட்டோ", "ரயில்", "டிக்கெட்", "பயண"]],
+  ["Shopping", ["shopping", "dress", "shirt", "saree", "ஷாப்பிங்", "துணி", "சட்டை", "புடவை", "டிரஸ்"]],
+  ["House", ["house", "home", "வீட்டு", "வீடு"]]
+];
+const VOICE_ACC = [
+  ["upi", ["upi", "gpay", "google pay", "phonepe", "phone pe", "paytm", "ஜிபே", "போன்பே", "யுபிஐ"]],
+  ["bank", ["bank", "card", "வங்கி", "பேங்க்"]],
+  ["cash", ["cash", "கேஷ்", "ரொக்கம்", "கையில்"]]
+];
+function hasWord(low, w) {
+  if (/^[a-z ]+$/.test(w)) return new RegExp("\\b" + w).test(low);
+  return low.indexOf(w) !== -1;
+}
+function parseSpeech(raw) {
+  let s = String(raw).replace(/[\u0BE6-\u0BEF]/g, function (d) { return String(d.charCodeAt(0) - 0x0BE6); });
+  s = s.replace(/(\d),(?=\d)/g, "$1");
+  let low = s.toLowerCase();
+  let out = { amount: 0, cat: "", account: "", detail: "" };
+  let m = low.match(/(\d+(?:\.\d+)?)\s*(thousand|ஆயிரம்|lakh|லட்சம்|hundred|நூறு)?/);
+  let rest = s;
+  if (m) {
+    let mul = { "thousand": 1000, "ஆயிரம்": 1000, "lakh": 100000, "லட்சம்": 100000, "hundred": 100, "நூறு": 100 }[m[2]] || 1;
+    out.amount = rs(Number(m[1]) * mul);
+    rest = s.slice(0, m.index) + " " + s.slice(m.index + m[0].length);
+  }
+  VOICE_CATS.some(function (c) {
+    if (c[1].some(function (w) { return hasWord(low, w); })) { out.cat = c[0]; return true; }
+    return false;
+  });
+  VOICE_ACC.some(function (a) {
+    if (a[1].some(function (w) { return hasWord(low, w); })) { out.account = a[0]; return true; }
+    return false;
+  });
+  rest = rest
+    .replace(/\b(rupees?|rs\.?|bucks|spent|paid|for|by|through|via|in)\b/gi, " ")
+    .replace(/ரூபாய்|ரூபா|ரூ\.?|₹/g, " ")
+    .replace(/\b(upi|gpay|google pay|phone ?pe|paytm|bank|card|cash)\b/gi, " ")
+    .replace(/ஜிபே|போன்பே|யுபிஐ|வங்கி|பேங்க்|கேஷ்|ரொக்கம்|கையில்/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (rest) rest = rest.charAt(0).toUpperCase() + rest.slice(1);
+  out.detail = rest;
+  return out;
+}
+function useSpeech(text) {
+  let p = parseSpeech(text);
+  let msg = t("heard", { x: text });
+  if (p.amount) document.getElementById("amount").value = p.amount;
+  if (p.cat) document.getElementById("cat").value = p.cat;
+  if (p.account) document.getElementById("account").value = p.account;
+  document.getElementById("detail").value = p.detail || (p.cat ? catName(p.cat) : "");
+  msg += "\n" + (p.amount ? t("voiceCheck") : t("noAmount"));
+  document.getElementById("micText").textContent = msg;
+}
+function resetMic() {
+  let b = document.getElementById("micBtn");
+  b.textContent = t("speak");
+  b.classList.remove("on");
+}
+function stopVoice() {
+  if (rec && listening) { try { rec.abort(); } catch (err) {} }
+  listening = false;
+  resetMic();
+}
+function startVoice() {
+  if (!SR) return;
+  if (listening) { try { rec.stop(); } catch (err) {} return; }
+  let txt = document.getElementById("micText");
+  heardSomething = false;
+  rec = new SR();
+  rec.lang = lang === "ta" ? "ta-IN" : "en-IN";
+  rec.interimResults = false;
+  rec.maxAlternatives = 1;
+  rec.onresult = function (ev) {
+    heardSomething = true;
+    useSpeech(ev.results[0][0].transcript);
+  };
+  rec.onerror = function (ev) {
+    if (ev.error !== "aborted") txt.textContent = t("voiceErr");
+  };
+  rec.onend = function () {
+    if (!heardSomething && txt.textContent === t("voiceHint")) txt.textContent = t("voiceErr");
+    listening = false;
+    resetMic();
+  };
+  try {
+    rec.start();
+    listening = true;
+    let b = document.getElementById("micBtn");
+    b.textContent = t("listening");
+    b.classList.add("on");
+    txt.textContent = t("voiceHint");
+  } catch (err) {
+    listening = false;
+    resetMic();
+    txt.textContent = t("voiceErr");
+  }
+}
+
+/* ================= v21: language and dark mode ================= */
+function fillCats(sel) {
+  let v = sel.value;
+  sel.textContent = "";
+  CATS.forEach(function (c) {
+    let o = document.createElement("option");
+    o.value = c;
+    o.textContent = catName(c);
+    sel.appendChild(o);
+  });
+  if (v) sel.value = v;
+}
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.title = t("app");
+  document.querySelectorAll("[data-t]").forEach(function (el) { el.textContent = t(el.getAttribute("data-t")); });
+  document.querySelectorAll("[data-tp]").forEach(function (el) { el.placeholder = t(el.getAttribute("data-tp")); });
+  fillCats(document.getElementById("cat"));
+  fillCats(document.getElementById("fxCat"));
+  document.getElementById("langBtn").textContent = lang === "ta" ? "English" : "தமிழ்";
+  document.getElementById("sheetTitle").textContent = t(editIndex >= 0 ? "editEntry" : "newEntry");
+  if (!listening) resetMic();
+  showAll();
+  showLoans();
+  showFixed();
+  showGoals();
+  showPinCard();
+  showRemindCard();
+  showBackupInfo();
+  showDataCheck();
+  applyDark();
+  showHello();
+}
+function toggleLang() {
+  lang = lang === "ta" ? "en" : "ta";
+  localStorage.setItem("lang", lang);
+  applyLang();
+}
+function applyDark() {
+  let d = localStorage.getItem("dark") === "1";
+  document.documentElement.classList.toggle("dark", d);
+  document.getElementById("darkBtn").textContent = d ? t("darkOff") : t("darkOn");
+  document.getElementById("themeColor").setAttribute("content", d ? "#0f1220" : "#4f46e5");
+}
+
+function toggleDark() {
+  localStorage.setItem("dark", localStorage.getItem("dark") === "1" ? "0" : "1");
+  applyDark();
+}
+
+/* ================= data check ================= */
+function showDataCheck() {
+  let standalone = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches;
+  document.getElementById("dataCheck").textContent = t("dataCheck", {
+    n: entries.length, k: localStorage.length,
+    m: standalone ? t("modeApp") : t("modeBrowser"),
+    w: location.host + location.pathname
+  }) + (entriesUnreadable ? " ⚠️" : "");
+}
+
+/* ================= pages ================= */
+/* ================= v23: three pages and settings ================= */
+const PAGES = ["home", "acc", "plans"];
+const PAGE_EL = { home: "pageHome", acc: "pageAcc", plans: "pagePlans" };
+const TAB_EL = { home: "tabHome", acc: "tabAcc", plans: "tabPlans" };
+let curPage = "home";
+function showPage(name, keepScroll) {
+  if (PAGES.indexOf(name) === -1) name = "home";
+  let from = PAGES.indexOf(curPage);
+  let to = PAGES.indexOf(name);
+  PAGES.forEach(function (p) {
+    let el = document.getElementById(PAGE_EL[p]);
+    el.classList.remove("show", "inR", "inL");
+    document.getElementById(TAB_EL[p]).classList.toggle("active", p === name);
+  });
+  let el = document.getElementById(PAGE_EL[name]);
+  el.classList.add("show");
+  if (to !== from) { void el.offsetWidth; el.classList.add(to > from ? "inR" : "inL"); }
+  document.getElementById("tabInd").style.transform = "translateX(" + (to * 100) + "%)";
+  document.body.classList.toggle("onHome", name === "home");
+  curPage = name;
+  showAll();
+  if (name === "plans") { showLoans(); showFixed(); showGoals(); }
+  if (!keepScroll) window.scrollTo(0, 0);
+}
+let openPanelId = "";
+function openPanel(id) {
+  closeSheet();
+  showAll();
+  showLoans(); showFixed(); showGoals();
+  if (id === "setPanel") { showPinCard(); showRemindCard(); showBackupInfo(); showDataCheck(); }
+  let el = document.getElementById(id);
+  if (!el) return;
+  if (!openPanelId) { try { history.pushState({ panel: id }, ""); } catch (err) {} }
+  document.querySelectorAll(".setPanel.open").forEach(function (p) { p.classList.remove("open"); });
+  el.scrollTop = 0;
+  el.classList.add("open");
+  openPanelId = id;
+  document.body.classList.add("panelOpen");
+}
+function hidePanels() {
+  document.querySelectorAll(".setPanel.open").forEach(function (p) { p.classList.remove("open"); });
+  openPanelId = "";
+  document.body.classList.remove("panelOpen");
+}
+function closePanel() {
+  if (history.state && history.state.panel) { history.back(); } else { hidePanels(); }
+}
+function openSettings() { openPanel("setPanel"); }
+function closeSettings() { hidePanels(); }
+
+/* ================= start ================= */
+let missingDate = false;
+entries.forEach(function (e) { if (!e.date) { e.date = today(); missingDate = true; } });
+if (missingDate) saveToPhone(); else autoCopy();
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+
+document.getElementById("date").value = today();
+document.getElementById("month").value = today().slice(0, 7);
+document.getElementById("lnDate").value = today();
+document.getElementById("budget").value = localStorage.getItem("budget") || "";
+
+document.getElementById("month").onchange = showAll;
+document.getElementById("repMonth").onchange = function () {
+  if (!this.value) return;
+  document.getElementById("month").value = this.value;
+  showAll();
+};
+document.getElementById("saveBtn").onclick = function () { addEntry("save"); };
+document.getElementById("spendBtn").onclick = function () { addEntry("spend"); };
+document.getElementById("setBudget").onclick = function () {
+  let v = document.getElementById("budget").value;
+  localStorage.setItem("budget", v);
+  showAll();
+  alert(v ? t("budgetSet", { v: v }) : t("budgetRemoved"));
+};
+document.getElementById("search").oninput = showAll;
+document.getElementById("openBtn").onclick = newEntry;
+document.getElementById("shade").onclick = closeSheet;
+document.getElementById("closeBtn").onclick = closeSheet;
+document.getElementById("backupBtn").onclick = function () { makeBackup("share"); };
+document.getElementById("downloadBtn").onclick = function () { makeBackup("download"); };
+document.getElementById("bkNagGo").onclick = function () { makeBackup("share"); };
+document.getElementById("bkNagLater").onclick = function () { localStorage.setItem("bkNagShown", today()); checkBackupNag(); };
+document.getElementById("copyGo").onclick = restoreCopy;
+document.getElementById("copyBtn").onclick = restoreCopy;
+document.getElementById("copyNo").onclick = function () { localStorage.setItem("copyOfferNo", today()); checkCopyOffer(); };
+document.getElementById("autoBk").onchange = function () { localStorage.setItem("autoBackup", this.value); localStorage.removeItem("bkNagShown"); showBackupInfo(); checkBackupNag(); };
+document.getElementById("restoreBtn").onclick = function () { document.getElementById("restoreFile").click(); };
+document.getElementById("restoreFile").onchange = function () {
+  if (this.files[0]) restoreBackup(this.files[0]);
+  this.value = "";
+};
+document.getElementById("lnAdd").onclick = addLoan;
+document.getElementById("fxAdd").onclick = saveFixed;
+document.getElementById("fxCancel").onclick = clearFixedForm;
+document.getElementById("gAdd").onclick = addGoal;
+document.getElementById("pinSet").onclick = setPin;
+document.getElementById("pinRemove").onclick = removePin;
+document.getElementById("pinLockNow").onclick = lockApp;
+document.getElementById("forgotPin").onclick = forgotPin;
+document.getElementById("waBtn").onclick = shareWhatsApp;
+document.getElementById("shareBtn").onclick = shareOther;
+document.getElementById("repWa").onclick = shareWhatsApp;
+document.getElementById("repShare").onclick = shareOther;
+document.getElementById("remindSet").onclick = setReminder;
+document.getElementById("remindOff").onclick = reminderOff;
+document.getElementById("remAdd").onclick = function () { remindDone(); newEntry(); };
+document.getElementById("remClose").onclick = remindDone;
+document.getElementById("langBtn").onclick = toggleLang;
+document.getElementById("darkBtn").onclick = toggleDark;
+document.getElementById("tabHome").onclick = function () { showPage("home"); };
+document.getElementById("tabAcc").onclick = function () { showPage("acc"); };
+document.getElementById("tabPlans").onclick = function () { showPage("plans"); };
+document.getElementById("gearBtn").onclick = openSettings;
+document.querySelectorAll("[data-open]").forEach(function (b) { b.onclick = function () { openPanel(b.getAttribute("data-open")); }; });
+document.querySelectorAll(".panelClose").forEach(function (b) { b.onclick = closePanel; });
+document.getElementById("seeAll").onclick = function () {
+  document.getElementById("month").value = today().slice(0, 7);
+  document.getElementById("search").value = "";
+  openPanel("pEntries");
+};
+window.addEventListener("popstate", function () { if (openPanelId) hidePanels(); });
+if (SR) {
+  document.getElementById("micBtn").onclick = startVoice;
+} else {
+  document.getElementById("micBtn").style.display = "none";
+  document.getElementById("micText").style.display = "none";
+}
+
+buildKeypad();
+document.addEventListener("visibilitychange", function () {
+  if (document.hidden) {
+    hiddenAt = Date.now();
+    stopVoice();
+  } else {
+    if (hiddenAt && Date.now() - hiddenAt > 30000) lockApp();
+    if (runFixed()) showAll();
+    showFixed();
+    checkReminder();
+  }
+});
+setInterval(checkReminder, 60000);
+
+runFixed();
+applyDark();
+fillCats(document.getElementById("cat"));
+fillCats(document.getElementById("fxCat"));
+document.getElementById("fxCat").value = "Bills";
+applyLang();
+</script>
+
+</body>
+</html>
