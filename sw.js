@@ -1,7 +1,7 @@
 /* Lets the app open without internet.
    Online: always the newest version. Offline or very slow: the saved version. */
 const PREFIX = "money-control-";
-const CACHE = PREFIX + "v28";
+const CACHE = PREFIX + "v29";
 const FILES = ["./", "manifest.json", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", function (ev) {
