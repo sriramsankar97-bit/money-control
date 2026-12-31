@@ -1020,6 +1020,14 @@ body .sum b, body .tiles.three .tile b { font-size: clamp(0.8rem, 4.3vw, 1.35rem
 body .tiles.three .tile { padding-left: 4px; padding-right: 4px; }
 body .heroAmt { font-size: clamp(1.8rem, 11.5vw, 3.2rem); white-space: nowrap; letter-spacing: -0.03em; overflow-wrap: normal; }
 body .tile2:not(.wide) .t2v { font-size: clamp(1rem, 5.3vw, 1.6rem); letter-spacing: -0.02em; }
+/* the name sits lower on the page, large and gold, so it is easy to see and reach */
+body .appHead { margin-top: calc(4px + 5vh); }
+body.onHome .appHead { margin-top: -12px; padding-top: calc(16px + 5vh + env(safe-area-inset-top, 0px)); padding-bottom: 12px; }
+.nameBig, .nameSub { display: block; }
+.nameBig { font-size: 2.3rem; line-height: 1.25; letter-spacing: -0.01em; color: #a3560a; -webkit-text-fill-color: currentColor; }
+.onHome .nameBig, html.dark .nameBig { color: #fbbf24; }
+.nameSub { font-size: 1rem; line-height: 1.5; font-weight: 600; letter-spacing: 0.14em; opacity: 0.9; }
+html[lang="ta"] .nameSub { letter-spacing: 0; }
 </style>
 <script>
 if (localStorage.getItem("pinHash") || localStorage.getItem("pin")) document.documentElement.classList.add("locked");
@@ -1056,7 +1064,7 @@ if (localStorage.getItem("dark") === "1") document.documentElement.classList.add
 <div class="appHead">
   <div class="headText">
     <div class="hello" id="helloLine"></div>
-    <h1 data-t="app">Sriram Money Control</h1>
+    <h1><span class="nameBig" data-t="nameBig">Sriram</span><span class="nameSub" data-t="nameSub">Money Control</span></h1>
   </div>
   <button id="gearBtn" class="gearBtn" aria-label="Settings">⚙️</button>
 </div>
@@ -1704,6 +1712,7 @@ Object.assign(L.ta, {
 });
 /* ================= v25: words for category budgets ================= */
 Object.assign(L.en, {
+  nameBig: "Sriram", nameSub: "Money Control",
   cbH: "🏷️ Category Budget", cbNote: "Choose a category and its monthly limit:", cbPh: "Limit (e.g. 3000)", cbSet: "✔ Set limit",
   cbNone: "No category limits yet", cbLeft: "₹{s} of ₹{b} spent · ₹{l} left", cbOver: "⚠️ ₹{s} of ₹{b} spent · ₹{x} over",
   cbSaved: "✔ {c} limit: ₹{b} a month", cbDel: "Remove the {c} limit?",
@@ -1711,6 +1720,7 @@ Object.assign(L.en, {
   ts_cbOver1: "🚨 {c} is over its limit", ts_cbOver: "🚨 {n} categories over the limit"
 });
 Object.assign(L.ta, {
+  nameBig: "ஸ்ரீராம்", nameSub: "பணக் கணக்கு",
   cbH: "🏷️ வகை வாரி பட்ஜெட்", cbNote: "வகையையும் அதன் மாத வரம்பையும் தேர்ந்தெடுங்கள்:", cbPh: "வரம்பு (எ.கா. 3000)", cbSet: "✔ வரம்பு அமை",
   cbNone: "இன்னும் வகை வரம்பு இல்லை", cbLeft: "₹{b}-ல் ₹{s} செலவு · ₹{l} மீதி", cbOver: "⚠️ ₹{b}-ல் ₹{s} செலவு · ₹{x} அதிகம்",
   cbSaved: "✔ {c} வரம்பு: மாதம் ₹{b}", cbDel: "{c} வரம்பை நீக்கவா?",
