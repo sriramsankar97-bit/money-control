@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sriram Money Control</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#4f46e5" id="themeColor">
+<meta name="theme-color" content="#1f2026" id="themeColor">
 <style>
 * { box-sizing: border-box; }
 
@@ -908,32 +908,22 @@ html.dark .sep { background: #262b47; }
 .homeBody .bkCard .remindBtns button { padding: 9px 8px; font-size: 0.98rem; }
 .cMove { color: #0369a1; }
 html.dark .cMove { color: #7dd3fc; }
-/* soft colours behind every page, instead of plain white */
-:root {
-  --sky: radial-gradient(85vw 60vw at 100% 22%, rgba(244, 114, 182, 0.42), transparent 70%),
-    radial-gradient(95vw 70vw at 0% 55%, rgba(56, 189, 248, 0.40), transparent 70%),
-    radial-gradient(90vw 70vw at 95% 95%, rgba(251, 191, 36, 0.36), transparent 70%),
-    linear-gradient(165deg, #dcdcff 0%, #ecdcff 45%, #ffe4ee 100%);
-}
-html.dark {
-  --sky: radial-gradient(85vw 60vw at 100% 22%, rgba(192, 38, 211, 0.30), transparent 70%),
-    radial-gradient(95vw 70vw at 0% 55%, rgba(14, 165, 233, 0.24), transparent 70%),
-    radial-gradient(90vw 70vw at 95% 95%, rgba(20, 184, 166, 0.24), transparent 70%),
-    linear-gradient(165deg, #14163a 0%, #0f1230 50%, #0b1024 100%);
-}
+/* light grey (or near black) behind every page, instead of plain white */
+:root { --sky: linear-gradient(165deg, #f4f5f7 0%, #e6e8ec 55%, #d8dbe1 100%); --ink: linear-gradient(135deg, #2f3138, #0b0c0f); }
+html.dark { --sky: linear-gradient(165deg, #1c1d22 0%, #101114 55%, #060607 100%); }
 body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--sky); pointer-events: none; }
 .setPanel, html.dark .setPanel, .sheet, html.dark .sheet { background: var(--sky); }
 .setBody > .dataCheck { color: #3f4466; }
 html.dark .setBody > .dataCheck { color: #c3c8e6; }
 /* welcome screen: shown alone when the app opens. CSS hides it by itself, so it can never stay stuck. */
 #welcome { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-  padding: 24px; text-align: center; color: #fbbf24; background: radial-gradient(circle at 50% 38%, #1e3a5f, #0b1626 70%);
+  padding: 24px; text-align: center; color: #fbbf24; background: radial-gradient(circle at 50% 38%, #34363d, #08090a 70%);
   animation: welcomeOut 0.4s ease 1.7s forwards; }
 #welcome.skip { display: none; }
 #welcome .wLine { width: 4.5rem; height: 4px; margin-top: 8px; border-radius: 4px; background: linear-gradient(90deg, #f59e0b, #fde68a); animation: welcomeIn 0.5s ease 0.4s both; }
 #welcome .wText { font-size: 1.9rem; font-weight: 800; line-height: 1.3; animation: welcomeIn 0.5s ease 0.15s both; }
 #welcome .wName { font-size: 2.6rem; font-weight: 800; line-height: 1.3; color: white; animation: welcomeIn 0.5s ease 0.3s both; }
-#welcome .wApp { margin-top: 14px; font-size: 1rem; color: #9fb3c8; animation: welcomeIn 0.5s ease 0.45s both; }
+#welcome .wApp { margin-top: 14px; font-size: 1rem; color: #b6b9c1; animation: welcomeIn 0.5s ease 0.45s both; }
 @keyframes welcomeIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 @keyframes welcomeOut { to { opacity: 0; visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { #welcome > * { animation: none !important; } }
@@ -954,6 +944,82 @@ html.dark .modeRow button.on { background: #3a4170; color: white; }
 .sheet.moving .onlyMove { display: block; }
 .sheet .btns #moveBtn { background: linear-gradient(135deg, #0ea5e9, #0369a1); }
 #copyList button { width: 100%; margin-top: 8px; padding: 12px; border-radius: 12px; background: #6a1b9a; color: white; font-size: 1rem; }
+
+/* ================= v26: black and white, with a little colour ================= */
+.g1 { --c: #c2410c; } .g2 { --c: #4338ca; } .g3 { --c: #047857; } .g4 { --c: #7e22ce; }
+.g5 { --c: #0369a1; } .g6 { --c: #be185d; } .g7 { --c: #be123c; } .g8 { --c: #0f766e; }
+html.dark .g1 { --c: #fb923c; } html.dark .g2 { --c: #a5b4fc; } html.dark .g3 { --c: #34d399; } html.dark .g4 { --c: #d8b4fe; }
+html.dark .g5 { --c: #38bdf8; } html.dark .g6 { --c: #f472b6; } html.dark .g7 { --c: #fb7185; } html.dark .g8 { --c: #2dd4bf; }
+.tile2 { background: white; color: #17181c; border-left: 7px solid var(--c); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12); }
+html.dark .tile2 { background: #1c1d22; color: #f3f4f6; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5); }
+.tile2::before { background: var(--c); opacity: 0.15; }
+.tile2::after, .tile2 .t2v { color: var(--c); }
+.calIcon { color: #17181c; box-shadow: 0 0 0 1px #d8dbe1; }
+
+.hero { background: linear-gradient(180deg, #1f2026, #08090b); }
+.onHome .appHead, html.dark .onHome .appHead { background: #1f2026; }
+.chip, .heroMonth { background: rgba(255, 255, 255, 0.12); }
+.appHead h1, .appHead .hello { background: none; color: #17181c; -webkit-text-fill-color: currentColor; }
+.appHead .hello { color: #565962; }
+html.dark .appHead h1, .onHome .appHead h1, html.dark .onHome .appHead h1 { background: none; color: white; -webkit-text-fill-color: white; }
+html.dark .appHead .hello, .onHome .appHead .hello { color: #c6c8cf; }
+.pageTitle { color: #17181c; }
+html.dark .pageTitle { color: #f3f4f6; }
+html.dark .gearBtn { background: #2a2b31; }
+
+.setHead, .sheetHead { background: var(--ink); }
+.card h3 { color: #17181c; }
+html.dark .card { background: #1c1d22; }
+html.dark .card h3 { color: #f3f4f6; }
+html.dark .tabBar { background: rgba(28, 29, 34, 0.94); }
+.tab { color: #4a4d55; }
+html.dark .tab { color: #c6c8cf; }
+.tab.active, html.dark .tab.active { color: white; }
+.tabInd { background: var(--ink); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3); }
+html.dark .tabInd { background: #43454e; }
+.floatAdd { background: var(--ink); border: 1.5px solid rgba(255, 255, 255, 0.45); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35); }
+
+/* chart, report and goal cards keep white text, on black */
+.catCard, html.dark .catCard, .monCard, html.dark .monCard, .repCard, html.dark .repCard, .goalCard, html.dark .goalCard { background: linear-gradient(150deg, #33353c, #101114); }
+.catCard h3, .monCard h3, .repCard h3, .goalCard h3, .remindCard h3, .bkCard h3, .copyCard h3,
+html.dark .catCard h3, html.dark .monCard h3, html.dark .repCard h3, html.dark .goalCard h3 { color: white; }
+.bkCard, html.dark .bkCard { background: linear-gradient(150deg, #33353c, #101114); border-left: 7px solid #34d399; }
+
+.rIcon { background: #eceef1; }
+html.dark .rIcon { background: #2a2b31; }
+.recent li, .cbRow { border-bottom-color: #e6e8ec; }
+html.dark .recent li, html.dark .cbRow { border-bottom-color: #303138; }
+.sumRow { background: #f0f1f4; }
+html.dark .sumRow { background: #27282e; }
+html.dark .sum { border-left-color: #3a3b43; }
+.seeAllBtn { background: #e6e8ec; color: #17181c; }
+html.dark .seeAllBtn { background: #2f3037; color: white; }
+.ring { --track: #e3e5ea; }
+html.dark .ring { --track: #35363e; }
+html.dark .ringHole { background: #1c1d22; }
+html.dark .topCats .catRow { background: #27282e; }
+html.dark .topCats .catBar { background: #3a3b43; }
+.modeRow { background: #dfe1e6; }
+.modeRow button { color: #4a4d55; }
+.modeRow button.on { color: #17181c; }
+html.dark .modeRow { background: #27282e; }
+html.dark .modeRow button.on { background: #4a4c55; }
+html.dark input, html.dark select, html.dark .sheet input, html.dark .sheet select { background: #26272d; border-color: #43454e; }
+html.dark th { background: #27282e; }
+.micBtn, .pillBtn, .addRowBtn, .p2, .bkBtn.b4, #copyList button { background: var(--ink); color: white; }
+html.dark .micBtn, html.dark .pillBtn, html.dark .addRowBtn, html.dark .p2, html.dark .bkBtn.b4, html.dark #copyList button { background: #43454e; color: white; }
+.micBtn.on, html.dark .micBtn.on { background: #dc2626; }
+#lock { background: linear-gradient(165deg, #2b2d33, #060607); }
+body .hero, html.dark body .hero { background: linear-gradient(180deg, #1f2026, #08090b) !important; }
+body .hole, html.dark body .hole { background: #1c1d22; }
+body #langBtn { background: var(--ink); }
+html.dark body #langBtn, html.dark body #darkBtn { background: #43454e; }
+/* amounts stay on one line */
+body .sum { min-width: 0; padding-left: 4px; padding-right: 4px; }
+body .sum b, body .tiles.three .tile b { font-size: clamp(0.8rem, 4.3vw, 1.35rem); white-space: nowrap; letter-spacing: -0.03em; overflow-wrap: normal; }
+body .tiles.three .tile { padding-left: 4px; padding-right: 4px; }
+body .heroAmt { font-size: clamp(1.8rem, 11.5vw, 3.2rem); white-space: nowrap; letter-spacing: -0.03em; overflow-wrap: normal; }
+body .tile2:not(.wide) .t2v { font-size: clamp(1rem, 5.3vw, 1.6rem); letter-spacing: -0.02em; }
 </style>
 <script>
 if (localStorage.getItem("pinHash") || localStorage.getItem("pin")) document.documentElement.classList.add("locked");
@@ -3355,7 +3421,7 @@ function applyDark() {
   let d = localStorage.getItem("dark") === "1";
   document.documentElement.classList.toggle("dark", d);
   document.getElementById("darkBtn").textContent = d ? t("darkOff") : t("darkOn");
-  document.getElementById("themeColor").setAttribute("content", d ? "#0f1220" : "#4f46e5");
+  document.getElementById("themeColor").setAttribute("content", "#1f2026");
 }
 
 function toggleDark() {
