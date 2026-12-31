@@ -908,6 +908,21 @@ html.dark .sep { background: #262b47; }
 .homeBody .bkCard .remindBtns button { padding: 9px 8px; font-size: 0.98rem; }
 .cMove { color: #0369a1; }
 html.dark .cMove { color: #7dd3fc; }
+#welcome { position: fixed; z-index: 40; left: 50%; top: 38%; width: min(82vw, 22rem); padding: 24px 18px; border-radius: 26px; text-align: center;
+  color: white; background: linear-gradient(135deg, #4f46e5, #c026d3); box-shadow: 0 18px 50px rgba(40, 46, 110, 0.45);
+  opacity: 0; visibility: hidden; transform: translate(-50%, -50%) scale(0.85); transition: opacity 0.3s, transform 0.3s, visibility 0.3s; pointer-events: none; }
+#welcome.show { opacity: 1; visibility: visible; transform: translate(-50%, -50%) scale(1); }
+#welcome div { font-size: 2.8rem; line-height: 1.1; }
+#welcome b { display: block; font-size: 1.4rem; margin-top: 8px; }
+.locked #welcome { display: none; }
+@media (prefers-reduced-motion: reduce) { #welcome { transition: none; } }
+.cbRow { padding: 12px 0; border-bottom: 1px solid #f0f1f7; }
+html.dark .cbRow { border-bottom-color: #262b47; }
+.cbTop { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.cbTop span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.cbTop button { flex: none; }
+.cbRow .catBar { margin: 8px 0 6px; }
+.cbRow small { font-size: 0.92rem; font-weight: 600; }
 .modeRow { display: flex; gap: 6px; padding: 5px; margin-bottom: 12px; border-radius: 16px; background: #eceefa; }
 .modeRow button { flex: 1; min-width: 0; padding: 11px 6px; border-radius: 12px; background: none; color: #4b5078; font-size: 1.02rem; font-weight: 700; }
 .modeRow button.on { background: white; color: #4338ca; box-shadow: 0 2px 8px rgba(40, 46, 110, 0.18); }
@@ -1089,6 +1104,17 @@ if (localStorage.getItem("dark") === "1") document.documentElement.classList.add
     <input id="budget" type="number" inputmode="numeric" data-tp="budgetPh" placeholder="Budget (e.g. 10000)">
     <button id="setBudget" class="setBtn" data-t="set">✔ Set</button>
   </div>
+</div>
+<div class="card" id="cbCard">
+  <h3 data-t="cbH">🏷️ Category Budget</h3>
+  <div class="note" id="cbMonth"></div>
+  <div id="cbList"></div>
+  <div class="note" style="margin-top:14px" data-t="cbNote"></div>
+  <div class="row">
+    <select id="cbCat"></select>
+    <input id="cbAmount" type="number" inputmode="decimal" step="any" data-tp="cbPh">
+  </div>
+  <button id="cbSet" class="addRowBtn" data-t="cbSet"></button>
 </div>
   </div>
 </div>
@@ -1303,6 +1329,7 @@ if (localStorage.getItem("dark") === "1") document.documentElement.classList.add
 
 <button class="floatAdd" id="openBtn" data-t="newEntry">➕ New Entry</button>
 <div id="toast"></div>
+<div id="welcome" role="status"><div>👋</div><b id="welcomeText"></b></div>
 
 <div class="shade" id="shade"></div>
 
@@ -1364,7 +1391,7 @@ const L = {
     monthAcc: "📅 Month Account", save: "Income", spend: "Spend", balance: "Balance",
     waBtn: "💬 Send on WhatsApp", shareBtn: "📤 Share Report",
     budgetH: "🎯 Monthly Budget", budgetPh: "Budget (e.g. 10000)", set: "✔ Set",
-    budgetNone: "Type your monthly budget above.",
+    budgetNone: "Type your monthly budget below.",
     budgetOver: "⚠️ Over budget by ₹{x} (spent ₹{s} of ₹{b})",
     budgetLeft: "Spent ₹{s} of ₹{b} ({p}%). ₹{l} left.",
     budgetSet: "Budget set: ₹{v}", budgetRemoved: "Budget removed",
@@ -1454,7 +1481,7 @@ const L = {
     monthAcc: "📅 மாதக் கணக்கு", save: "வரவு", spend: "செலவு", balance: "மீதி",
     waBtn: "💬 WhatsApp-ல் அனுப்பு", shareBtn: "📤 அறிக்கை பகிர்",
     budgetH: "🎯 மாத பட்ஜெட்", budgetPh: "பட்ஜெட் (எ.கா. 10000)", set: "✔ அமை",
-    budgetNone: "மேலே உங்கள் மாத பட்ஜெட்டை எழுதுங்கள்.",
+    budgetNone: "கீழே உங்கள் மாத பட்ஜெட்டை எழுதுங்கள்.",
     budgetOver: "⚠️ பட்ஜெட்டை விட ₹{x} அதிகம் (₹{b}-ல் ₹{s} செலவு)",
     budgetLeft: "₹{b}-ல் ₹{s} செலவு ({p}%). ₹{l} மீதி.",
     budgetSet: "பட்ஜெட் அமைந்தது: ₹{v}", budgetRemoved: "பட்ஜெட் நீக்கப்பட்டது",
@@ -1573,6 +1600,24 @@ Object.assign(L.ta, {
   ts_ma: "{m} மீதி", ts_six: "6 மாதச் செலவு", ts_goal: "சேமிப்பு · {n} இலக்குகள்", ts_loan: "வர வேண்டியது · தர ₹{o}",
   ts_fixed: "ஒவ்வொரு மாதமும் · {n}", rHead: "📑 மாத முடிவு அறிக்கை"
 });
+/* ================= v25: words for category budgets ================= */
+Object.assign(L.en, {
+  welcome: "Welcome, Sriram!", welcomeBack: "Welcome back, Sriram!",
+  cbH: "🏷️ Category Budget", cbNote: "Choose a category and its monthly limit:", cbPh: "Limit (e.g. 3000)", cbSet: "✔ Set limit",
+  cbNone: "No category limits yet", cbLeft: "₹{s} of ₹{b} spent · ₹{l} left", cbOver: "⚠️ ₹{s} of ₹{b} spent · ₹{x} over",
+  cbSaved: "✔ {c} limit: ₹{b} a month", cbDel: "Remove the {c} limit?",
+  cbNear: "⚠️ {c}: {p}% of the limit used. ₹{l} left.", cbCrossed: "🚨 {c}: over the limit by ₹{x}",
+  ts_cbOver1: "🚨 {c} is over its limit", ts_cbOver: "🚨 {n} categories over the limit"
+});
+Object.assign(L.ta, {
+  welcome: "வணக்கம், ஸ்ரீராம்!", welcomeBack: "மீண்டும் வருக, ஸ்ரீராம்!",
+  cbH: "🏷️ வகை வாரி பட்ஜெட்", cbNote: "வகையையும் அதன் மாத வரம்பையும் தேர்ந்தெடுங்கள்:", cbPh: "வரம்பு (எ.கா. 3000)", cbSet: "✔ வரம்பு அமை",
+  cbNone: "இன்னும் வகை வரம்பு இல்லை", cbLeft: "₹{b}-ல் ₹{s} செலவு · ₹{l} மீதி", cbOver: "⚠️ ₹{b}-ல் ₹{s} செலவு · ₹{x} அதிகம்",
+  cbSaved: "✔ {c} வரம்பு: மாதம் ₹{b}", cbDel: "{c} வரம்பை நீக்கவா?",
+  cbNear: "⚠️ {c}: வரம்பில் {p}% செலவு. ₹{l} மீதி.", cbCrossed: "🚨 {c}: வரம்பை விட ₹{x} அதிகம்",
+  ts_cbOver1: "🚨 {c} வரம்பைத் தாண்டியது", ts_cbOver: "🚨 {n} வகைகள் வரம்பைத் தாண்டின"
+});
+
 /* ================= v24: words ================= */
 Object.assign(L.en, {
   afterLoans: "🤝 After loans", afterFixed: "🔁 After fixed costs",
@@ -1652,6 +1697,7 @@ let loans = getJSON("loans", []);
 let fixed = getJSON("fixed", []);
 let fixedDone = getJSON("fixedDone", {});
 let goals = getJSON("goals", []);
+let catBudgets = getJSON("catBudgets", {});
 let pinTyped = "";
 let hiddenAt = 0;
 let remindShowing = false;
@@ -1806,6 +1852,7 @@ function showAll() {
   document.getElementById("monthLeft").textContent = inr(mSave - mSpend);
   showDayTable(month);
   showBudget(mSpend);
+  showCatBudgets(month);
   showChart(month);
   showMonths(month);
   showReport(month);
@@ -1927,6 +1974,10 @@ function showTiles() {
   let sm = monthStats(sel);
   let b = Number(localStorage.getItem("budget")) || 0;
   setTile("bud", b ? Math.round(sm.spend * 100 / b) + "%" : "–", b ? t("ts_bud", { b: b }) : t("ts_budNone"));
+  let over = limitedCats().filter(function (c) { return rs(sm.cats[c] || 0) > catLimit(c); });
+  if (over.length) document.querySelectorAll('[data-ts="bud"]').forEach(function (el) {
+    el.textContent = over.length === 1 ? t("ts_cbOver1", { c: catName(over[0]) }) : t("ts_cbOver", { n: over.length });
+  });
   let tc = topCats(sm, 1)[0];
   setTile("cat", tc ? catName(tc) : "–", tc ? t("ts_cat", { x: rs(sm.cats[tc]) }) : t("noSpend"));
   setTile("ent", String(sm.count), t(sm.count === 1 ? "ts_ent1" : "ts_ent", { m: monthName(sel) }));
@@ -1947,6 +1998,15 @@ function showTiles() {
   tile.classList.toggle("g7", showOwe);
   tile.classList.toggle("g1", !showOwe);
   setTile("fixed", inr(fixedTotal()), t(fixed.length === 1 ? "ts_fixed1" : "ts_fixed", { n: fixed.length }));
+}
+/* short greeting when the app opens or is unlocked; it goes away by itself and never blocks taps */
+function showWelcome() {
+  if (document.documentElement.classList.contains("locked")) return;
+  let el = document.getElementById("welcome");
+  document.getElementById("welcomeText").textContent = t(entries.length ? "welcomeBack" : "welcome");
+  el.classList.add("show");
+  clearTimeout(showWelcome.timer);
+  showWelcome.timer = setTimeout(function () { el.classList.remove("show"); }, 1600);
 }
 function showHello() {
   let s = "";
@@ -2012,6 +2072,7 @@ function addEntry(type) {
 
   let item = { type: type, amount: rs(amount), detail: detail, account: account, cat: cat, date: date };
   if (type === "transfer") { item.account = document.getElementById("moveDir").value; delete item.cat; }
+  let before = catSpent(cat, date.slice(0, 7));
   let at = editing ? entries.indexOf(editing) : -1;
   if (at >= 0) {
     if (editing.fixed) item.fixed = editing.fixed;
@@ -2024,6 +2085,7 @@ function addEntry(type) {
   document.getElementById("month").value = date.slice(0, 7);
   showAll();
   closeSheet();
+  if (type === "spend") warnCatBudget(cat, date.slice(0, 7), before);
 }
 
 function deleteEntry(e) {
@@ -2169,9 +2231,80 @@ function showChart(month) {
   pie.style.background = "conic-gradient(" + parts.join(", ") + ")";
 }
 
+/* ================= v25: category budgets ================= */
+const SPEND_CATS = CATS.filter(function (c) { return c !== "Salary / Income"; });
+function catLimit(c) { return Number(catBudgets[c]) || 0; }
+function limitedCats() { return SPEND_CATS.filter(function (c) { return catLimit(c) > 0; }); }
+function catSpent(c, month) { return rs(monthStats(month).cats[c] || 0); }
+function showCatBudgets(month) {
+  document.getElementById("cbMonth").textContent = "📅 " + monthName(month);
+  let box = document.getElementById("cbList");
+  box.textContent = "";
+  let cats = monthStats(month).cats;
+  let list = limitedCats();
+  list.forEach(function (c) {
+    let b = catLimit(c), spent = rs(cats[c] || 0);
+    let pct = Math.round(spent * 100 / b);
+    let row = document.createElement("div");
+    row.className = "cbRow";
+    let top = document.createElement("div");
+    top.className = "cbTop";
+    let name = document.createElement("span");
+    name.textContent = (CAT_ICON[c] || "📦") + " " + catName(c) + " · " + pct + "%";
+    top.appendChild(name);
+    top.appendChild(makeBtn("✏️", "del edit", function () {
+      document.getElementById("cbCat").value = c;
+      document.getElementById("cbAmount").value = b;
+      document.getElementById("cbAmount").focus();
+    }));
+    top.appendChild(makeBtn("🗑️", "del", function () {
+      if (!confirm(t("cbDel", { c: catName(c) }))) return;
+      delete catBudgets[c];
+      savePart("catBudgets", catBudgets);
+      showAll();
+    }));
+    let bar = document.createElement("div");
+    bar.className = "catBar";
+    let fill = document.createElement("div");
+    fill.style.width = Math.min(pct, 100) + "%";
+    fill.style.background = spent > b ? "#e11d48" : (pct >= 80 ? "#f59e0b" : "#10b981");
+    bar.appendChild(fill);
+    let info = document.createElement("small");
+    info.className = spent > b ? "cBad" : (pct >= 80 ? "cWarn" : "cGood");
+    info.textContent = spent > b ? t("cbOver", { s: spent, b: b, x: rs(spent - b) }) : t("cbLeft", { s: spent, b: b, l: rs(b - spent) });
+    row.appendChild(top);
+    row.appendChild(bar);
+    row.appendChild(info);
+    box.appendChild(row);
+  });
+  if (!list.length) {
+    let none = document.createElement("div");
+    none.className = "cMuted";
+    none.textContent = t("cbNone");
+    box.appendChild(none);
+  }
+}
+function setCatBudget() {
+  let c = document.getElementById("cbCat").value;
+  let n = rs(document.getElementById("cbAmount").value);
+  if (!(n > 0)) { alert(t("needAmount")); return; }
+  catBudgets[c] = n;
+  savePart("catBudgets", catBudgets);
+  document.getElementById("cbAmount").value = "";
+  showAll();
+  toast(t("cbSaved", { c: catName(c), b: n }));
+}
+/* after a spend is saved: warn when it reaches 80% of the limit, and every time it is over */
+function warnCatBudget(c, month, before) {
+  let b = catLimit(c), now = catSpent(c, month);
+  if (!b || now <= before) return;
+  if (now > b) toast(t("cbCrossed", { c: catName(c), x: rs(now - b) }));
+  else if (now >= b * 0.8 && before < b * 0.8) toast(t("cbNear", { c: catName(c), p: Math.round(now * 100 / b), l: rs(b - now) }));
+}
+
 /* ================= backup ================= */
 function backupData() {
-  return { app: "sriram-money", saved: new Date().toISOString(), entries: entries, budget: localStorage.getItem("budget") || "", loans: loans, fixed: fixed, fixedDone: fixedDone, goals: goals };
+  return { app: "sriram-money", saved: new Date().toISOString(), entries: entries, budget: localStorage.getItem("budget") || "", loans: loans, fixed: fixed, fixedDone: fixedDone, goals: goals, catBudgets: catBudgets };
 }
 function makeBackup(mode) {
   let data = JSON.stringify(backupData(), null, 1);
@@ -2214,6 +2347,7 @@ function applyData(data) {
     if (Array.isArray(data.loans)) { loans = data.loans; setJSON("loans", loans); }
     if (Array.isArray(data.fixed)) { fixed = data.fixed; setJSON("fixed", fixed); }
     if (data.fixedDone && typeof data.fixedDone === "object") { fixedDone = data.fixedDone; setJSON("fixedDone", fixedDone); }
+    if (data.catBudgets && typeof data.catBudgets === "object" && !Array.isArray(data.catBudgets)) { catBudgets = data.catBudgets; setJSON("catBudgets", catBudgets); }
     if (Array.isArray(data.goals)) { goals = data.goals; setJSON("goals", goals); }
   }
   saveToPhone();
@@ -2753,6 +2887,7 @@ async function pinKey(k) {
     showPinDots();
     pinMsg("");
     checkReminder();
+    showWelcome();
     if (wasReset) toast(t("waitCancel"));
     /* first unlock after the update: the old plain PIN becomes a hash and a recovery code is made */
     if (localStorage.getItem("pin")) await savePin(typed);
@@ -3154,10 +3289,10 @@ function startVoice() {
 }
 
 /* ================= v21: language and dark mode ================= */
-function fillCats(sel) {
+function fillCats(sel, cats) {
   let v = sel.value;
   sel.textContent = "";
-  CATS.forEach(function (c) {
+  (cats || CATS).forEach(function (c) {
     let o = document.createElement("option");
     o.value = c;
     o.textContent = catName(c);
@@ -3172,6 +3307,7 @@ function applyLang() {
   document.querySelectorAll("[data-tp]").forEach(function (el) { el.placeholder = t(el.getAttribute("data-tp")); });
   fillCats(document.getElementById("cat"));
   fillCats(document.getElementById("fxCat"));
+  fillCats(document.getElementById("cbCat"), SPEND_CATS);
   document.getElementById("langBtn").textContent = lang === "ta" ? "English" : "தமிழ்";
   document.getElementById("sheetTitle").textContent = t(editing ? "editEntry" : "newEntry");
   if (!listening) resetMic();
@@ -3300,6 +3436,7 @@ document.getElementById("setBudget").onclick = function () {
   showAll();
   alert(v ? t("budgetSet", { v: v }) : t("budgetRemoved"));
 };
+document.getElementById("cbSet").onclick = setCatBudget;
 document.getElementById("search").oninput = showAll;
 document.getElementById("openBtn").onclick = newEntry;
 document.getElementById("shade").onclick = closeSheet;
@@ -3380,6 +3517,7 @@ fillCats(document.getElementById("cat"));
 fillCats(document.getElementById("fxCat"));
 document.getElementById("fxCat").value = "Bills";
 applyLang();
+showWelcome();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
 </script>
 
