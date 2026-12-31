@@ -1028,6 +1028,13 @@ body.onHome .appHead { margin-top: -12px; padding-top: calc(16px + 5vh + env(saf
 .onHome .nameBig, html.dark .nameBig { color: #fbbf24; }
 .nameSub { font-size: 1rem; line-height: 1.5; font-weight: 600; letter-spacing: 0.14em; opacity: 0.9; }
 html[lang="ta"] .nameSub { letter-spacing: 0; }
+/* eye, dark mode and settings buttons in one row beside the name */
+body .appHead { align-items: flex-end; gap: 6px; }
+.appHead .hello, .nameBig, .nameSub { white-space: nowrap; overflow-wrap: normal; }
+.appHead .gearBtn { width: clamp(42px, 12.5vw, 3.4rem); height: clamp(42px, 12.5vw, 3.4rem); font-size: clamp(1.15rem, 6vw, 1.75rem); margin-bottom: 6px; }
+.gearBtn.quick:active { transform: scale(0.9); }
+@media (max-width: 420px) { .nameBig { font-size: 2rem; } .nameSub { font-size: 0.9rem; letter-spacing: 0.06em; } }
+html.hideAmt #budget { -webkit-text-security: disc; }
 </style>
 <script>
 if (localStorage.getItem("pinHash") || localStorage.getItem("pin")) document.documentElement.classList.add("locked");
@@ -1066,6 +1073,8 @@ if (localStorage.getItem("dark") === "1") document.documentElement.classList.add
     <div class="hello" id="helloLine"></div>
     <h1><span class="nameBig" data-t="nameBig">Sriram</span><span class="nameSub" data-t="nameSub">Money Control</span></h1>
   </div>
+  <button id="eyeBtn" class="gearBtn quick" aria-label="Hide or show amounts">👁️</button>
+  <button id="moonBtn" class="gearBtn quick" aria-label="Dark or light mode">🌙</button>
   <button id="gearBtn" class="gearBtn" aria-label="Settings">⚙️</button>
 </div>
 
@@ -1773,8 +1782,26 @@ function t(k, v) {
   });
   return s;
 }
+/* the eye button on top: amounts on screen become ₹••••. Shared reports and search still use the real ones */
+let hideAmt = localStorage.getItem("hideAmt") === "1";
+function withReal(fn) {
+  let was = hideAmt;
+  hideAmt = false;
+  try { return fn(); } finally { hideAmt = was; }
+}
+function applyHide() {
+  document.documentElement.classList.toggle("hideAmt", hideAmt);
+  document.getElementById("eyeBtn").textContent = hideAmt ? "🙈" : "👁️";
+}
+function toggleHide() {
+  hideAmt = !hideAmt;
+  localStorage.setItem("hideAmt", hideAmt ? "1" : "0");
+  applyHide();
+  applyLang();
+}
 /* 37500 -> ₹37,500   99749.5 -> ₹99,749.50   -500 -> -₹500 */
 function inr(n) {
+  if (hideAmt) return "₹••••";
   n = rs(n) || 0;
   let whole = Number.isInteger(n);
   return (n < 0 ? "-₹" : "₹") + Math.abs(n).toLocaleString("en-IN", { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: 2 });
@@ -1921,7 +1948,7 @@ function showAll() {
     }
 
     if (q) {
-      let hay = ((e.detail || "") + " " + (e.cat || "") + " " + catName(e.cat || "") + " " + (move ? t("moved") : "") + " " + e.amount + " " + inr(e.amount) + " " + showDate(date)).toLowerCase();
+      let hay = ((e.detail || "") + " " + (e.cat || "") + " " + catName(e.cat || "") + " " + (move ? t("moved") : "") + " " + e.amount + " " + withReal(function () { return inr(e.amount); }) + " " + showDate(date)).toLowerCase();
       if (hay.indexOf(q) === -1) return;
     } else if (!inMonth) {
       return;
@@ -2634,7 +2661,7 @@ function payLoan(id) {
   let left = rs(l.amount - (l.paid || 0));
   let n = askAmount(t(l.type === "lent" ? "gaveBack" : "repaid", { p: l.person }) + "\n" + t("leftParen", { x: left }));
   if (!n) return;
-  if (n > left) { alert(t("payTooMuch", { x: left })); return; }
+  if (n > left) { alert(withReal(function () { return t("payTooMuch", { x: left }); })); return; }
   l.paid = rs((l.paid || 0) + n);
   if (l.paid >= l.amount) {
     l.settled = true;
@@ -3179,10 +3206,10 @@ function monthReport() {
   return lines.join("\n");
 }
 function shareWhatsApp() {
-  window.open("https://wa.me/?text=" + encodeURIComponent(monthReport()), "_blank");
+  window.open("https://wa.me/?text=" + encodeURIComponent(withReal(monthReport)), "_blank");
 }
 function shareOther() {
-  let text = monthReport();
+  let text = withReal(monthReport);
   if (navigator.share) {
     navigator.share({ title: t("rpHead", { m: monthName(document.getElementById("month").value || today().slice(0, 7)) }), text: text }).catch(function () {});
   } else if (navigator.clipboard) {
@@ -3431,6 +3458,7 @@ function applyDark() {
   let d = localStorage.getItem("dark") === "1";
   document.documentElement.classList.toggle("dark", d);
   document.getElementById("darkBtn").textContent = d ? t("darkOff") : t("darkOn");
+  document.getElementById("moonBtn").textContent = d ? "☀️" : "🌙";
   document.getElementById("themeColor").setAttribute("content", "#1f2026");
 }
 
@@ -3573,6 +3601,9 @@ document.getElementById("remAdd").onclick = function () { remindDone(); newEntry
 document.getElementById("remClose").onclick = remindDone;
 document.getElementById("langBtn").onclick = toggleLang;
 document.getElementById("darkBtn").onclick = toggleDark;
+document.getElementById("moonBtn").onclick = toggleDark;
+document.getElementById("eyeBtn").onclick = toggleHide;
+applyHide();
 document.getElementById("tabHome").onclick = function () { showPage("home"); };
 document.getElementById("tabAcc").onclick = function () { showPage("acc"); };
 document.getElementById("tabPlans").onclick = function () { showPage("plans"); };
