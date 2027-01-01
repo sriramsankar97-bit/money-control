@@ -4,23 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0" id="viewport">
 <script>
-/* Same neat size on every phone: a narrow phone lays the page out wider and shows it smaller.
-   A screen that is already wide (tablet, or Chrome's "Desktop site") is left alone. */
-const UI_WIDTH = { s: 800, m: 620, l: 0 };
-let uiWide = false;
-function uiSize() {
-  let v = localStorage.getItem("uiSize");
-  return UI_WIDTH[v] === undefined ? "s" : v;
+/* One size on every phone, whatever its display size setting: a screen narrower than this
+   lays the page out at this width and shows it smaller. Wider screens are left alone. */
+const PAGE_WIDTH = 800;
+if (document.documentElement.clientWidth < PAGE_WIDTH) {
+  document.getElementById("viewport").setAttribute("content", "width=" + PAGE_WIDTH);
 }
-function applySize() {
-  let meta = document.getElementById("viewport");
-  meta.setAttribute("content", "width=device-width, initial-scale=1.0");
-  let real = document.documentElement.clientWidth;
-  uiWide = real >= 600;
-  let want = UI_WIDTH[uiSize()];
-  if (!uiWide && want) meta.setAttribute("content", "width=" + want);
-}
-applySize();
 </script>
 <title>Money Control</title>
 <link rel="manifest" href="manifest.json">
@@ -1074,10 +1063,8 @@ body #anRestore { width: min(100%, 340px); margin: 6px 0 0; padding: 10px; font-
 #anRestore span { font-size: 0.9rem; font-weight: 400; }
 body #bkWarn { width: 100%; margin: 0 0 12px; padding: 11px 12px; font-size: 0.95rem; font-weight: 700; text-align: left; border-radius: 14px; background: #fff3d6; color: #7a3d00; border-left: 6px solid #f59e0b; position: relative; z-index: 1; }
 html.dark body #bkWarn { background: #33270f; color: #fcd34d; }
-.sizeRow { display: flex; gap: 8px; }
-body .sizeRow button { flex: 1; min-width: 0; margin: 0; padding: 12px 4px; font-size: 1rem; font-weight: 700; border-radius: 14px; background: #e6e8ec; color: #17181c; }
-html.dark body .sizeRow button { background: #2f3037; color: white; }
-body .sizeRow button.on, html.dark body .sizeRow button.on { background: #f59e0b; color: #17181c; }
+/* the phone's own font size setting must not enlarge parts of the page */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 </style>
 <script>
 if (localStorage.getItem("pinHash") || localStorage.getItem("pin")) document.documentElement.classList.add("locked");
@@ -1444,7 +1431,6 @@ if (localStorage.getItem("dark") === "1") document.documentElement.classList.add
   <div class="setBody">
     <div class="card"><h3 data-t="nameH">👤 Your name</h3><div class="nameRow"><input id="setName" maxlength="20" autocomplete="off"><button id="setNameBtn" class="pillBtn">✔</button></div></div>
     <div class="card setRow"><span class="setLab" data-t="langH">🌐 Language</span><button id="langBtn" class="pillBtn">தமிழ்</button></div>
-    <div class="card" id="sizeCard"><h3 data-t="sizeH">🔠 Size</h3><div class="sizeRow"><button data-size="s" data-t="sizeS">Small</button><button data-size="m" data-t="sizeM">Medium</button><button data-size="l" data-t="sizeL">Large</button></div></div>
     <div class="card setRow"><span class="setLab" data-t="darkH">🌙 Dark mode</span><button id="darkBtn" class="pillBtn">🌙</button></div>
 
 <div class="card">
@@ -1788,7 +1774,7 @@ Object.assign(L.ta, {
 });
 /* ================= v25: words for category budgets ================= */
 Object.assign(L.en, {
-  nameSub: "Money Control", nameH: "👤 Your name", sizeH: "🔠 Size", sizeS: "Small", sizeM: "Medium", sizeL: "Large", nameSaved: "✔ Name changed",
+  nameSub: "Money Control", nameH: "👤 Your name", nameSaved: "✔ Name changed",
   cbH: "🏷️ Category Budget", cbNote: "Choose a category and its monthly limit:", cbPh: "Limit (e.g. 3000)", cbSet: "✔ Set limit",
   cbNone: "No category limits yet", cbLeft: "₹{s} of ₹{b} spent · ₹{l} left", cbOver: "⚠️ ₹{s} of ₹{b} spent · ₹{x} over",
   cbSaved: "✔ {c} limit: ₹{b} a month", cbDel: "Remove the {c} limit?",
@@ -1796,7 +1782,7 @@ Object.assign(L.en, {
   ts_cbOver1: "🚨 {c} is over its limit", ts_cbOver: "🚨 {n} categories over the limit"
 });
 Object.assign(L.ta, {
-  nameSub: "பணக் கணக்கு", nameH: "👤 உங்கள் பெயர்", sizeH: "🔠 அளவு", sizeS: "சிறியது", sizeM: "நடுத்தரம்", sizeL: "பெரியது", nameSaved: "✔ பெயர் மாறியது",
+  nameSub: "பணக் கணக்கு", nameH: "👤 உங்கள் பெயர்", nameSaved: "✔ பெயர் மாறியது",
   cbH: "🏷️ வகை வாரி பட்ஜெட்", cbNote: "வகையையும் அதன் மாத வரம்பையும் தேர்ந்தெடுங்கள்:", cbPh: "வரம்பு (எ.கா. 3000)", cbSet: "✔ வரம்பு அமை",
   cbNone: "இன்னும் வகை வரம்பு இல்லை", cbLeft: "₹{b}-ல் ₹{s} செலவு · ₹{l} மீதி", cbOver: "⚠️ ₹{b}-ல் ₹{s} செலவு · ₹{x} அதிகம்",
   cbSaved: "✔ {c} வரம்பு: மாதம் ₹{b}", cbDel: "{c} வரம்பை நீக்கவா?",
@@ -3588,19 +3574,6 @@ document.getElementById("setNameBtn").onclick = function () {
   toast(t("nameSaved"));
 };
 if (window.ResizeObserver) new ResizeObserver(fitName).observe(document.querySelector(".headText"));
-
-function showSize() {
-  document.getElementById("sizeCard").style.display = uiWide ? "none" : "";
-  document.querySelectorAll("[data-size]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-size") === uiSize()); });
-}
-document.querySelectorAll("[data-size]").forEach(function (b) {
-  b.onclick = function () {
-    localStorage.setItem("uiSize", b.getAttribute("data-size"));
-    applySize();
-    showSize();
-  };
-});
-showSize();
 
 function applyDark() {
   let d = localStorage.getItem("dark") === "1";
