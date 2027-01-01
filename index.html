@@ -3,8 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sriram Money Control</title>
+<title>Money Control</title>
 <link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#1f2026" id="themeColor">
 <style>
 * { box-sizing: border-box; }
@@ -1035,6 +1036,19 @@ body .appHead { align-items: flex-end; gap: 6px; }
 .gearBtn.quick:active { transform: scale(0.9); }
 @media (max-width: 420px) { .nameBig { font-size: 2rem; } .nameSub { font-size: 0.9rem; letter-spacing: 0.06em; } }
 html.hideAmt #budget { -webkit-text-security: disc; }
+.nameBig.long { overflow: hidden; text-overflow: ellipsis; }
+.nameRow { display: flex; gap: 8px; align-items: center; }
+.nameRow input { flex: 1; min-width: 0; margin: 0; }
+.nameRow .pillBtn { min-width: 4rem; }
+#welcomeName { max-width: 92vw; overflow-wrap: anywhere; text-align: center; }
+#askName { display: none; position: fixed; inset: 0; z-index: 9998; padding: 24px; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; color: white; background: radial-gradient(circle at 50% 38%, #34363d, #08090a 70%); }
+#askName.show { display: flex; }
+#askName .anIcon { font-size: 3.4rem; }
+#askName label { font-size: 1.5rem; font-weight: 800; color: #fbbf24; line-height: 1.6; }
+#askName label span { font-size: 1.15rem; color: white; font-weight: 600; }
+#askName input { width: min(100%, 340px); margin: 0; padding: 14px; font-size: 1.3rem; text-align: center; border-radius: 16px; background: #26272d; color: white; border: 1.5px solid #6b6e78; }
+body #askName > * { flex: none; }
+#anGo { width: min(100%, 340px); margin: 0; padding: 14px; font-size: 1.2rem; font-weight: 800; border-radius: 16px; background: linear-gradient(135deg, #fde68a, #f59e0b); color: #17181c; }
 </style>
 <script>
 if (localStorage.getItem("pinHash") || localStorage.getItem("pin")) document.documentElement.classList.add("locked");
@@ -1045,16 +1059,32 @@ if (localStorage.getItem("dark") === "1") document.documentElement.classList.add
 
 <div id="welcome">
   <div class="wText" id="welcomeText">Welcome</div>
-  <div class="wName" id="welcomeName">Sriram</div>
+  <div class="wName" id="welcomeName"></div>
   <div class="wLine"></div>
-  <div class="wApp">💰 Sriram Money Control</div>
+  <div class="wApp" id="welcomeApp">💰 Money Control</div>
+</div>
+<div id="askName">
+  <div class="anIcon">💰</div>
+  <label for="anInput">What is your name?<br><span>உங்கள் பெயர் என்ன?</span></label>
+  <input id="anInput" maxlength="20" autocomplete="off" placeholder="Name / பெயர்">
+  <button id="anGo">✔ Start</button>
+  <button id="anSkip" class="linkBtn">Skip</button>
 </div>
 <script>
 (function () {
   let ta = localStorage.getItem("lang") === "ta";
   let used = (localStorage.getItem("entries") || "[]") !== "[]";
   document.getElementById("welcomeText").textContent = ta ? (used ? "மீண்டும் வருக" : "வணக்கம்") : (used ? "Welcome back" : "Welcome");
-  if (ta) document.getElementById("welcomeName").textContent = "ஸ்ரீராம்";
+  /* the first version had this name built in: a phone that already has data keeps it, a new phone is asked */
+  if (localStorage.getItem("userName") === null && (used || ["pinHash", "pin", "loans", "fixed", "goals", "budget", "entries_autocopy", "lastBackup"].some(function (k) {
+    let v = localStorage.getItem(k);
+    return v && v !== "[]";
+  }))) localStorage.setItem("userName", "Sriram");
+  let name = localStorage.getItem("userName") || "";
+  if (ta && name === "Sriram") name = "ஸ்ரீராம்";
+  document.getElementById("welcomeName").textContent = name;
+  document.getElementById("welcomeApp").textContent = "💰 " + (name ? name + " " : "") + (ta ? "பணக் கணக்கு" : "Money Control");
+  if (localStorage.getItem("userName") === null) document.getElementById("askName").className = "show";
   document.getElementById("welcome").onclick = function () { this.className = "skip"; };
 })();
 </script>
@@ -1071,7 +1101,7 @@ if (localStorage.getItem("dark") === "1") document.documentElement.classList.add
 <div class="appHead">
   <div class="headText">
     <div class="hello" id="helloLine"></div>
-    <h1><span class="nameBig" data-t="nameBig">Sriram</span><span class="nameSub" data-t="nameSub">Money Control</span></h1>
+    <h1><span class="nameBig" id="nameBig"></span><span class="nameSub" id="nameSub"></span></h1>
   </div>
   <button id="eyeBtn" class="gearBtn quick" aria-label="Hide or show amounts">👁️</button>
   <button id="moonBtn" class="gearBtn quick" aria-label="Dark or light mode">🌙</button>
@@ -1381,6 +1411,7 @@ if (localStorage.getItem("dark") === "1") document.documentElement.classList.add
 <div class="setPanel" id="setPanel">
   <div class="setHead"><span data-t="settings">⚙️ Settings</span><button class="closeX panelClose" id="setClose">✕</button></div>
   <div class="setBody">
+    <div class="card"><h3 data-t="nameH">👤 Your name</h3><div class="nameRow"><input id="setName" maxlength="20" autocomplete="off"><button id="setNameBtn" class="pillBtn">✔</button></div></div>
     <div class="card setRow"><span class="setLab" data-t="langH">🌐 Language</span><button id="langBtn" class="pillBtn">தமிழ்</button></div>
     <div class="card setRow"><span class="setLab" data-t="darkH">🌙 Dark mode</span><button id="darkBtn" class="pillBtn">🌙</button></div>
 
@@ -1504,7 +1535,7 @@ const MONTHS_SHORT = {
 };
 const L = {
   en: {
-    app: "Sriram Money Control", more: "More",
+    more: "More",
     remindQ: "🔔 Did you note today's spending?", remindSub: "No entry for today yet.", addNow: "➕ Add now", close: "✕ Close",
     myMoney: "💼 My Money", cash: "💵 Cash", bank: "🏦 Bank", total: "💰 Total", monthSpendTile: "🧾 This Month Spend",
     monthAcc: "📅 Month Account", save: "Income", spend: "Spend", balance: "Balance",
@@ -1594,7 +1625,7 @@ const L = {
     lastBk: "Last: {d}", lastNever: "Never", bkTitle: "Money backup", bkShared: "✅ Backup sent"
   },
   ta: {
-    app: "ஸ்ரீராம் பணக் கணக்கு", more: "மேலும்",
+    more: "மேலும்",
     remindQ: "🔔 இன்றைய செலவைப் பதிந்தீர்களா?", remindSub: "இன்று இன்னும் பதிவு இல்லை.", addNow: "➕ இப்போது சேர்", close: "✕ மூடு",
     myMoney: "💼 என் பணம்", cash: "💵 ரொக்கம்", bank: "🏦 வங்கி", total: "💰 மொத்தம்", monthSpendTile: "🧾 இந்த மாதச் செலவு",
     monthAcc: "📅 மாதக் கணக்கு", save: "வரவு", spend: "செலவு", balance: "மீதி",
@@ -1721,7 +1752,7 @@ Object.assign(L.ta, {
 });
 /* ================= v25: words for category budgets ================= */
 Object.assign(L.en, {
-  nameBig: "Sriram", nameSub: "Money Control",
+  nameSub: "Money Control", nameH: "👤 Your name", nameSaved: "✔ Name changed",
   cbH: "🏷️ Category Budget", cbNote: "Choose a category and its monthly limit:", cbPh: "Limit (e.g. 3000)", cbSet: "✔ Set limit",
   cbNone: "No category limits yet", cbLeft: "₹{s} of ₹{b} spent · ₹{l} left", cbOver: "⚠️ ₹{s} of ₹{b} spent · ₹{x} over",
   cbSaved: "✔ {c} limit: ₹{b} a month", cbDel: "Remove the {c} limit?",
@@ -1729,7 +1760,7 @@ Object.assign(L.en, {
   ts_cbOver1: "🚨 {c} is over its limit", ts_cbOver: "🚨 {n} categories over the limit"
 });
 Object.assign(L.ta, {
-  nameBig: "ஸ்ரீராம்", nameSub: "பணக் கணக்கு",
+  nameSub: "பணக் கணக்கு", nameH: "👤 உங்கள் பெயர்", nameSaved: "✔ பெயர் மாறியது",
   cbH: "🏷️ வகை வாரி பட்ஜெட்", cbNote: "வகையையும் அதன் மாத வரம்பையும் தேர்ந்தெடுங்கள்:", cbPh: "வரம்பு (எ.கா. 3000)", cbSet: "✔ வரம்பு அமை",
   cbNone: "இன்னும் வகை வரம்பு இல்லை", cbLeft: "₹{b}-ல் ₹{s} செலவு · ₹{l} மீதி", cbOver: "⚠️ ₹{b}-ல் ₹{s} செலவு · ₹{x} அதிகம்",
   cbSaved: "✔ {c} வரம்பு: மாதம் ₹{b}", cbDel: "{c} வரம்பை நீக்கவா?",
@@ -3188,7 +3219,7 @@ function showReport(month) {
 function monthReport() {
   let month = document.getElementById("month").value || today().slice(0, 7);
   let s = monthStats(month);
-  let lines = ["📒 " + t("app"), t("rpHead", { m: monthName(month) }), ""];
+  let lines = ["📒 " + appName(), t("rpHead", { m: monthName(month) }), ""];
   lines.push(t("rpSaved", { x: s.save }));
   lines.push(t("rpSpent", { x: s.spend }));
   lines.push(t("rpBal", { x: rs(s.save - s.spend) }));
@@ -3429,7 +3460,8 @@ function fillCats(sel, cats) {
 }
 function applyLang() {
   document.documentElement.lang = lang;
-  document.title = t("app");
+  document.title = appName();
+  showName();
   document.querySelectorAll("[data-t]").forEach(function (el) { el.textContent = t(el.getAttribute("data-t")); });
   document.querySelectorAll("[data-tp]").forEach(function (el) { el.placeholder = t(el.getAttribute("data-tp")); });
   fillCats(document.getElementById("cat"));
@@ -3454,6 +3486,54 @@ function toggleLang() {
   localStorage.setItem("lang", lang);
   applyLang();
 }
+/* ================= v30: everyone has their own name ================= */
+function userName() {
+  let n = localStorage.getItem("userName") || "";
+  return lang === "ta" && n === "Sriram" ? "ஸ்ரீராம்" : n;
+}
+function appName() { return (userName() ? userName() + " " : "") + t("nameSub"); }
+function showName() {
+  let n = userName();
+  document.getElementById("nameBig").textContent = n || t("nameSub");
+  document.getElementById("nameSub").textContent = n ? t("nameSub") : "";
+  document.getElementById("setName").value = localStorage.getItem("userName") || "";
+  fitName();
+}
+/* a long name gets smaller letters, so that it stays on one line beside the buttons */
+function fitName() {
+  let el = document.getElementById("nameBig");
+  el.style.fontSize = "";
+  el.classList.remove("long");
+  if (!el.clientWidth) return;
+  let size = parseFloat(getComputedStyle(el).fontSize);
+  while (el.scrollWidth > el.clientWidth && size > 15) {
+    size--;
+    el.style.fontSize = size + "px";
+  }
+  el.classList.toggle("long", el.scrollWidth > el.clientWidth);
+}
+function saveName(v) {
+  localStorage.setItem("userName", v.trim().replace(/\s+/g, " ").slice(0, 20));
+  applyLang();
+}
+function closeAskName(v) {
+  saveName(v);
+  document.getElementById("anInput").blur();
+  document.getElementById("askName").className = "";
+}
+document.getElementById("anGo").onclick = function () {
+  let v = document.getElementById("anInput").value;
+  if (v.trim()) closeAskName(v); else document.getElementById("anInput").focus();
+};
+document.getElementById("anInput").onkeydown = function (ev) { if (ev.key === "Enter") document.getElementById("anGo").click(); };
+document.getElementById("anSkip").onclick = function () { closeAskName(""); };
+document.getElementById("setNameBtn").onclick = function () {
+  saveName(document.getElementById("setName").value);
+  document.getElementById("setName").blur();
+  toast(t("nameSaved"));
+};
+if (window.ResizeObserver) new ResizeObserver(fitName).observe(document.querySelector(".headText"));
+
 function applyDark() {
   let d = localStorage.getItem("dark") === "1";
   document.documentElement.classList.toggle("dark", d);
