@@ -1436,7 +1436,7 @@ if (localStorage.getItem("dark") === "1") document.documentElement.classList.add
     <div class="card setRow"><span class="setLab" data-t="langH">🌐 Language</span><button id="langBtn" class="pillBtn">தமிழ்</button></div>
     <div class="card setRow"><span class="setLab" data-t="darkH">🌙 Dark mode</span><button id="darkBtn" class="pillBtn">🌙</button></div>
     <div class="card" id="tellCard"><h3 data-t="tellH">💛 Like this app?</h3><div class="note" data-t="tellNote">Only the app link is sent. Your entries and amounts are never shared.</div>
-      <div class="shareRow"><button id="tellBtn" class="bkBtn" data-t="tellBtn">📲 Share with friends</button><button id="ideaBtn" class="bkBtn" data-t="ideaBtn">💬 Send feedback</button></div></div>
+      <div class="shareRow"><button id="tellBtn" class="bkBtn" data-t="tellBtn">📲 Share with friends</button></div></div>
 
 <div class="card">
   <div class="pinHead"><h3 data-t="remindH">⏰ Daily Reminder</h3><span id="remindState" class="pinState"></span></div>
@@ -1489,6 +1489,8 @@ if (localStorage.getItem("dark") === "1") document.documentElement.classList.add
   <div id="copyList"></div>
   <input id="restoreFile" type="file" accept=".json,.txt,application/json,text/plain" style="display:none">
 </div>
+    <div class="card" id="ideaCard"><h3 data-t="ideaH">💬 Your feedback</h3><div class="note" data-t="ideaNote">Any problem, or something you would like added? Write to us.</div>
+      <div class="shareRow"><button id="ideaBtn" class="bkBtn" data-t="ideaBtn">✉️ Send feedback</button></div></div>
 
     <div class="note dataCheck" id="dataCheck"></div>
   </div>
@@ -1781,7 +1783,7 @@ Object.assign(L.ta, {
 Object.assign(L.en, {
   nameSub: "Money Control", nameH: "👤 Your name",
   tellH: "💛 Like this app?", tellNote: "Only the app link is sent. Your entries and amounts are never shared.",
-  tellBtn: "📲 Share with friends", ideaBtn: "💬 Send feedback", ideaSubject: "Money Control: my feedback",
+  tellBtn: "📲 Share with friends", ideaH: "💬 Your feedback", ideaNote: "Any problem, or something you would like added? Write to us.", ideaBtn: "✉️ Send feedback", ideaSubject: "Money Control: my feedback",
   ideaBody: "What I like:\n\nWhat is difficult:\n\nWhat I would like added:\n",
   tellText: "Money Control app 💰\nIncome, spending, budget and loans in one place. Free, no login, in Tamil and English.\nOpen it in Chrome, then menu ⋮ → Install app.", nameSaved: "✔ Name changed",
   cbH: "🏷️ Category Budget", cbNote: "Choose a category and its monthly limit:", cbPh: "Limit (e.g. 3000)", cbSet: "✔ Set limit",
@@ -1793,7 +1795,7 @@ Object.assign(L.en, {
 Object.assign(L.ta, {
   nameSub: "பணக் கணக்கு", nameH: "👤 உங்கள் பெயர்",
   tellH: "💛 இந்த App பிடித்ததா?", tellNote: "App link மட்டும்தான் போகும். உங்கள் பதிவுகளும் தொகைகளும் போகாது.",
-  tellBtn: "📲 நண்பர்களுக்கு பகிர்", ideaBtn: "💬 கருத்து சொல்", ideaSubject: "Money Control: என் கருத்து",
+  tellBtn: "📲 நண்பர்களுக்கு பகிர்", ideaH: "💬 உங்கள் கருத்து", ideaNote: "ஏதாவது பிரச்சனையா? புதிதாக ஏதாவது வேண்டுமா? எழுதுங்கள்.", ideaBtn: "✉️ கருத்து சொல்", ideaSubject: "Money Control: என் கருத்து",
   ideaBody: "பிடித்தது:\n\nகஷ்டமாக இருப்பது:\n\nசேர்க்க வேண்டியது:\n",
   tellText: "Money Control app 💰\nவரவு, செலவு, பட்ஜெட், கடன் எல்லாம் ஒரே இடத்தில். இலவசம், login வேண்டாம், தமிழிலும் உண்டு.\nChrome-ல் திறந்து ⋮ → Install app தட்டுங்கள்.", nameSaved: "✔ பெயர் மாறியது",
   cbH: "🏷️ வகை வாரி பட்ஜெட்", cbNote: "வகையையும் அதன் மாத வரம்பையும் தேர்ந்தெடுங்கள்:", cbPh: "வரம்பு (எ.கா. 3000)", cbSet: "✔ வரம்பு அமை",
@@ -3313,7 +3315,7 @@ function sendIdea() {
 }
 document.getElementById("tellBtn").onclick = tellFriends;
 document.getElementById("ideaBtn").onclick = sendIdea;
-if (!FEEDBACK_EMAIL) document.getElementById("ideaBtn").style.display = "none";
+if (!FEEDBACK_EMAIL) document.getElementById("ideaCard").style.display = "none";
 
 function shareOther() {
   let text = withReal(monthReport);
