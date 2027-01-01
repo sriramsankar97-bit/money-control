@@ -2,7 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0" id="viewport">
+<script>
+/* One size on every phone, whatever its display size setting: a screen narrower than this
+   lays the page out at this width and shows it smaller. Wider screens are left alone. */
+const PAGE_WIDTH = 800;
+if (document.documentElement.clientWidth < PAGE_WIDTH) {
+  document.getElementById("viewport").setAttribute("content", "width=" + PAGE_WIDTH);
+}
+</script>
 <title>Money Control</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-gold-192.png">
@@ -1055,6 +1063,8 @@ body #anRestore { width: min(100%, 340px); margin: 6px 0 0; padding: 10px; font-
 #anRestore span { font-size: 0.9rem; font-weight: 400; }
 body #bkWarn { width: 100%; margin: 0 0 12px; padding: 11px 12px; font-size: 0.95rem; font-weight: 700; text-align: left; border-radius: 14px; background: #fff3d6; color: #7a3d00; border-left: 6px solid #f59e0b; position: relative; z-index: 1; }
 html.dark body #bkWarn { background: #33270f; color: #fcd34d; }
+/* the phone's own font size setting must not enlarge parts of the page */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 </style>
 <script>
 if (localStorage.getItem("pinHash") || localStorage.getItem("pin")) document.documentElement.classList.add("locked");
