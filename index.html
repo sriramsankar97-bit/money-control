@@ -1049,6 +1049,10 @@ html.hideAmt #budget { -webkit-text-security: disc; }
 #askName input { width: min(100%, 340px); margin: 0; padding: 14px; font-size: 1.3rem; text-align: center; border-radius: 16px; background: #26272d; color: white; border: 1.5px solid #6b6e78; }
 body #askName > * { flex: none; }
 #anGo { width: min(100%, 340px); margin: 0; padding: 14px; font-size: 1.2rem; font-weight: 800; border-radius: 16px; background: linear-gradient(135deg, #fde68a, #f59e0b); color: #17181c; }
+body #anRestore { width: min(100%, 340px); margin: 6px 0 0; padding: 10px; font-size: 1.05rem; font-weight: 700; line-height: 1.5; border-radius: 16px; background: transparent; color: white; border: 1.5px solid #6b6e78; }
+#anRestore span { font-size: 0.9rem; font-weight: 400; }
+body #bkWarn { width: 100%; margin: 0 0 12px; padding: 11px 12px; font-size: 0.95rem; font-weight: 700; text-align: left; border-radius: 14px; background: #fff3d6; color: #7a3d00; border-left: 6px solid #f59e0b; position: relative; z-index: 1; }
+html.dark body #bkWarn { background: #33270f; color: #fcd34d; }
 </style>
 <script>
 if (localStorage.getItem("pinHash") || localStorage.getItem("pin")) document.documentElement.classList.add("locked");
@@ -1068,6 +1072,7 @@ if (localStorage.getItem("dark") === "1") document.documentElement.classList.add
   <label for="anInput">What is your name?<br><span>உங்கள் பெயர் என்ன?</span></label>
   <input id="anInput" maxlength="20" autocomplete="off" placeholder="Name / பெயர்">
   <button id="anGo">✔ Start</button>
+  <button id="anRestore">♻️ I have a backup<br><span>என்னிடம் backup இருக்கு</span></button>
   <button id="anSkip" class="linkBtn">Skip</button>
 </div>
 <script>
@@ -1147,6 +1152,7 @@ if (localStorage.getItem("dark") === "1") document.documentElement.classList.add
     <button id="bkNagLater" data-t="later">Later</button>
   </div>
 </div>
+<button id="bkWarn" data-t="bkWarn" style="display:none"></button>
 <div class="tileGrid">
 <button class="tile2 g1" data-open="pDay"><span class="t2i">☀️</span><span class="t2n" data-t="tn_day"></span><span class="t2v" data-tv="day">–</span><span class="t2s" data-ts="day"></span></button>
 <button class="tile2 g2" data-open="pMonth"><span class="t2i calIcon"></span><span class="t2n" data-t="tn_month"></span><span class="t2v" data-tv="month">–</span><span class="t2s" data-ts="month"></span></button>
@@ -1613,7 +1619,9 @@ const L = {
     voiceCheck: "Check it, then press ✅ Income or 💸 Spend.",
     dataCheck: "📦 Saved on this phone: {n} entries · {k} items · {m} · {w}", modeApp: "app", modeBrowser: "browser",
     bkNagH: "💾 Time to take a backup", bkNagText: "Last backup: {d}. Send it to your Google Drive or WhatsApp with one tap.",
-    bkNagNever: "You have never taken a backup. Send it to your Google Drive or WhatsApp with one tap.",
+    bkNagNever: "You have never taken a backup. If Chrome's data is cleared or the phone is lost, everything is gone. Send it to your Google Drive or WhatsApp with one tap.",
+    bkNagNew: "{n} new entries since your last backup ({d}). Send a fresh one with one tap.", bkWarn: "⚠️ No backup yet. Tap here to keep your data safe",
+    nameNow: "✔ Your data is back. Now type your name.",
     bkNow: "📤 Backup now", later: "Later",
     copyH: "♻️ Your entries are empty", copyText: "The app kept a copy from {d} with {n} entries. Restore it?",
     copyRestore: "♻️ Restore copy", copyQ: "Restore the copy from {d} with {n} entries?\nThe entries now in the app will be replaced.",
@@ -1703,7 +1711,9 @@ const L = {
     voiceCheck: "சரிபார்த்து ✅ வரவு அல்லது 💸 செலவு அழுத்துங்கள்.",
     dataCheck: "📦 இந்த phone-ல் சேமித்தவை: {n} பதிவுகள் · {k} items · {m} · {w}", modeApp: "app", modeBrowser: "browser",
     bkNagH: "💾 Backup எடுக்கும் நேரம்", bkNagText: "கடைசி backup: {d}. ஒரே தட்டில் Google Drive அல்லது WhatsApp-க்கு அனுப்புங்கள்.",
-    bkNagNever: "இதுவரை backup எடுக்கவில்லை. ஒரே தட்டில் Google Drive அல்லது WhatsApp-க்கு அனுப்புங்கள்.",
+    bkNagNever: "இதுவரை backup எடுக்கவில்லை. Chrome data-வை அழித்தாலோ ஃபோன் தொலைந்தாலோ எல்லாம் போய்விடும். ஒரே தட்டில் Google Drive அல்லது WhatsApp-க்கு அனுப்புங்கள்.",
+    bkNagNew: "கடைசி backup-க்குப் பிறகு ({d}) {n} புதிய பதிவுகள். ஒரே தட்டில் புதிய backup அனுப்புங்கள்.", bkWarn: "⚠️ இன்னும் backup இல்லை. பாதுகாக்க இங்கே தட்டுங்கள்",
+    nameNow: "✔ உங்கள் data திரும்ப வந்தது. இப்போது பெயர் எழுதுங்கள்.",
     bkNow: "📤 இப்போது Backup", later: "பிறகு",
     copyH: "♻️ பதிவுகள் காலியாக உள்ளன", copyText: "App-ல் {d} அன்றைய {n} பதிவுகளின் நகல் உள்ளது. அதைத் திரும்பக் கொண்டு வரவா?",
     copyRestore: "♻️ நகலை மீட்டெடு", copyQ: "{d} அன்றைய {n} பதிவுகளின் நகலை மீட்டெடுக்கவா?\nஇப்போது app-ல் உள்ள பதிவுகள் மாற்றப்படும்.",
@@ -2463,7 +2473,7 @@ function warnCatBudget(c, month, before) {
 
 /* ================= backup ================= */
 function backupData() {
-  return { app: "sriram-money", saved: new Date().toISOString(), entries: entries, budget: localStorage.getItem("budget") || "", loans: loans, fixed: fixed, fixedDone: fixedDone, goals: goals, catBudgets: catBudgets };
+  return { app: "sriram-money", name: localStorage.getItem("userName") || "", saved: new Date().toISOString(), entries: entries, budget: localStorage.getItem("budget") || "", loans: loans, fixed: fixed, fixedDone: fixedDone, goals: goals, catBudgets: catBudgets };
 }
 function makeBackup(mode) {
   let data = JSON.stringify(backupData(), null, 1);
@@ -2492,6 +2502,7 @@ function downloadBackup(data, name) {
 }
 function markBackup() {
   localStorage.setItem("lastBackup", today());
+  localStorage.setItem("bkCount", String(entries.length));
   showBackupInfo();
   checkBackupNag();
 }
@@ -2526,7 +2537,12 @@ function restoreBackup(file) {
       if (!Array.isArray(list)) throw new Error("bad");
       if (!confirm(t("restoreQ", { n: list.length }))) return;
       applyData(data);
-      alert(t("restored"));
+      if (!localStorage.getItem("lastBackup") && /^\d{4}-\d\d-\d\d/.test(data.saved || "")) localStorage.setItem("lastBackup", data.saved.slice(0, 10));
+      localStorage.setItem("bkCount", String(entries.length));
+      showBackupInfo();
+      checkBackupNag();
+      if (!localStorage.getItem("userName") && typeof data.name === "string" && data.name.trim()) closeAskName(data.name);
+      if (document.getElementById("askName").className) toast(t("nameNow")); else alert(t("restored"));
     } catch (err) {
       alert(t("badBackup"));
     }
@@ -2600,12 +2616,25 @@ function backupDays() {
 function daysSince(iso) {
   return Math.floor((Date.parse(today()) - Date.parse(iso)) / 86400000);
 }
+/* asks again after some days, or sooner when this many new entries are not in the last backup */
+const BK_NEW = 10;
+function newSinceBackup() {
+  let had = localStorage.getItem("bkCount");
+  if (had === null || Number(had) > entries.length) {
+    had = entries.length;
+    localStorage.setItem("bkCount", String(had));
+  }
+  return entries.length - Number(had);
+}
 function checkBackupNag() {
   let days = backupDays();
   let last = localStorage.getItem("lastBackup") || "";
-  let show = days > 0 && entries.length > 0 && (!last || daysSince(last) >= days) && localStorage.getItem("bkNagShown") !== today();
+  let on = days > 0 && entries.length > 0;
+  let fresh = last ? newSinceBackup() : 0;
+  let show = on && (!last || daysSince(last) >= days || fresh >= BK_NEW) && localStorage.getItem("bkNagShown") !== today();
   document.getElementById("bkNag").style.display = show ? "block" : "none";
-  if (show) document.getElementById("bkNagText").textContent = last ? t("bkNagText", { d: showDate(last) }) : t("bkNagNever");
+  document.getElementById("bkWarn").style.display = on && !last && !show ? "block" : "none";
+  if (show) document.getElementById("bkNagText").textContent = !last ? t("bkNagNever") : fresh >= BK_NEW ? t("bkNagNew", { n: fresh, d: showDate(last) }) : t("bkNagText", { d: showDate(last) });
 }
 function showBackupInfo() {
   let last = localStorage.getItem("lastBackup") || "";
@@ -3651,6 +3680,8 @@ document.getElementById("shade").onclick = closeSheet;
 document.getElementById("closeBtn").onclick = closeSheet;
 document.getElementById("backupBtn").onclick = function () { makeBackup("share"); };
 document.getElementById("downloadBtn").onclick = function () { makeBackup("download"); };
+document.getElementById("bkWarn").onclick = function () { makeBackup("share"); };
+document.getElementById("anRestore").onclick = function () { document.getElementById("restoreFile").click(); };
 document.getElementById("bkNagGo").onclick = function () { makeBackup("share"); };
 document.getElementById("bkNagLater").onclick = function () { localStorage.setItem("bkNagShown", today()); checkBackupNag(); };
 document.getElementById("copyGo").onclick = function () { restoreCopy(bestCopy()); };
