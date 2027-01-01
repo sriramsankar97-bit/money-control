@@ -1068,6 +1068,19 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body #tellBtn { background: #f59e0b; color: #17181c; }
 body #ideaBtn { background: var(--ink); color: white; }
 html.dark body #ideaBtn { background: #43454e; }
+/* v37: banks */
+.chip.tap { position: relative; cursor: pointer; }
+.chipGo { position: absolute; right: 12px; top: 8px; font-style: normal; font-size: 1.3rem; opacity: 0.7; }
+.bankPills { flex-wrap: wrap; gap: 8px; margin-top: 8px; cursor: pointer; }
+.bankPills span { background: rgba(255, 255, 255, 0.12); border-radius: 14px; padding: 7px 12px; font-size: 0.85rem; max-width: 100%; overflow-wrap: anywhere; }
+.bankPills b { white-space: nowrap; }
+.bankSum { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 1.05rem; margin-bottom: 8px; }
+.bankSum b { font-size: 1.4rem; white-space: nowrap; }
+.bankItem { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex: 1; }
+.bankItem b { white-space: nowrap; }
+.bankLab { display: block; margin: 12px 0 4px; font-weight: 600; }
+#pBanks .card input { width: 100%; box-sizing: border-box; padding: 14px 10px; font-size: 1.1rem; border-radius: 12px; }
+#bankBox select { width: 100%; }
 </style>
 <script>
 if (localStorage.getItem("pinHash") || localStorage.getItem("pin")) document.documentElement.classList.add("locked");
@@ -1134,8 +1147,9 @@ if (localStorage.getItem("dark") === "1") document.documentElement.classList.add
   <div class="heroAmt"><span id="total">₹0</span></div>
   <div class="heroChips">
     <div class="chip"><span data-t="cash">💵 Cash</span><b><span id="cashTotal">₹0</span></b></div>
-    <div class="chip"><span data-t="bank">🏦 Bank</span><b><span id="bankTotal">₹0</span></b></div>
+    <div class="chip tap" data-open="pBanks"><span data-t="bank">🏦 Bank</span><i class="chipGo">›</i><b><span id="bankTotal">₹0</span></b></div>
   </div>
+  <div class="bankPills" id="bankPills" data-open="pBanks" style="display:none"></div>
   <div class="heroMonth"><span data-t="monthSpendTile">🧾 This Month Spend</span><b><span id="spendTop">₹0</span></b></div>
   <div class="heroMonth slim" id="afterLoansRow" style="display:none"><span data-t="afterLoans"></span><b id="afterLoans"></b></div>
   <div class="heroMonth slim" id="afterFixedRow" style="display:none"><span data-t="afterFixed"></span><b id="afterFixed"></b></div>
@@ -1198,6 +1212,7 @@ if (localStorage.getItem("dark") === "1") document.documentElement.classList.add
 <div id="pagePlans" class="page">
 <h2 class="pageTitle" data-t="plansTitle">💼 Plans</h2>
 <div class="tileGrid">
+<button class="tile2 g2 wide" data-open="pBanks"><span class="t2i">🏦</span><span class="t2n" data-t="tn_bank"></span><span class="t2v" data-tv="bank">–</span><span class="t2s" data-ts="bank"></span></button>
 <button class="tile2 g3 wide" data-open="pGoals"><span class="t2i">🏆</span><span class="t2n" data-t="tn_goal"></span><span class="t2v" data-tv="goal">–</span><span class="t2s" data-ts="goal"></span></button>
 <button class="tile2 g1 wide" id="loanTile" data-open="pLoans"><span class="t2i">🤝</span><span class="t2n" data-t="tn_loan"></span><span class="t2v" data-tv="loan">–</span><span class="t2s" data-ts="loan"></span></button>
 <button class="tile2 g4 wide" data-open="pFixed"><span class="t2i">🔁</span><span class="t2n" data-t="tn_fixed"></span><span class="t2v" data-tv="fixed">–</span><span class="t2s" data-ts="fixed"></span></button>
@@ -1423,8 +1438,31 @@ if (localStorage.getItem("dark") === "1") document.documentElement.classList.add
     </select>
     <select id="fxCat"></select>
   </div>
+  <div class="row" id="fxBankBox" style="display:none"><select id="fxBank"></select></div>
   <button id="fxAdd" class="addRowBtn">➕ Add Fixed Cost</button>
   <button id="fxCancel" class="cancelBtn" data-t="fxCancel">Cancel edit</button>
+</div>
+  </div>
+</div>
+
+<div class="setPanel subPanel" id="pBanks">
+  <div class="setHead"><span data-t="banksH"></span><button class="closeX panelClose">✕</button></div>
+  <div class="setBody">
+<div class="hideH card">
+  <h3 data-t="banksH">🏦 My Banks</h3>
+  <div class="bankSum"><span data-t="bankAll"></span><b id="bankSum"></b></div>
+  <ul id="bankList"></ul>
+  <div class="note" id="bankRest"></div>
+</div>
+<div class="card">
+  <div class="note" id="bkFormTitle"></div>
+  <label class="bankLab" data-t="bankNameL"></label>
+  <input id="bankName" type="text" maxlength="20" autocomplete="off" data-tp="bankNamePh">
+  <label class="bankLab" data-t="bankBalL"></label>
+  <input id="bankBal" type="number" inputmode="decimal" step="any" data-tp="bankBalPh">
+  <button id="bankAdd" class="addRowBtn"></button>
+  <button id="bankCancel" class="cancelBtn" data-t="fxCancel">Cancel edit</button>
+  <div class="note" data-t="bankNote"></div>
 </div>
   </div>
 </div>
@@ -1533,6 +1571,7 @@ if (localStorage.getItem("dark") === "1") document.documentElement.classList.add
       <option value="bank" data-t="accBank">🏦 Bank</option>
       <option value="upi" data-t="accUpi">📱 UPI</option>
     </select>
+    <div id="bankBox" style="display:none"><label data-t="lBank">🏦 Which bank?</label><select id="bankPick"></select></div>
     <label data-t="lAmount">₹ Amount</label>
     <input id="amount" type="number" inputmode="decimal" step="any" data-tp="amountPh" placeholder="Amount">
     <label class="notMove" data-t="lCat">🏷️ Category</label>
@@ -1782,6 +1821,14 @@ Object.assign(L.ta, {
 /* ================= v25: words for category budgets ================= */
 Object.assign(L.en, {
   nameSub: "Money Control", nameH: "👤 Your name",
+  banksH: "🏦 My Banks", tn_bank: "Banks", ts_bank: "{n} banks", ts_bank1: "1 bank", ts_bank0: "Tap to add your banks",
+  bankAll: "All bank money", bankNameL: "Bank name", bankNamePh: "e.g. SBI, HDFC", bankBalL: "Balance in it now ₹", bankBalPh: "e.g. 15000",
+  bankAddH: "Add a bank:", bankEditH: "Change {n}:", bankAdd: "➕ Add Bank", bankUpd: "✔ Save",
+  bankNote: "This only splits your bank money. Your total does not change. UPI spending comes out of the bank you choose.",
+  bankRest: "❔ Not assigned to a bank: {x}", bankMore: "⚠️ Your banks add up to {x} more than the app's bank money. Check the balances, or add the missing income.",
+  bankNone: "No banks yet. Add your first one below.", bankSame: "{n} is already in the list.", bankNeed: "Type the bank name", bankBad: "Type the balance as a number",
+  bankDel: "Remove {n}? Your entries and total stay. Its money moves to \"Not assigned\".", bankSaved: "✔ {n} saved",
+  lBank: "🏦 Which bank?", bankUnsure: "❔ Not sure", bankOther: "Other",
   tellH: "💛 Like this app?", tellNote: "Only the app link is sent. Your entries and amounts are never shared.",
   tellBtn: "📲 Share with friends", ideaH: "💬 Your feedback", ideaNote: "Any problem, or something you would like added? Write to us.", ideaBtn: "✉️ Send feedback", ideaSubject: "Money Control: my feedback",
   ideaBody: "What I like:\n\nWhat is difficult:\n\nWhat I would like added:\n",
@@ -1794,6 +1841,14 @@ Object.assign(L.en, {
 });
 Object.assign(L.ta, {
   nameSub: "பணக் கணக்கு", nameH: "👤 உங்கள் பெயர்",
+  banksH: "🏦 என் வங்கிகள்", tn_bank: "வங்கிகள்", ts_bank: "{n} வங்கிகள்", ts_bank1: "1 வங்கி", ts_bank0: "வங்கி சேர்க்கத் தட்டுங்கள்",
+  bankAll: "மொத்த வங்கிப் பணம்", bankNameL: "வங்கிப் பெயர்", bankNamePh: "எ.கா. SBI, HDFC", bankBalL: "இப்போது அதில் உள்ள பணம் ₹", bankBalPh: "எ.கா. 15000",
+  bankAddH: "வங்கி சேர்க்க:", bankEditH: "{n} மாற்ற:", bankAdd: "➕ வங்கி சேர்", bankUpd: "✔ சேமி",
+  bankNote: "இது வங்கிப் பணத்தைப் பிரித்துக் காட்டும். மொத்தம் மாறாது. UPI செலவு நீங்கள் தேர்ந்தெடுக்கும் வங்கியில் குறையும்.",
+  bankRest: "❔ எந்த வங்கி என்று சொல்லாதது: {x}", bankMore: "⚠️ வங்கிகளின் கூட்டல், app-ல் உள்ள வங்கிப் பணத்தை விட {x} அதிகம். தொகையைச் சரிபாருங்கள், அல்லது விடுபட்ட வரவைச் சேருங்கள்.",
+  bankNone: "இன்னும் வங்கி இல்லை. கீழே சேருங்கள்.", bankSame: "{n} ஏற்கனவே உள்ளது.", bankNeed: "வங்கிப் பெயரை எழுதுங்கள்", bankBad: "தொகையை எண்ணாக எழுதுங்கள்",
+  bankDel: "{n}-ஐ நீக்கவா? உங்கள் பதிவுகளும் மொத்தமும் அப்படியே இருக்கும்.", bankSaved: "✔ {n} சேமிக்கப்பட்டது",
+  lBank: "🏦 எந்த வங்கி?", bankUnsure: "❔ தெரியவில்லை", bankOther: "மற்றவை",
   tellH: "💛 இந்த App பிடித்ததா?", tellNote: "App link மட்டும்தான் போகும். உங்கள் பதிவுகளும் தொகைகளும் போகாது.",
   tellBtn: "📲 நண்பர்களுக்கு பகிர்", ideaH: "💬 உங்கள் கருத்து", ideaNote: "ஏதாவது பிரச்சனையா? புதிதாக ஏதாவது வேண்டுமா? எழுதுங்கள்.", ideaBtn: "✉️ கருத்து சொல்", ideaSubject: "Money Control: என் கருத்து",
   ideaBody: "பிடித்தது:\n\nகஷ்டமாக இருப்பது:\n\nசேர்க்க வேண்டியது:\n",
@@ -1902,6 +1957,8 @@ let loans = getJSON("loans", []);
 let fixed = getJSON("fixed", []);
 let fixedDone = getJSON("fixedDone", {});
 let goals = getJSON("goals", []);
+let banks = cleanBanks(getJSON("banks", []));
+let bankEditId = "";
 let catBudgets = getJSON("catBudgets", {});
 let pinTyped = "";
 let hiddenAt = 0;
@@ -1981,6 +2038,144 @@ function askAmount(msg) {
   return n;
 }
 
+/* ================= v37: a balance for each bank ================= */
+/* The bank total always comes from the entries alone; the banks only split it.
+   open = the part of that total that was already in the bank when it was added. */
+function cleanBanks(list) {
+  return (Array.isArray(list) ? list : []).filter(function (b) { return b && b.id && b.name; })
+    .map(function (b) { return { id: String(b.id), name: String(b.name), open: Number(b.open) || 0 }; });
+}
+function isBankAcc(a) { return a === "bank" || a === "upi"; }
+function bankOf(id) { return id ? banks.find(function (b) { return b.id === id; }) : null; }
+/* " SBI" after an icon, or nothing */
+function bankTag(x) { let b = bankOf(x.bank); return b && (x.type === "transfer" || isBankAcc(x.account)) ? " " + b.name : ""; }
+function bankSplit() {
+  let r = { total: 0, by: {}, rest: 0 };
+  banks.forEach(function (b) { r.by[b.id] = b.open; });
+  entries.forEach(function (e) {
+    let n = isBankAcc(e.account) ? (e.type === "save" ? e.amount : -e.amount) : (e.type === "transfer" ? e.amount : 0);
+    if (!n) return;
+    r.total = r.total + n;
+    if (bankOf(e.bank)) r.by[e.bank] = r.by[e.bank] + n;
+  });
+  r.total = rs(r.total);
+  r.rest = r.total;
+  banks.forEach(function (b) { r.by[b.id] = rs(r.by[b.id]); r.rest = r.rest - r.by[b.id]; });
+  r.rest = rs(r.rest);
+  return r;
+}
+function showBanks() {
+  let s = bankSplit();
+  let pills = document.getElementById("bankPills");
+  pills.textContent = "";
+  pills.style.display = banks.length ? "flex" : "none";
+  banks.map(function (b) { return [b.name, s.by[b.id]]; }).concat(s.rest ? [[t("bankOther"), s.rest]] : []).forEach(function (x) {
+    let p = document.createElement("span");
+    p.textContent = x[0] + " ";
+    let v = document.createElement("b");
+    v.textContent = inr(x[1]);
+    if (x[1] < 0) v.className = "neg";
+    p.appendChild(v);
+    pills.appendChild(p);
+  });
+  setTile("bank", inr(s.total), t(banks.length > 1 ? "ts_bank" : (banks.length ? "ts_bank1" : "ts_bank0"), { n: banks.length }));
+  document.getElementById("bankSum").textContent = inr(s.total);
+  let list = document.getElementById("bankList");
+  list.textContent = "";
+  banks.forEach(function (b) {
+    let li = document.createElement("li");
+    let text = document.createElement("span");
+    text.className = "itemText bankItem";
+    let name = document.createElement("span");
+    name.textContent = "🏦 " + b.name;
+    let v = document.createElement("b");
+    v.textContent = inr(s.by[b.id]);
+    if (s.by[b.id] < 0) v.className = "cBad";
+    text.appendChild(name);
+    text.appendChild(v);
+    li.appendChild(text);
+    li.appendChild(makeBtn("✏️", "del edit", function () { editBank(b.id); }));
+    li.appendChild(makeBtn("🗑️", "del", function () { deleteBank(b.id); }));
+    list.appendChild(li);
+  });
+  if (!banks.length) {
+    let li = document.createElement("li");
+    li.className = "cMuted";
+    li.textContent = t("bankNone");
+    list.appendChild(li);
+  }
+  let rest = document.getElementById("bankRest");
+  rest.textContent = banks.length && s.rest ? t(s.rest < 0 ? "bankMore" : "bankRest", { x: inr(Math.abs(s.rest)) }) : "";
+  rest.className = "note" + (s.rest < 0 ? " cWarn" : "");
+  bankFormText();
+}
+function bankFormText() {
+  let b = bankOf(bankEditId);
+  document.getElementById("bkFormTitle").textContent = b ? t("bankEditH", { n: b.name }) : t("bankAddH");
+  document.getElementById("bankAdd").textContent = t(b ? "bankUpd" : "bankAdd");
+  document.getElementById("bankCancel").style.display = b ? "block" : "none";
+}
+function clearBankForm() {
+  bankEditId = "";
+  document.getElementById("bankName").value = "";
+  document.getElementById("bankBal").value = "";
+  bankFormText();
+}
+function editBank(id) {
+  let b = bankOf(id);
+  if (!b) return;
+  bankEditId = id;
+  document.getElementById("bankName").value = b.name;
+  document.getElementById("bankBal").value = bankSplit().by[id];
+  bankFormText();
+  document.getElementById("bankName").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+function saveBank() {
+  let name = document.getElementById("bankName").value.trim();
+  let box = document.getElementById("bankBal");
+  let want = Number(box.value);
+  if (!name) { alert(t("bankNeed")); return; }
+  if (!isFinite(want) || (box.validity && box.validity.badInput)) { alert(t("bankBad")); return; }
+  if (banks.some(function (b) { return b.id !== bankEditId && b.name.toLowerCase() === name.toLowerCase(); })) { alert(t("bankSame", { n: name })); return; }
+  let b = bankOf(bankEditId);
+  if (b) {
+    b.name = name;
+    b.open = rs(b.open + want - bankSplit().by[b.id]);
+  } else {
+    banks.push({ id: newId(), name: name, open: rs(want) });
+  }
+  savePart("banks", banks);
+  clearBankForm();
+  showAll();
+  showFixed();
+  toast(t("bankSaved", { n: name }));
+}
+function deleteBank(id) {
+  let b = bankOf(id);
+  if (!b || !confirm(t("bankDel", { n: b.name }))) return;
+  banks = banks.filter(function (x) { return x.id !== id; });
+  savePart("banks", banks);
+  clearBankForm();
+  showAll();
+  showFixed();
+}
+function fillBanks(sel, id) {
+  sel.textContent = "";
+  banks.concat([{ id: "", name: t("bankUnsure") }]).forEach(function (b) {
+    let o = document.createElement("option");
+    o.value = b.id;
+    o.textContent = b.name;
+    sel.appendChild(o);
+  });
+  sel.value = bankOf(id) ? id : "";
+}
+function usualBank() { let id = localStorage.getItem("lastBank"); return bankOf(id) ? id : (banks.length ? banks[0].id : ""); }
+/* the bank question is asked only when there are banks and the money is in one */
+function showBankPick() {
+  document.getElementById("bankBox").style.display = banks.length && (moveMode || isBankAcc(document.getElementById("account").value)) ? "block" : "none";
+  document.getElementById("fxBankBox").style.display = banks.length && isBankAcc(document.getElementById("fxAccount").value) ? "flex" : "none";
+}
+
 /* ================= home page ================= */
 function showAll() {
   let cash = 0;
@@ -2016,7 +2211,7 @@ function showAll() {
     }
 
     if (q) {
-      let hay = ((e.detail || "") + " " + (e.cat || "") + " " + catName(e.cat || "") + " " + (move ? t("moved") : "") + " " + e.amount + " " + withReal(function () { return inr(e.amount); }) + " " + showDate(date)).toLowerCase();
+      let hay = ((e.detail || "") + " " + (e.cat || "") + " " + catName(e.cat || "") + " " + (move ? t("moved") : "") + bankTag(e) + " " + e.amount + " " + withReal(function () { return inr(e.amount); }) + " " + showDate(date)).toLowerCase();
       if (hay.indexOf(q) === -1) return;
     } else if (!inMonth) {
       return;
@@ -2026,7 +2221,7 @@ function showAll() {
     let item = document.createElement("li");
     let text = document.createElement("span");
     let sign = move ? "🔄 " : (e.type === "save" ? "+ " : "- ");
-    let label = move ? moveLabel(e) : (account === "upi" ? "📱" : (account === "bank" ? "🏦" : "💵"));
+    let label = move ? moveLabel(e) : (account === "upi" ? "📱" : (account === "bank" ? "🏦" : "💵")) + bankTag(e);
     text.textContent = number + ". " + showDate(date) + "  " + sign + inr(e.amount) + " " + (e.cat ? "[" + catName(e.cat) + "] " : "") + (e.detail || "") + " " + label;
     text.className = entryClass(e);
 
@@ -2066,6 +2261,7 @@ function showAll() {
   checkCopyOffer();
   showToday();
   showTiles();
+  showBanks();
 }
 
 /* money left after loans, and after the next round of fixed costs */
@@ -2089,7 +2285,7 @@ function showAfter(total) {
     el.className = x[2] < 0 ? "neg" : "";
   });
 }
-function moveLabel(e) { return e.account === "cash" ? "💵 → 🏦" : "🏦 → 💵"; }
+function moveLabel(e) { return e.account === "cash" ? "💵 → 🏦" + bankTag(e) : "🏦" + bankTag(e) + " → 💵"; }
 function entryClass(e) { return e.type === "transfer" ? "cMove" : (e.type === "save" ? "cGood" : "cBad"); }
 function fillRecent(box, items) {
   box.textContent = "";
@@ -2104,7 +2300,7 @@ function fillRecent(box, items) {
     let title = document.createElement("b");
     title.textContent = e.detail || (move ? t("moved") : catName(e.cat || "Other"));
     let sub = document.createElement("small");
-    let acc = move ? moveLabel(e) : (e.account === "upi" ? "📱 UPI" : (e.account === "bank" ? t("bank") : t("cash")));
+    let acc = move ? moveLabel(e) : (e.account === "upi" ? "📱 UPI" : (e.account === "bank" ? t("bank") : t("cash"))) + (move ? "" : (bankTag(e) ? " ·" + bankTag(e) : ""));
     sub.textContent = showDate(e.date) + " · " + acc + (e.cat && e.detail ? " · " + catName(e.cat) : "");
     mid.appendChild(title);
     mid.appendChild(sub);
@@ -2268,6 +2464,11 @@ function addEntry(type) {
 
   let item = { type: type, amount: rs(amount), detail: detail, account: account, cat: cat, date: date };
   if (type === "transfer") { item.account = document.getElementById("moveDir").value; delete item.cat; }
+  let bankId = document.getElementById("bankPick").value;
+  if (bankOf(bankId) && (type === "transfer" || isBankAcc(item.account))) {
+    item.bank = bankId;
+    localStorage.setItem("lastBank", bankId);
+  }
   let before = catSpent(cat, date.slice(0, 7));
   let at = editing ? entries.indexOf(editing) : -1;
   if (at >= 0) {
@@ -2300,6 +2501,7 @@ function setMode(move) {
   document.getElementById("modeEntry").classList.toggle("on", !move);
   document.getElementById("modeMove").classList.toggle("on", move);
   if (move) stopVoice();
+  showBankPick();
 }
 function openSheet() {
   if (document.body.classList.contains("open")) return;
@@ -2310,6 +2512,7 @@ function openSheet() {
 function resetSheet() {
   stopVoice();
   editing = null;
+  fillBanks(document.getElementById("bankPick"), usualBank());
   setMode(false);
   document.getElementById("sheetTitle").textContent = t("newEntry");
   document.getElementById("amount").value = "";
@@ -2334,6 +2537,8 @@ function editEntry(e) {
   document.getElementById("date").value = e.date || today();
   if (e.type === "transfer") document.getElementById("moveDir").value = e.account === "cash" ? "cash" : "bank";
   else document.getElementById("account").value = e.account || "cash";
+  if (e.type === "transfer" || isBankAcc(e.account)) document.getElementById("bankPick").value = bankOf(e.bank) ? e.bank : "";
+  showBankPick();
   document.getElementById("cat").value = e.cat || "Other";
   if (!document.getElementById("cat").value) document.getElementById("cat").value = "Other";
   document.getElementById("amount").value = e.amount;
@@ -2501,7 +2706,7 @@ function warnCatBudget(c, month, before) {
 
 /* ================= backup ================= */
 function backupData() {
-  return { app: "sriram-money", name: localStorage.getItem("userName") || "", saved: new Date().toISOString(), entries: entries, budget: localStorage.getItem("budget") || "", loans: loans, fixed: fixed, fixedDone: fixedDone, goals: goals, catBudgets: catBudgets };
+  return { app: "sriram-money", name: localStorage.getItem("userName") || "", saved: new Date().toISOString(), entries: entries, budget: localStorage.getItem("budget") || "", loans: loans, fixed: fixed, fixedDone: fixedDone, goals: goals, catBudgets: catBudgets, banks: banks };
 }
 function makeBackup(mode) {
   let data = JSON.stringify(backupData(), null, 1);
@@ -2546,6 +2751,7 @@ function applyData(data) {
     if (Array.isArray(data.fixed)) { fixed = data.fixed; setJSON("fixed", fixed); }
     if (data.fixedDone && typeof data.fixedDone === "object") { fixedDone = data.fixedDone; setJSON("fixedDone", fixedDone); }
     if (data.catBudgets && typeof data.catBudgets === "object" && !Array.isArray(data.catBudgets)) { catBudgets = data.catBudgets; setJSON("catBudgets", catBudgets); }
+    if (Array.isArray(data.banks)) { banks = cleanBanks(data.banks); setJSON("banks", banks); }
     if (Array.isArray(data.goals)) { goals = data.goals; setJSON("goals", goals); }
   }
   saveToPhone();
@@ -2839,7 +3045,7 @@ function runFixed() {
       let tag = f.id + "|" + key;
       let due = dueDate(key, f.day);
       if (!fixedDone[tag] && due <= td) {
-        entries.push({ type: "spend", amount: f.amount, detail: f.name, account: f.account, cat: f.cat, date: due, fixed: f.id });
+        entries.push({ type: "spend", amount: f.amount, detail: f.name, account: f.account, cat: f.cat, date: due, fixed: f.id, bank: isBankAcc(f.account) && bankOf(f.bank) ? f.bank : undefined });
         fixedDone[tag] = 1;
         added.push(f.name + " " + inr(f.amount));
       }
@@ -2863,7 +3069,7 @@ function showFixed() {
     let text = document.createElement("span");
     text.className = "itemText";
     let icon = f.account === "upi" ? "📱" : (f.account === "bank" ? "🏦" : "💵");
-    text.textContent = f.name + " " + inr(f.amount) + " " + icon;
+    text.textContent = f.name + " " + inr(f.amount) + " " + icon + bankTag(f);
     let next = dueDate(td.slice(0, 7), f.day);
     if (next < td || fixedDone[f.id + "|" + td.slice(0, 7)]) next = dueDate(addMonths(td.slice(0, 7), 1), f.day);
     let small = document.createElement("small");
@@ -2893,6 +3099,8 @@ function clearFixedForm() {
   document.getElementById("fxName").value = "";
   document.getElementById("fxAmount").value = "";
   document.getElementById("fxDay").value = "";
+  fillBanks(document.getElementById("fxBank"), usualBank());
+  showBankPick();
   fixedFormText();
 }
 function saveFixed() {
@@ -2903,12 +3111,13 @@ function saveFixed() {
   if (!(amount > 0)) { alert(t("needAmount")); return; }
   if (!(day >= 1 && day <= 31)) { alert(t("needDay")); return; }
   let account = document.getElementById("fxAccount").value;
+  let fxBank = isBankAcc(account) ? document.getElementById("fxBank").value || undefined : undefined;
   let cat = document.getElementById("fxCat").value;
   let cur = today().slice(0, 7);
   if (fxEditId) {
     let f = fixed.find(function (x) { return x.id === fxEditId; });
     if (f) {
-      f.name = name; f.amount = amount; f.day = day; f.account = account; f.cat = cat;
+      f.name = name; f.amount = amount; f.day = day; f.account = account; f.cat = cat; f.bank = fxBank;
       if (!fixedDone[f.id + "|" + cur] && dueDate(cur, day) <= today()) {
         if (!confirm(t("dayPassed", { d: day, n: name, a: amount }))) {
           fixedDone[f.id + "|" + cur] = 1;
@@ -2917,7 +3126,7 @@ function saveFixed() {
     }
     toast(t("fxUpdated"));
   } else {
-    let f = { id: newId(), name: name, amount: amount, day: day, account: account, cat: cat, start: cur };
+    let f = { id: newId(), name: name, amount: amount, day: day, account: account, cat: cat, start: cur, bank: fxBank };
     if (dueDate(cur, day) <= today()) {
       if (!confirm(t("dayPassed", { d: day, n: name, a: amount }))) {
         fixedDone[f.id + "|" + cur] = 1;
@@ -2940,6 +3149,8 @@ function editFixed(id) {
   document.getElementById("fxAmount").value = f.amount;
   document.getElementById("fxDay").value = f.day;
   document.getElementById("fxAccount").value = f.account;
+  fillBanks(document.getElementById("fxBank"), f.bank);
+  showBankPick();
   document.getElementById("fxCat").value = f.cat;
   fixedFormText();
   document.getElementById("fxName").scrollIntoView({ behavior: "smooth", block: "center" });
@@ -3474,7 +3685,7 @@ function useSpeech(text) {
   let msg = t("heard", { x: text });
   if (p.amount) document.getElementById("amount").value = p.amount;
   if (p.cat) document.getElementById("cat").value = p.cat;
-  if (p.account) document.getElementById("account").value = p.account;
+  if (p.account) { document.getElementById("account").value = p.account; showBankPick(); }
   document.getElementById("detail").value = p.detail || (p.cat ? catName(p.cat) : "");
   msg += "\n" + (p.amount ? t("voiceCheck") : t("noAmount"));
   document.getElementById("micText").textContent = msg;
@@ -3546,6 +3757,9 @@ function applyLang() {
   fillCats(document.getElementById("fxCat"));
   fillCats(document.getElementById("cbCat"), SPEND_CATS);
   document.getElementById("langBtn").textContent = lang === "ta" ? "English" : "தமிழ்";
+  fillBanks(document.getElementById("bankPick"), document.getElementById("bankPick").value || (editing ? "" : usualBank()));
+  fillBanks(document.getElementById("fxBank"), document.getElementById("fxBank").value || (fxEditId ? "" : usualBank()));
+  showBankPick();
   document.getElementById("sheetTitle").textContent = t(editing ? "editEntry" : "newEntry");
   if (!listening) resetMic();
   showAll();
@@ -3664,6 +3878,8 @@ let openPanelId = "";
 function openPanel(id) {
   showAll();
   showLoans(); showFixed(); showGoals();
+  if (id === "pBanks") clearBankForm();
+  if (id === "pFixed" && !fxEditId) { fillBanks(document.getElementById("fxBank"), usualBank()); showBankPick(); }
   if (id === "setPanel") { showPinCard(); showRemindCard(); showBackupInfo(); showDataCheck(); }
   let el = document.getElementById(id);
   if (!el) return;
@@ -3760,6 +3976,10 @@ document.getElementById("remindOff").onclick = reminderOff;
 document.getElementById("remAdd").onclick = function () { remindDone(); newEntry(); };
 document.getElementById("remClose").onclick = remindDone;
 document.getElementById("langBtn").onclick = toggleLang;
+document.getElementById("account").onchange = showBankPick;
+document.getElementById("fxAccount").onchange = showBankPick;
+document.getElementById("bankAdd").onclick = saveBank;
+document.getElementById("bankCancel").onclick = clearBankForm;
 document.getElementById("darkBtn").onclick = toggleDark;
 document.getElementById("moonBtn").onclick = toggleDark;
 document.getElementById("eyeBtn").onclick = toggleHide;
