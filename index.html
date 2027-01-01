@@ -2263,7 +2263,8 @@ function addEntry(type) {
   }
   entries.sort(function (a, b) { return (a.date || "").localeCompare(b.date || ""); });
   saveToPhone();
-  document.getElementById("month").value = date.slice(0, 7);
+  /* jump to the entry's month only where the list is on screen, not from the home page */
+  if (curPage === "acc" || openPanelId) document.getElementById("month").value = date.slice(0, 7);
   showAll();
   closeSheet();
   if (type === "spend") warnCatBudget(cat, date.slice(0, 7), before);
@@ -3751,6 +3752,22 @@ if (SR) {
   document.getElementById("micText").style.display = "none";
 }
 
+/* the app can stay open past midnight: move on to the new day and month by itself */
+let shownDay = today();
+function checkNewDay() {
+  let now = today();
+  if (now === shownDay) return;
+  let old = shownDay;
+  shownDay = now;
+  let month = document.getElementById("month");
+  if (month.value === old.slice(0, 7)) month.value = now.slice(0, 7); /* a month picked by hand stays */
+  let ln = document.getElementById("lnDate");
+  if (ln.value === old) ln.value = now;
+  runFixed();
+  showAll();
+  showFixed();
+}
+
 buildKeypad();
 document.addEventListener("visibilitychange", function () {
   if (document.hidden) {
@@ -3758,12 +3775,13 @@ document.addEventListener("visibilitychange", function () {
     stopVoice();
   } else {
     if (hiddenAt && Date.now() - hiddenAt > 30000) lockApp();
+    checkNewDay();
     if (runFixed()) showAll();
     showFixed();
     checkReminder();
   }
 });
-setInterval(checkReminder, 60000);
+setInterval(function () { checkNewDay(); checkReminder(); }, 60000);
 
 runFixed();
 applyDark();
