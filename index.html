@@ -1065,6 +1065,9 @@ body #bkWarn { width: 100%; margin: 0 0 12px; padding: 11px 12px; font-size: 0.9
 html.dark body #bkWarn { background: #33270f; color: #fcd34d; }
 /* the phone's own font size setting must not enlarge parts of the page */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body #tellBtn { background: #f59e0b; color: #17181c; }
+body #ideaBtn { background: var(--ink); color: white; }
+html.dark body #ideaBtn { background: #43454e; }
 </style>
 <script>
 if (localStorage.getItem("pinHash") || localStorage.getItem("pin")) document.documentElement.classList.add("locked");
@@ -1432,6 +1435,8 @@ if (localStorage.getItem("dark") === "1") document.documentElement.classList.add
     <div class="card"><h3 data-t="nameH">👤 Your name</h3><div class="nameRow"><input id="setName" maxlength="20" autocomplete="off"><button id="setNameBtn" class="pillBtn">✔</button></div></div>
     <div class="card setRow"><span class="setLab" data-t="langH">🌐 Language</span><button id="langBtn" class="pillBtn">தமிழ்</button></div>
     <div class="card setRow"><span class="setLab" data-t="darkH">🌙 Dark mode</span><button id="darkBtn" class="pillBtn">🌙</button></div>
+    <div class="card" id="tellCard"><h3 data-t="tellH">💛 Like this app?</h3><div class="note" data-t="tellNote">Only the app link is sent. Your entries and amounts are never shared.</div>
+      <div class="shareRow"><button id="tellBtn" class="bkBtn" data-t="tellBtn">📲 Share with friends</button><button id="ideaBtn" class="bkBtn" data-t="ideaBtn">💬 Send feedback</button></div></div>
 
 <div class="card">
   <div class="pinHead"><h3 data-t="remindH">⏰ Daily Reminder</h3><span id="remindState" class="pinState"></span></div>
@@ -1774,7 +1779,11 @@ Object.assign(L.ta, {
 });
 /* ================= v25: words for category budgets ================= */
 Object.assign(L.en, {
-  nameSub: "Money Control", nameH: "👤 Your name", nameSaved: "✔ Name changed",
+  nameSub: "Money Control", nameH: "👤 Your name",
+  tellH: "💛 Like this app?", tellNote: "Only the app link is sent. Your entries and amounts are never shared.",
+  tellBtn: "📲 Share with friends", ideaBtn: "💬 Send feedback", ideaSubject: "Money Control: my feedback",
+  ideaBody: "What I like:\n\nWhat is difficult:\n\nWhat I would like added:\n",
+  tellText: "Money Control app 💰\nIncome, spending, budget and loans in one place. Free, no login, in Tamil and English.\nOpen it in Chrome, then menu ⋮ → Install app.", nameSaved: "✔ Name changed",
   cbH: "🏷️ Category Budget", cbNote: "Choose a category and its monthly limit:", cbPh: "Limit (e.g. 3000)", cbSet: "✔ Set limit",
   cbNone: "No category limits yet", cbLeft: "₹{s} of ₹{b} spent · ₹{l} left", cbOver: "⚠️ ₹{s} of ₹{b} spent · ₹{x} over",
   cbSaved: "✔ {c} limit: ₹{b} a month", cbDel: "Remove the {c} limit?",
@@ -1782,7 +1791,11 @@ Object.assign(L.en, {
   ts_cbOver1: "🚨 {c} is over its limit", ts_cbOver: "🚨 {n} categories over the limit"
 });
 Object.assign(L.ta, {
-  nameSub: "பணக் கணக்கு", nameH: "👤 உங்கள் பெயர்", nameSaved: "✔ பெயர் மாறியது",
+  nameSub: "பணக் கணக்கு", nameH: "👤 உங்கள் பெயர்",
+  tellH: "💛 இந்த App பிடித்ததா?", tellNote: "App link மட்டும்தான் போகும். உங்கள் பதிவுகளும் தொகைகளும் போகாது.",
+  tellBtn: "📲 நண்பர்களுக்கு பகிர்", ideaBtn: "💬 கருத்து சொல்", ideaSubject: "Money Control: என் கருத்து",
+  ideaBody: "பிடித்தது:\n\nகஷ்டமாக இருப்பது:\n\nசேர்க்க வேண்டியது:\n",
+  tellText: "Money Control app 💰\nவரவு, செலவு, பட்ஜெட், கடன் எல்லாம் ஒரே இடத்தில். இலவசம், login வேண்டாம், தமிழிலும் உண்டு.\nChrome-ல் திறந்து ⋮ → Install app தட்டுங்கள்.", nameSaved: "✔ பெயர் மாறியது",
   cbH: "🏷️ வகை வாரி பட்ஜெட்", cbNote: "வகையையும் அதன் மாத வரம்பையும் தேர்ந்தெடுங்கள்:", cbPh: "வரம்பு (எ.கா. 3000)", cbSet: "✔ வரம்பு அமை",
   cbNone: "இன்னும் வகை வரம்பு இல்லை", cbLeft: "₹{b}-ல் ₹{s} செலவு · ₹{l} மீதி", cbOver: "⚠️ ₹{b}-ல் ₹{s} செலவு · ₹{x} அதிகம்",
   cbSaved: "✔ {c} வரம்பு: மாதம் ₹{b}", cbDel: "{c} வரம்பை நீக்கவா?",
@@ -3281,6 +3294,27 @@ function monthReport() {
 function shareWhatsApp() {
   window.open("https://wa.me/?text=" + encodeURIComponent(withReal(monthReport)), "_blank");
 }
+/* tell a friend: sends the app's link only, never any entries */
+const APP_URL = "https://sriramsankar97-bit.github.io/money-control/";
+/* where feedback goes; the button stays hidden while this is empty */
+const FEEDBACK_EMAIL = "";
+function tellFriends() {
+  let text = t("tellText");
+  if (navigator.share) {
+    navigator.share({ title: "Money Control", text: text, url: APP_URL }).catch(function () {});
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(text + "\n" + APP_URL).then(function () { toast(t("copied")); });
+  } else {
+    prompt(t("copyThis"), text + " " + APP_URL);
+  }
+}
+function sendIdea() {
+  location.href = "mailto:" + FEEDBACK_EMAIL + "?subject=" + encodeURIComponent(t("ideaSubject")) + "&body=" + encodeURIComponent(t("ideaBody"));
+}
+document.getElementById("tellBtn").onclick = tellFriends;
+document.getElementById("ideaBtn").onclick = sendIdea;
+if (!FEEDBACK_EMAIL) document.getElementById("ideaBtn").style.display = "none";
+
 function shareOther() {
   let text = withReal(monthReport);
   if (navigator.share) {
