@@ -1097,6 +1097,8 @@ body button.dueLine { display: block; width: auto; margin: 4px 0 0; padding: 4px
 .dueEdit input { flex: 1; min-width: 0; padding: 8px; font-size: 1rem; border-radius: 10px; }
 .lnLab { flex: 1; min-width: 0; font-size: 0.85rem; font-weight: 600; }
 .lnLab input { width: 100%; box-sizing: border-box; margin-top: 4px; }
+/* no zoom on a double tap; zooming with two fingers still works */
+html, body, body * { touch-action: manipulation; }
 </style>
 <script>
 if (localStorage.getItem("pinHash") || localStorage.getItem("pin")) document.documentElement.classList.add("locked");
