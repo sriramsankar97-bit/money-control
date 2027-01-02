@@ -1083,6 +1083,25 @@ html.dark body #ideaBtn { background: #43454e; }
 #bankBox select { width: 100%; }
 /* no zoom on a double tap; zooming with two fingers still works */
 html, body, body * { touch-action: manipulation; }
+/* entries page, one block for each day */
+#entriesCard { background: none; box-shadow: none; border: 0; padding: 0; }
+#entriesCard #search { padding: 14px 16px; border-radius: 16px; font-size: 1.05rem; margin-bottom: 4px; }
+.eDay { background: #fff; border-radius: 20px; padding: 6px 14px 4px; margin-top: 14px; box-shadow: 0 4px 16px rgba(20, 22, 30, 0.08); }
+html.dark .eDay { background: #1c1d22; box-shadow: none; }
+.eHead { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 2px; font-weight: 700; color: #4b5563; border-bottom: 1px solid #e6e8ec; }
+html.dark .eHead { color: #c3c7cf; border-bottom-color: #303138; }
+.eSums { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 14px; white-space: nowrap; }
+.eList { margin: 0; }
+.eList .rMid { min-width: 0; overflow-wrap: anywhere; }
+.eList .rAmt { margin-right: 22px; }
+.eList .rMid b, .eList .rMid small { white-space: normal; }
+body .eList .eBtn { flex: none; width: 60px; height: 60px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: #e8eefc; color: #2563eb; box-shadow: none; }
+body .eList .eDel { background: #fdeaea; color: #dc2626; }
+html.dark body .eList .eBtn { background: #232c45; color: #93b4ff; }
+html.dark body .eList .eDel { background: #3a2427; color: #ff9c9c; }
+.eBtn svg { display: block; width: 32px; height: 32px; margin: auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.eNone { text-align: center; padding: 40px 10px; color: #777; }
+html.dark .eNone { color: #9aa5ad; }
 </style>
 <script>
 if (localStorage.getItem("pinHash") || localStorage.getItem("pin")) document.documentElement.classList.add("locked");
@@ -1324,7 +1343,7 @@ if (localStorage.getItem("dark") === "1") document.documentElement.classList.add
 <div class="hideH card" id="entriesCard">
   <h3 data-t="entries">📋 Entries</h3>
   <input id="search" type="search" data-tp="searchPh" placeholder="🔍 Search entries (all months)">
-  <ul id="list"></ul>
+  <div id="list"></div>
 </div>
   </div>
 </div>
@@ -1821,6 +1840,7 @@ Object.assign(L.ta, {
 /* ================= v25: words for category budgets ================= */
 Object.assign(L.en, {
   nameSub: "Money Control", nameH: "👤 Your name",
+  dayToday: "Today", dayYest: "Yesterday", noFound: "🔍 Nothing found", editB: "Edit", delB: "Delete",
   banksH: "🏦 My Banks", tn_bank: "Banks", ts_bank: "{n} banks", ts_bank1: "1 bank", ts_bank0: "Tap to add your banks",
   bankAll: "All bank money", bankNameL: "Bank name", bankNamePh: "e.g. SBI, HDFC", bankBalL: "Balance in it now ₹", bankBalPh: "e.g. 15000",
   bankAddH: "Add a bank:", bankEditH: "Change {n}:", bankAdd: "➕ Add Bank", bankUpd: "✔ Save",
@@ -1841,6 +1861,7 @@ Object.assign(L.en, {
 });
 Object.assign(L.ta, {
   nameSub: "பணக் கணக்கு", nameH: "👤 உங்கள் பெயர்",
+  dayToday: "இன்று", dayYest: "நேற்று", noFound: "🔍 எதுவும் கிடைக்கவில்லை", editB: "திருத்து", delB: "நீக்கு",
   banksH: "🏦 என் வங்கிகள்", tn_bank: "வங்கிகள்", ts_bank: "{n} வங்கிகள்", ts_bank1: "1 வங்கி", ts_bank0: "வங்கி சேர்க்கத் தட்டுங்கள்",
   bankAll: "மொத்த வங்கிப் பணம்", bankNameL: "வங்கிப் பெயர்", bankNamePh: "எ.கா. SBI, HDFC", bankBalL: "இப்போது அதில் உள்ள பணம் ₹", bankBalPh: "எ.கா. 15000",
   bankAddH: "வங்கி சேர்க்க:", bankEditH: "{n} மாற்ற:", bankAdd: "➕ வங்கி சேர்", bankUpd: "✔ சேமி",
@@ -2183,9 +2204,7 @@ function showAll() {
   let month = document.getElementById("month").value || today().slice(0, 7);
   let mSave = 0;
   let mSpend = 0;
-  let list = document.getElementById("list");
-  list.textContent = "";
-  let number = 0;
+  let shown = [];
   let q = document.getElementById("search").value.trim().toLowerCase();
 
   entries.forEach(function (e) {
@@ -2217,29 +2236,10 @@ function showAll() {
       return;
     }
 
-    number = number + 1;
-    let item = document.createElement("li");
-    let text = document.createElement("span");
-    let sign = move ? "🔄 " : (e.type === "save" ? "+ " : "- ");
-    let label = move ? moveLabel(e) : (account === "upi" ? "📱" : (account === "bank" ? "🏦" : "💵")) + bankTag(e);
-    text.textContent = number + ". " + showDate(date) + "  " + sign + inr(e.amount) + " " + (e.cat ? "[" + catName(e.cat) + "] " : "") + (e.detail || "") + " " + label;
-    text.className = entryClass(e);
-
-    let del = document.createElement("button");
-    del.textContent = "🗑️";
-    del.className = "del";
-    del.onclick = function () { deleteEntry(e); };
-
-    let ed = document.createElement("button");
-    ed.textContent = "✏️";
-    ed.className = "del edit";
-    ed.onclick = function () { editEntry(e); };
-
-    item.appendChild(text);
-    item.appendChild(ed);
-    item.appendChild(del);
-    list.prepend(item);
+    shown.push(e);
   });
+
+  fillEntries(shown, q);
 
   cash = rs(cash); bank = rs(bank); mSave = rs(mSave); mSpend = rs(mSpend);
   document.getElementById("cashTotal").textContent = inr(cash);
@@ -2287,37 +2287,109 @@ function showAfter(total) {
 }
 function moveLabel(e) { return e.account === "cash" ? "💵 → 🏦" + bankTag(e) : "🏦" + bankTag(e) + " → 💵"; }
 function entryClass(e) { return e.type === "transfer" ? "cMove" : (e.type === "save" ? "cGood" : "cBad"); }
+/* one entry as a line: icon, name, details, amount; a tap opens it for editing */
+function entryRow(e, withDate) {
+  let move = e.type === "transfer";
+  let li = document.createElement("li");
+  let icon = document.createElement("span");
+  icon.className = "rIcon";
+  icon.textContent = move ? "🔄" : (CAT_ICON[e.cat] || (e.type === "save" ? "💰" : "📦"));
+  let mid = document.createElement("span");
+  mid.className = "rMid";
+  let title = document.createElement("b");
+  title.textContent = e.detail || (move ? t("moved") : catName(e.cat || "Other"));
+  let sub = document.createElement("small");
+  let acc = move ? moveLabel(e) : (e.account === "upi" ? "📱 UPI" : (e.account === "bank" ? t("bank") : t("cash"))) + (move ? "" : (bankTag(e) ? " ·" + bankTag(e) : ""));
+  sub.textContent = (withDate ? showDate(e.date) + " · " : "") + acc + (e.cat && e.detail ? " · " + catName(e.cat) : "");
+  mid.appendChild(title);
+  mid.appendChild(sub);
+  let amt = document.createElement("span");
+  amt.className = "rAmt " + entryClass(e);
+  amt.textContent = (move ? "" : (e.type === "save" ? "+ " : "- ")) + inr(e.amount);
+  li.appendChild(icon);
+  li.appendChild(mid);
+  li.appendChild(amt);
+  li.onclick = function () { editEntry(e); };
+  return li;
+}
 function fillRecent(box, items) {
   box.textContent = "";
-  items.forEach(function (e) {
-    let move = e.type === "transfer";
-    let li = document.createElement("li");
-    let icon = document.createElement("span");
-    icon.className = "rIcon";
-    icon.textContent = move ? "🔄" : (CAT_ICON[e.cat] || (e.type === "save" ? "💰" : "📦"));
-    let mid = document.createElement("span");
-    mid.className = "rMid";
-    let title = document.createElement("b");
-    title.textContent = e.detail || (move ? t("moved") : catName(e.cat || "Other"));
-    let sub = document.createElement("small");
-    let acc = move ? moveLabel(e) : (e.account === "upi" ? "📱 UPI" : (e.account === "bank" ? t("bank") : t("cash"))) + (move ? "" : (bankTag(e) ? " ·" + bankTag(e) : ""));
-    sub.textContent = showDate(e.date) + " · " + acc + (e.cat && e.detail ? " · " + catName(e.cat) : "");
-    mid.appendChild(title);
-    mid.appendChild(sub);
-    let amt = document.createElement("span");
-    amt.className = "rAmt " + entryClass(e);
-    amt.textContent = (move ? "" : (e.type === "save" ? "+ " : "- ")) + inr(e.amount);
-    li.appendChild(icon);
-    li.appendChild(mid);
-    li.appendChild(amt);
-    li.onclick = function () { editEntry(e); };
-    box.appendChild(li);
-  });
+  items.forEach(function (e) { box.appendChild(entryRow(e, true)); });
   if (!entries.length) {
     let li = document.createElement("li");
     li.className = "rEmpty";
     li.textContent = t("noEntries");
     box.appendChild(li);
+  }
+}
+/* line drawings for the edit and delete buttons */
+const LINE_ICON = {
+  edit: ["M12 20h9", "M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"],
+  bin: ["M3 6h18", "M8 6V4h8v2", "M19 6l-1 14H6L5 6", "M10 11v5M14 11v5"]
+};
+function lineIcon(name) {
+  let ns = "http://www.w3.org/2000/svg";
+  let svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  LINE_ICON[name].forEach(function (d) {
+    let p = document.createElementNS(ns, "path");
+    p.setAttribute("d", d);
+    svg.appendChild(p);
+  });
+  return svg;
+}
+/* the entries page: newest day first, one block for each day */
+function dayName(date) {
+  let n = daysSince(date);
+  return n === 0 ? t("dayToday") : (n === 1 ? t("dayYest") : "");
+}
+function fillEntries(items, searching) {
+  let box = document.getElementById("list");
+  box.textContent = "";
+  let days = {};
+  items.forEach(function (e) { let d = e.date || ""; (days[d] = days[d] || []).unshift(e); });
+  Object.keys(days).sort().reverse().forEach(function (d) {
+    let spend = 0, income = 0;
+    let ul = document.createElement("ul");
+    ul.className = "recent eList";
+    days[d].forEach(function (e) {
+      if (e.type === "save") income = income + e.amount; else if (e.type === "spend") spend = spend + e.amount;
+      let li = entryRow(e, false);
+      [["edit", "eBtn", "editB", editEntry], ["bin", "eBtn eDel", "delB", deleteEntry]].forEach(function (b) {
+        let btn = makeBtn("", b[1], function (ev) { if (ev) ev.stopPropagation(); b[3](e); });
+        btn.appendChild(lineIcon(b[0]));
+        btn.setAttribute("aria-label", t(b[2]));
+        li.appendChild(btn);
+      });
+      ul.appendChild(li);
+    });
+    let head = document.createElement("div");
+    head.className = "eHead";
+    let name = document.createElement("span");
+    name.textContent = dayName(d) ? dayName(d) + " · " + showDate(d) : showDate(d);
+    let sums = document.createElement("span");
+    sums.className = "eSums";
+    [[income, "+ ", "cGood"], [spend, "- ", "cBad"]].forEach(function (x) {
+      if (!x[0]) return;
+      let v = document.createElement("b");
+      v.className = x[2];
+      v.textContent = x[1] + inr(rs(x[0]));
+      sums.appendChild(v);
+    });
+    head.appendChild(name);
+    head.appendChild(sums);
+    let day = document.createElement("section");
+    day.className = "eDay";
+    day.appendChild(head);
+    day.appendChild(ul);
+    box.appendChild(day);
+  });
+  if (!items.length) {
+    let none = document.createElement("div");
+    none.className = "eNone";
+    none.textContent = t(searching ? "noFound" : "noEntries");
+    box.appendChild(none);
   }
 }
 
