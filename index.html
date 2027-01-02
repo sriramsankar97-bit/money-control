@@ -2946,7 +2946,7 @@ function addLoan() {
   document.getElementById("lnPerson").value = "";
   document.getElementById("lnAmount").value = "";
   document.getElementById("lnDate").value = today();
-  showLoans();
+  showLoans(); showAll();
   toast(t("loanAdded"));
 }
 function payLoan(id) {
@@ -2964,7 +2964,7 @@ function payLoan(id) {
     toast(t("recorded", { n: n, l: rs(l.amount - l.paid) }));
   }
   savePart("loans", loans);
-  showLoans();
+  showLoans(); showAll();
 }
 function settleLoan(id) {
   let l = findLoan(id);
@@ -2972,14 +2972,14 @@ function settleLoan(id) {
   if (!confirm(t("settleQ", { p: l.person }))) return;
   l.settled = true;
   savePart("loans", loans);
-  showLoans();
+  showLoans(); showAll();
 }
 function deleteLoan(id) {
   let l = findLoan(id);
   if (!l || !confirm(t("loanDelQ", { p: l.person }))) return;
   loans = loans.filter(function (x) { return x.id !== id; });
   savePart("loans", loans);
-  showLoans();
+  showLoans(); showAll();
 }
 
 /* ================= last 6 months chart ================= */
@@ -3139,7 +3139,7 @@ function saveFixed() {
   savePart("fixedDone", fixedDone);
   clearFixedForm();
   if (runFixed()) showAll();
-  showFixed();
+  showFixed(); showAll();
 }
 function editFixed(id) {
   let f = fixed.find(function (x) { return x.id === id; });
@@ -3161,7 +3161,7 @@ function deleteFixed(id) {
   fixed = fixed.filter(function (x) { return x.id !== id; });
   savePart("fixed", fixed);
   if (fxEditId === id) clearFixedForm();
-  showFixed();
+  showFixed(); showAll();
 }
 
 /* ================= savings goals ================= */
@@ -3212,7 +3212,7 @@ function addGoal() {
   savePart("goals", goals);
   document.getElementById("gName").value = "";
   document.getElementById("gTarget").value = "";
-  showGoals();
+  showGoals(); showAll();
   toast(t("gAdded"));
 }
 function goalMoney(id, dir) {
@@ -3222,7 +3222,7 @@ function goalMoney(id, dir) {
   if (!n) return;
   g.saved = rs(Math.max(0, g.saved + dir * n));
   savePart("goals", goals);
-  showGoals();
+  showGoals(); showAll();
   if (dir > 0 && g.saved >= g.target) toast(t("gDone", { n: g.name }));
 }
 function deleteGoal(id) {
@@ -3230,7 +3230,7 @@ function deleteGoal(id) {
   if (!g || !confirm(t("gDel", { n: g.name }))) return;
   goals = goals.filter(function (x) { return x.id !== id; });
   savePart("goals", goals);
-  showGoals();
+  showGoals(); showAll();
 }
 
 /* ================= PIN lock ================= */
