@@ -1081,6 +1081,8 @@ html.dark body #ideaBtn { background: #43454e; }
 .bankLab { display: block; margin: 12px 0 4px; font-weight: 600; }
 #pBanks .card input { width: 100%; box-sizing: border-box; padding: 14px 10px; font-size: 1.1rem; border-radius: 12px; }
 #bankBox select { width: 100%; }
+/* no zoom on a double tap; zooming with two fingers still works */
+html, body, body * { touch-action: manipulation; }
 </style>
 <script>
 if (localStorage.getItem("pinHash") || localStorage.getItem("pin")) document.documentElement.classList.add("locked");
