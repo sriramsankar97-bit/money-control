@@ -1081,6 +1081,22 @@ html.dark body #ideaBtn { background: #43454e; }
 .bankLab { display: block; margin: 12px 0 4px; font-weight: 600; }
 #pBanks .card input { width: 100%; box-sizing: border-box; padding: 14px 10px; font-size: 1.1rem; border-radius: 12px; }
 #bankBox select { width: 100%; }
+/* v38: loan return dates */
+.dueCard { border-left: 6px solid #f59e0b; }
+.dueCard li { padding: 8px 0; }
+.dueCard small { display: block; font-weight: 700; }
+body .dueCard #dueGo { background: #f59e0b; color: #17181c; }
+body .dueCard #dueNo { background: #e5e7eb; color: #1f2937; }
+html.dark body .dueCard #dueNo { background: #55565c; color: #fff; }
+body .dueCard small.cBad { color: #c62828; }
+body .dueCard small.cWarn { color: #b45309; }
+html.dark body .dueCard small.cBad { color: #ef9a9a; }
+html.dark body .dueCard small.cWarn { color: #ffb74d; }
+body button.dueLine { display: block; width: auto; margin: 4px 0 0; padding: 4px 0; background: none; box-shadow: none; border: 0; text-align: left; font-size: 0.82rem; font-weight: 700; }
+.dueEdit { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.dueEdit input { flex: 1; min-width: 0; padding: 8px; font-size: 1rem; border-radius: 10px; }
+.lnLab { flex: 1; min-width: 0; font-size: 0.85rem; font-weight: 600; }
+.lnLab input { width: 100%; box-sizing: border-box; margin-top: 4px; }
 /* no zoom on a double tap; zooming with two fingers still works */
 html, body, body * { touch-action: manipulation; }
 </style>
@@ -1157,6 +1173,15 @@ if (localStorage.getItem("dark") === "1") document.documentElement.classList.add
   <div class="heroMonth slim" id="afterFixedRow" style="display:none"><span data-t="afterFixed"></span><b id="afterFixed"></b></div>
 </div>
 <div class="homeBody">
+<div class="card dueCard" id="dueCard" style="display:none">
+  <h3 id="dueH"></h3>
+  <ul id="dueList"></ul>
+  <div class="remindBtns">
+    <button id="dueGo" data-t="dueGo"></button>
+    <button id="dueNo" data-t="dueNo"></button>
+  </div>
+</div>
+
 <div class="card remindCard" id="remindBox" style="display:none">
   <h3 data-t="remindQ">🔔 Did you note today's spending?</h3>
   <div class="note" data-t="remindSub">No entry for today yet.</div>
@@ -1410,7 +1435,10 @@ if (localStorage.getItem("dark") === "1") document.documentElement.classList.add
   </div>
   <div class="row">
     <input id="lnAmount" type="number" inputmode="numeric" data-tp="amountPh" placeholder="Amount">
-    <input id="lnDate" type="date">
+  </div>
+  <div class="row">
+    <label class="lnLab"><span data-t="lnDateL"></span><input id="lnDate" type="date"></label>
+    <label class="lnLab"><span data-t="lnDueL"></span><input id="lnDue" type="date"></label>
   </div>
   <button id="lnAdd" class="addRowBtn" data-t="lnAdd">➕ Add Loan</button>
 </div>
@@ -1823,6 +1851,11 @@ Object.assign(L.ta, {
 /* ================= v25: words for category budgets ================= */
 Object.assign(L.en, {
   nameSub: "Money Control", nameH: "👤 Your name",
+  lnDateL: "📅 Loan date", lnDueL: "⏰ Return by (optional)", dueH: "⏰ Loan dates coming up", dueHLate: "⏰ Loan date has passed",
+  dueGo: "🤝 See loans", dueNo: "Later", dueOn: "⏰ Return by {d} · {w}", dueAdd: "⏰ Set return date",
+  dueToday: "today", dueIn1: "tomorrow", dueIn: "{n} days left", dueLate1: "1 day late", dueLate: "{n} days late",
+  dueGet: "⬆️ {p} has to give you {x}", dueGive: "⬇️ You have to give {p} {x}", dueSaved: "✔ Return date saved", dueOff: "✔ Return date removed",
+  dueBefore: "The return date is before the loan date. Please check.",
   banksH: "🏦 My Banks", tn_bank: "Banks", ts_bank: "{n} banks", ts_bank1: "1 bank", ts_bank0: "Tap to add your banks",
   bankAll: "All bank money", bankNameL: "Bank name", bankNamePh: "e.g. SBI, HDFC", bankBalL: "Balance in it now ₹", bankBalPh: "e.g. 15000",
   bankAddH: "Add a bank:", bankEditH: "Change {n}:", bankAdd: "➕ Add Bank", bankUpd: "✔ Save",
@@ -1843,6 +1876,11 @@ Object.assign(L.en, {
 });
 Object.assign(L.ta, {
   nameSub: "பணக் கணக்கு", nameH: "👤 உங்கள் பெயர்",
+  lnDateL: "📅 கடன் தேதி", lnDueL: "⏰ திருப்பும் தேதி (விரும்பினால்)", dueH: "⏰ கடன் தேதி நெருங்குகிறது", dueHLate: "⏰ கடன் தேதி கடந்துவிட்டது",
+  dueGo: "🤝 கடன் பார்", dueNo: "பிறகு", dueOn: "⏰ திருப்பும் தேதி {d} · {w}", dueAdd: "⏰ திருப்பும் தேதி வை",
+  dueToday: "இன்று", dueIn1: "நாளை", dueIn: "{n} நாள் உள்ளது", dueLate1: "1 நாள் தாமதம்", dueLate: "{n} நாள் தாமதம்",
+  dueGet: "⬆️ {p} உங்களுக்குத் தர வேண்டியது {x}", dueGive: "⬇️ நீங்கள் {p}-க்குத் தர வேண்டியது {x}", dueSaved: "✔ திருப்பும் தேதி சேமிக்கப்பட்டது", dueOff: "✔ திருப்பும் தேதி நீக்கப்பட்டது",
+  dueBefore: "திருப்பும் தேதி, கடன் தேதிக்கு முன்னால் உள்ளது. சரிபாருங்கள்.",
   banksH: "🏦 என் வங்கிகள்", tn_bank: "வங்கிகள்", ts_bank: "{n} வங்கிகள்", ts_bank1: "1 வங்கி", ts_bank0: "வங்கி சேர்க்கத் தட்டுங்கள்",
   bankAll: "மொத்த வங்கிப் பணம்", bankNameL: "வங்கிப் பெயர்", bankNamePh: "எ.கா. SBI, HDFC", bankBalL: "இப்போது அதில் உள்ள பணம் ₹", bankBalPh: "எ.கா. 15000",
   bankAddH: "வங்கி சேர்க்க:", bankEditH: "{n} மாற்ற:", bankAdd: "➕ வங்கி சேர்", bankUpd: "✔ சேமி",
@@ -2264,6 +2302,7 @@ function showAll() {
   showToday();
   showTiles();
   showBanks();
+  showDue();
 }
 
 /* money left after loans, and after the next round of fixed costs */
@@ -2885,13 +2924,80 @@ function showBackupInfo() {
 }
 
 /* ================= loans ================= */
+/* return date: shown on the loan, and on the home page from this many days before it */
+const DUE_SOON = 3;
+function dueOf(l) { return !l.settled && /^\d{4}-\d\d-\d\d$/.test(l.due || "") ? l.due : ""; }
+function dueWord(due) {
+  let n = -daysSince(due);
+  if (n === 0) return t("dueToday");
+  if (n === 1) return t("dueIn1");
+  if (n === -1) return t("dueLate1");
+  return n > 0 ? t("dueIn", { n: n }) : t("dueLate", { n: -n });
+}
+function dueClass(due) { let n = -daysSince(due); return n < 0 ? "cBad" : (n <= DUE_SOON ? "cWarn" : "cMuted"); }
+/* loans with the nearest return date first, then the others as before */
+function byDue(list) {
+  return list.map(function (l, i) { return { l: l, i: i, d: dueOf(l) || "9999" }; })
+    .sort(function (a, b) { return a.d === b.d ? a.i - b.i : (a.d < b.d ? -1 : 1); }).map(function (x) { return x.l; });
+}
+function showDue() {
+  let near = byDue(loans).filter(function (l) { let d = dueOf(l); return d && -daysSince(d) <= DUE_SOON; });
+  let show = near.length > 0 && localStorage.getItem("dueShown") !== today();
+  document.getElementById("dueCard").style.display = show ? "block" : "none";
+  if (!show) return;
+  document.getElementById("dueH").textContent = t(near.some(function (l) { return daysSince(l.due) > 0; }) ? "dueHLate" : "dueH");
+  let box = document.getElementById("dueList");
+  box.textContent = "";
+  near.forEach(function (l) {
+    let li = document.createElement("li");
+    let text = document.createElement("span");
+    text.className = "itemText";
+    text.textContent = t(l.type === "lent" ? "dueGet" : "dueGive", { p: l.person, x: inr(rs(l.amount - (l.paid || 0))) });
+    let small = document.createElement("small");
+    small.className = dueClass(l.due);
+    small.textContent = showDate(l.due) + " · " + dueWord(l.due);
+    text.appendChild(small);
+    li.appendChild(text);
+    box.appendChild(li);
+  });
+}
+/* the line under a loan: shows the return date, and opens a date box when tapped */
+function dueLine(l) {
+  let due = dueOf(l);
+  let line = makeBtn(due ? t("dueOn", { d: showDate(due), w: dueWord(due) }) : t("dueAdd"), "dueLine " + (due ? dueClass(due) : "cMuted"), function () {
+    let box = document.createElement("input");
+    box.type = "date";
+    box.className = "dueBox";
+    box.value = due;
+    let save = makeBtn("✔", "del ok", function () { setDue(l.id, box.value); });
+    let wrap = document.createElement("span");
+    wrap.className = "dueEdit";
+    wrap.appendChild(box);
+    wrap.appendChild(save);
+    line.replaceWith(wrap);
+    box.focus();
+    try { box.showPicker(); } catch (err) {}
+  });
+  return line;
+}
+function setDue(id, due) {
+  let l = findLoan(id);
+  if (!l) return;
+  if (due && l.date && due < l.date) { alert(t("dueBefore")); return; }
+  if (due) l.due = due; else delete l.due;
+  localStorage.removeItem("dueShown");
+  savePart("loans", loans);
+  showLoans();
+  toast(t(due ? "dueSaved" : "dueOff"));
+}
 function showLoans() {
   let get = 0, owe = 0, doneCount = 0;
   let list = document.getElementById("loanList");
   let doneList = document.getElementById("loanDone");
   list.textContent = "";
   doneList.textContent = "";
-  loans.forEach(function (l) {
+  showDue();
+  byDue(loans).forEach(function (l) {
     let left = rs(l.amount - (l.paid || 0));
     let item = document.createElement("li");
     let text = document.createElement("span");
@@ -2913,6 +3019,7 @@ function showLoans() {
       return;
     }
     if (gave) get = get + left; else owe = owe + left;
+    text.appendChild(dueLine(l));
     item.appendChild(makeBtn("💵", "del pay", function () { payLoan(l.id); }));
     item.appendChild(makeBtn("✔", "del ok", function () { settleLoan(l.id); }));
     item.appendChild(makeBtn("🗑️", "del", function () { deleteLoan(l.id); }));
@@ -2935,12 +3042,16 @@ function addLoan() {
   let amount = Number(document.getElementById("lnAmount").value);
   if (!person) { alert(t("needPerson")); return; }
   if (!(amount > 0)) { alert(t("needAmount")); return; }
+  let due = document.getElementById("lnDue").value;
+  if (due && due < (document.getElementById("lnDate").value || today())) { alert(t("dueBefore")); return; }
+  if (due) localStorage.removeItem("dueShown");
   loans.unshift({
     id: newId(),
     type: document.getElementById("lnType").value,
     person: person,
     amount: amount,
     date: document.getElementById("lnDate").value || today(),
+    due: due || undefined,
     paid: 0,
     settled: false
   });
@@ -2948,6 +3059,7 @@ function addLoan() {
   document.getElementById("lnPerson").value = "";
   document.getElementById("lnAmount").value = "";
   document.getElementById("lnDate").value = today();
+  document.getElementById("lnDue").value = "";
   showLoans();
   toast(t("loanAdded"));
 }
@@ -3961,6 +4073,8 @@ document.getElementById("restoreFile").onchange = function () {
   this.value = "";
 };
 document.getElementById("lnAdd").onclick = addLoan;
+document.getElementById("dueGo").onclick = function () { openPanel("pLoans"); };
+document.getElementById("dueNo").onclick = function () { localStorage.setItem("dueShown", today()); showDue(); };
 document.getElementById("fxAdd").onclick = saveFixed;
 document.getElementById("fxCancel").onclick = clearFixedForm;
 document.getElementById("gAdd").onclick = addGoal;
